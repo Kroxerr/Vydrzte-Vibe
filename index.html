@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vydržte. — Vltavská filharmonie 2033</title>
+  <meta name="description" content="Vltavská filharmonie otevře v roce 2033. Kampaň Vydržte. Sledujte projekt a dostávejte novinky.">
+  <meta name="theme-color" content="#A4D2B3">
+
+  <!-- General Sans (Fontshare). Pokud vložíte vlastní soubory do assets/fonts, použijí se přednostně (viz css/style.css). -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <link rel="preload" as="image" href="assets/img/hero-jazz.jpg">
+</head>
+<body>
+  <a class="skip" href="#o-kampani">Přeskočit na obsah</a>
+
+  <!-- ============ TOP BAR: two sticker buttons ============ -->
+  <header class="topbar">
+    <button class="sticker sticker--a" type="button" data-action="top" data-label="Vydržte."></button>
+    <button class="sticker sticker--b" type="button" data-action="toggle-follow" data-label="Sledovat|projekt"
+            aria-controls="follow" aria-expanded="false"></button>
+  </header>
+
+  <main>
+    <!-- ============ 1. HERO ============ -->
+    <section class="hero" id="top" data-bg="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="sr-only">Vydržte. Vltavská filharmonie v Praze otevře v roce 2033.</h1>
+      <nav class="hero-tabs" aria-label="Kompozice"></nav>
+      <svg class="hero-svg" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="heroClip" clipPathUnits="userSpaceOnUse"><path class="hero-path" d=""/></clipPath>
+        </defs>
+        <g clip-path="url(#heroClip)">
+          <rect class="hero-backdrop" x="0" y="0" width="100%" height="100%"/>
+          <g class="hero-imgs"></g>
+        </g>
+      </svg>
+      <div class="hero-text" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ 2. O KAMPANI ============ -->
+    <section class="about" id="o-kampani" data-bg="#FFDAC1" aria-label="O kampani">
+      <div class="wrap">
+        <p class="about-lead" data-lines>
+          Jsou věci, které si rozhodně nechceme nechat ujít.
+          <span class="pill" style="background-image:url(assets/img/pill-budova.jpg)" aria-hidden="true"></span>
+          Vltavská filharmonie se svou světovou architekturou
+          <span class="pill pill--wide" style="background-image:url(assets/img/pill-sal.jpg)" aria-hidden="true"></span>
+          a úžasnými koncerty bude jednou z nich. Jenže abychom se toho za sedm let ve zdraví dočkali,
+          musíme pro to něco udělat.
+          <span class="pill" style="background-image:url(assets/img/pill-terasy.jpg)" aria-hidden="true"></span>
+          A na tom je třeba začít pracovat už dnes.
+        </p>
+
+        <div class="about-goal">
+          <p class="goal" data-lines>Aby se Praha na novou filharmonii těšila už teď a&nbsp;v roce 2033 se jí dočkala ve formě.</p>
+          <ul class="facts">
+            <li><strong>2033</strong><span>otevíráme Vltavskou filharmonii</span></li>
+            <li><strong>7 let</strong><span>zbývá vydržet</span></li>
+            <li><strong>1 cíl</strong><span>dočkat se ve zdraví</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. SPOT / VIDEO ============ -->
+    <section class="film" id="spot" data-bg="#E3C986" aria-labelledby="film-title">
+      <div class="wrap">
+        <div class="film-frame" data-state="idle">
+          <svg class="film-svg" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="filmClip" clipPathUnits="userSpaceOnUse"><path class="film-path" d=""/></clipPath>
+            </defs>
+            <g clip-path="url(#filmClip)">
+              <rect class="film-backdrop" x="0" y="0" width="100%" height="100%"/>
+              <image class="film-img" href="assets/img/film-poster.jpg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/>
+            </g>
+          </svg>
+
+          <div class="film-tab">
+            <h2 id="film-title" class="film-title">Paní Medvecká trénuje na rok 2033.</h2>
+          </div>
+          <p class="film-tag">TV spot, 20&nbsp;vteřin. Hudba: Bedřich Smetana, Vltava</p>
+
+          <button class="sticker sticker--play" type="button" data-action="play" data-label="Přehrát spot" data-icon="play"></button>
+
+          <div class="film-media" hidden></div>
+          <div class="film-soon" hidden>
+            <div class="soon-paper">
+              <p class="soon-big">Spot se právě natáčí. Premiéru pošleme nejdřív těm, kdo projekt sledují.</p>
+              <div class="soon-actions">
+                <button class="sticker sticker--c" type="button" data-action="open-follow" data-label="Sledovat|projekt"></button>
+                <button class="text-btn" type="button" data-action="film-reset">Zpět</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. NÁPADY — STICKY NOTE WALL ============ -->
+    <section class="wall" id="napady" data-bg="#F3EFEF" aria-labelledby="wall-title">
+      <div class="wrap">
+        <div class="wall-head">
+          <h2 id="wall-title" class="h2">Jak vydržet sedm let?</h2>
+          <p class="wall-hint">Lístečky drží jen trochu. Přetáhněte je jinam (nebo na ně klepněte) a&nbsp;čtěte, co kampaň chystá.</p>
+        </div>
+        <div class="board" role="list" aria-label="Nápady kampaně"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5. NEWSLETTER CTA ============ -->
+    <section class="cta" id="sledovat" data-bg="#F3EFEF" aria-labelledby="cta-title">
+      <div class="cta-box">
+        <svg class="cta-svg" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="ctaClip0" clipPathUnits="userSpaceOnUse"><path class="cta-path" d=""/></clipPath>
+            <clipPath id="ctaClip1" clipPathUnits="userSpaceOnUse"><path class="cta-path" d=""/></clipPath>
+          </defs>
+          <image class="cta-img" clip-path="url(#ctaClip0)" href="assets/img/cta-left.jpg" preserveAspectRatio="xMidYMid slice"/>
+          <image class="cta-img" clip-path="url(#ctaClip1)" href="assets/img/cta-right.jpg" preserveAspectRatio="xMidYMid slice"/>
+        </svg>
+        <div class="cta-inner">
+          <h2 id="cta-title" class="cta-title">Dostaňte novinky<br>jako první</h2>
+          <button class="sticker sticker--cta" type="button" data-action="open-follow" data-label="Sledovat|projekt"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 6. FOOTER ============ -->
+  <footer class="footer" data-bg="#A4D2B3">
+    <div class="footer-word" aria-label="Vydržte.">Vydržte.</div>
+    <div class="footer-meta">
+      <p>Nadační fond Vltavské filharmonie</p>
+      <p>Vltavská filharmonie Praha otevře v roce 2033.</p>
+      <p><a href="#" data-todo="privacy">Zásady ochrany osobních údajů</a></p>
+    </div>
+  </footer>
+
+  <!-- ============ OVERLAY: SLEDOVAT PROJEKT (paper) ============ -->
+  <div class="follow" id="follow" role="dialog" aria-modal="true" aria-labelledby="follow-title" hidden>
+    <div class="follow-backdrop" data-action="close-follow"></div>
+    <div class="paper" tabindex="-1">
+      <div class="paper-holes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="paper-stripe" aria-hidden="true"><div class="stripe-rot"><div class="stripe-track"></div></div></div>
+
+      <div class="paper-body">
+        <div class="paper-form">
+          <h2 id="follow-title" class="hl-title"><span class="hl-text">Dostaňte novinky o&nbsp;projektu jako první.</span></h2>
+
+          <form class="nl-form" novalidate>
+            <label class="field">
+              <span class="field-label">Váš e-mail</span>
+              <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="Email…">
+            </label>
+            <!-- honeypot proti robotům -->
+            <label class="hp" aria-hidden="true">Nevyplňujte <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+
+            <p class="legal">
+              Odběrem newsletteru souhlasíte s&nbsp;<a href="#" data-todo="privacy">podmínkami zpracování osobních údajů</a>.
+              Správcem je Nadační fond Vltavské filharmonie. Odhlásit se můžete kdykoli.
+            </p>
+            <p class="form-error" role="alert" aria-live="assertive"></p>
+
+            <div class="hold-row">
+              <p class="hold-hint" aria-hidden="true">Podržte, dokud se nálepka neodlepí</p>
+              <button class="sticker sticker--hold" type="button" data-hold data-label="Držte pro|odběr"
+                      aria-describedby="hold-desc"></button>
+              <span id="hold-desc" class="sr-only">Stiskněte a podržte tlačítko (myší, prstem nebo klávesou mezerník) přibližně dvě sekundy.</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="paper-done" hidden>
+          <h2 class="hl-title" tabindex="-1"><span class="hl-text">Jste přihlášeni. Teď už jen vydržet.</span></h2>
+          <div class="done-body">
+            <p class="paper-text">Novinky o stavbě, kampani i první pozvánky vám budeme posílat na <strong class="done-email"></strong>. Do schránky vám právě letí potvrzovací e-mail.</p>
+            <p class="paper-text paper-text--muted">Rozmysleli jste si to? Odhlásit se můžete kdykoli, odkazem v každém e-mailu nebo hned tady.</p>
+            <button class="text-btn" type="button" data-action="unsubscribe">Odhlásit odběr</button>
+            <p class="unsub-msg" hidden role="status">Odběr jsme zrušili. Nic dalšího vám posílat nebudeme.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shape.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
