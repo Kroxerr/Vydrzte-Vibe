@@ -120,4 +120,5 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - Timeline headline is "Co se děje a kdy?" (no intro line).
 - Split text uses spans (`tag: 'span'`) and a copy handler, so copied text pastes as normal sentences.
 - Photo pills in text rise inside the line mask as a thin sliver with the letters, then widen to the right.
-- Opening year: 2033 is used here (Praha/ESTAV, Sept 2026: construction 2028, operation 2033). NFVF site uses 2034 — to be confirmed with the fund.
+- Year: the campaign launches Feb 2027 and the official line is "sedm let", so the headline year is 2034 (first season), like NFVF.
+  The timeline shows 2033 as the trial run and 2034 as the first season. The sticker counter runs 2027 → 2034.

@@ -245,7 +245,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
    ========================================================================== */
 
 /* ==========================================================================
-   2. 2033 — a short story, pinned while it plays (js: initStory)
+   2. 2034 — a short story, pinned while it plays (js: initStory)
    beat 1 the year · beat 2 how long that is · beat 3 time to prepare
    Without the animation (no GSAP / reduced motion) the beats simply stack.
    ========================================================================== */
@@ -732,7 +732,7 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 }
 
 /* ==========================================================================
-   5b. STICKER GAME — hold to stick, count to 2033
+   5b. STICKER GAME — hold to stick, count to 2034
    ========================================================================== */
 .prep-head { display: flex; flex-direction: column; gap: 28px; width: min(100%, 1600px, 88vw); margin: 0 auto clamp(56px, 6vw, 110px); }
 .prep.is-static .prep-head { width: auto; }

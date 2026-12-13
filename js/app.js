@@ -33,19 +33,19 @@
     { tab: 'Z mostu', bg: '#F0B429', img: 'assets/img/hero-voda.jpg', imgY: 'bottom', fs: 160,
       lines: [['Sedm', 40, 333, 0, 24], ['let uteče', { cx: 598 }, 493, 24, 24], ['jak voda', 738, 653, 24, 24]],   // raised 100 px so 'jak voda' clears the scroll cue
       m: { top: 0.62, lines: [['Sedm', 0], ['let uteče', 0.5], ['jak voda', 1]] },
-      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+      sub: 'Těšíme se na rok 2034, kdy se rozezní nové srdce Prahy.' },
     { tab: 'Z ulice', bg: '#55BFEF', img: 'assets/img/hero-ulice.jpg', imgY: 'mid', fs: 160,
       lines: [['Sedm', 1900, 473, 24, 0], ['let uteče', 1900, 633, 24, 0], ['jak voda', 1900, 793, 24, 0]],
       m: { top: 1, lines: [['Sedm', 1], ['let uteče', 1], ['jak voda', 1]] },
-      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+      sub: 'Těšíme se na rok 2034, kdy se rozezní nové srdce Prahy.' },
     { tab: 'Z teras', bg: '#FF6E6E', img: 'assets/img/hero-terasy.jpg', imgY: 'mid', fs: 160,
       lines: [['Sedm', 40, 183, 0, 24], ['let uteče', 40, 343, 0, 24], ['jak voda', 300, 503, 24, 24]],
       m: { top: 0.42, lines: [['Sedm', 0], ['let uteče', 0], ['jak voda', 0.45]] },
-      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+      sub: 'Těšíme se na rok 2034, kdy se rozezní nové srdce Prahy.' },
     { tab: 'Z náměstí', bg: '#45CF7E', img: 'assets/img/hero-namesti.jpg', imgY: 'mid', fs: 160,
       lines: [['Sedm let uteče', 40, 493, 0, 24], ['jak voda', 1900, 653, 24, 0]],
       m: { top: 0.55, lines: [['Sedm let', 0], ['uteče', 0], ['jak voda', 1]] },
-      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+      sub: 'Těšíme se na rok 2034, kdy se rozezní nové srdce Prahy.' },
   ];
 
 
@@ -68,10 +68,10 @@
   const CARD_COLORS = ['var(--pink)', 'var(--blue)', 'var(--yellow)', 'var(--green)', 'var(--peach)'];
   const STEPS = [
     { title: 'Otužování', text: 'Paní Medvecká začíná den v ledové vaně. Vy můžete začít zvolna: na konci sprchy pár vteřin studené vody, každý den o trochu déle. Posílíte imunitu i náladu.' },
-    { title: 'Zdravá výživa', text: 'Zelené smoothie možná nechutná skvěle, ale vydrží s vámi až do roku 2033. Víc zeleniny a ovoce, dost vody a méně cukru.' },
+    { title: 'Zdravá výživa', text: 'Zelené smoothie možná nechutná skvěle, ale vydrží s vámi až do roku 2034. Víc zeleniny a ovoce, dost vody a méně cukru.' },
     { title: 'Sport a pohyb', text: 'Veslování po Vltavě, švihadlo, schody po dvou. Stačí pár minut denně, hlavně pravidelně a s chutí.' },
     { title: 'Trénujte i ucho', text: 'Poslouchejte hudbu a choďte na koncerty už teď. Až se Vltavská filharmonie otevře, budete připraveni na každý tón.' },
-    { title: 'Přečtěte si náš magazín', text: 'Novinky ze stavby, rozhovory a další tipy, jak vydržet až do roku 2033.', link: true },
+    { title: 'Přečtěte si náš magazín', text: 'Novinky ze stavby, rozhovory a další tipy, jak vydržet až do roku 2034.', link: true },
   ];
 
   // page colour → [header sticker colour, logo colour]
@@ -1503,7 +1503,7 @@
   }
 
   /* ================================================================== */
-  /* 2. 2033 — a pinned story, scrubbed with the scroll (GSAP):          */
+  /* 2. 2034 — a pinned story, scrubbed with the scroll (GSAP):          */
   /*   beat 1  the year on its rounded bar + what happens then           */
   /*   beat 2  how long that is: 7 let → 84 měsíců → 2 557 dní            */
   /*   beat 3  so it's time to prepare, like paní Medvecká (→ the video)  */
@@ -1774,10 +1774,10 @@
     setTimeout(() => applyCard(c), 160);
     placeCards();
   }
-  /* ---------- hold to stick: count to 2033 ---------- */
+  /* ---------- hold to stick: count to 2034 ---------- */
   const HOLD_STICK = 1200;                       // ms a sticker has to be held in place
-  const YEARS = [1, 2, 1, 2, 1];                 // 2026 → 2033 over the five stickers
-  const START_YEAR = 2026;
+  const YEARS = [1, 2, 1, 2, 1];                 // 2027 (launch) → 2034 over the five stickers
+  const START_YEAR = 2027;
   const yearEl = $('.prep-year-n', prep), yearBox = $('.prep-year', prep);
   const lineFill = $('.prep-line i', prep);
   const prepEnd = $('.prep-end', prep);
@@ -1786,7 +1786,7 @@
   function setYear(y, animate) {
     const old = year; year = y;
     lineFill.style.transform = `scaleX(${((y - START_YEAR) / 7).toFixed(3)})`;
-    yearBox.classList.toggle('is-done', y >= 2033);
+    yearBox.classList.toggle('is-done', y >= 2034);
     if (!animate || reduceMotion || old === y) { yearEl.textContent = y; return; }
     // the number rolls up, digit by digit, only the digits that change
     const a = String(old), b = String(y);
@@ -1818,7 +1818,7 @@
     c.el.setAttribute('aria-label', `${String(c.i + 1).padStart(2, '0')} ${c.step.title}, přilepeno. Otevřít tip.`);
     popYears(c);
     const y = START_YEAR + cards.filter((o) => o.stuck).reduce((sum, o) => sum + YEARS[o.i % YEARS.length], 0);
-    setYear(Math.min(2033, y), true);
+    setYear(Math.min(2034, y), true);
     prep.classList.remove('is-warn');
     if (stuckCount() === cards.length) setTimeout(showEnd, reduceMotion ? 0 : 700);
   }
