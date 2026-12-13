@@ -550,9 +550,10 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .hold-row { margin-top: auto; padding-top: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 32px; }
 .legal { font-size: 14px; line-height: 1.4; color: rgba(24, 26, 52, .55); max-width: 30em; }
 .legal a { color: inherit; }
-.hold-box { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.hold-box { position: relative; flex: none; display: flex; flex-direction: column; align-items: flex-end; }
 .hold-hint { font-size: 16px; line-height: 1.3; color: var(--red); font-weight: 500; text-align: right; max-width: 18em; }
-.hold-hint { order: -1; }   /* above the button, so the button itself never moves */
+/* floats above the button: showing or hiding it never moves the button or the legal text */
+.hold-hint { position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; }
 .hold-hint:empty { display: none; }   /* only there when someone clicks instead of holding */
 .sticker--hold.is-holding { cursor: grabbing; }
 
@@ -566,7 +567,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   .paper-body { padding: 32px 18px 20px; }
   .hold-row { flex-direction: column-reverse; align-items: stretch; }
   .hold-box { align-items: flex-start; }
-  .hold-hint { text-align: left; }
+  .hold-hint { text-align: left; left: 0; right: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper, .follow.is-closing .paper { transition-duration: .01s; }
