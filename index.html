@@ -254,19 +254,22 @@
       <div class="prep-stage">
         <div class="prep-board" role="list"></div>
         <div class="prep-stack"></div>
-        <div class="prep-end" hidden>
-          <p class="prep-end-big">Jste připraveni na rok 2034.</p>
-          <p class="prep-end-text">Teď už víte, že to vydržíte. Otevřete si nálepky a&nbsp;přečtěte si, jak trénovat dál.</p>
-          <div class="prep-end-actions">
-            <button class="text-btn" type="button" data-action="prep-reset">Začít znovu</button>
-          </div>
-        </div>
       </div>
-      <!-- the year so far: a small panel at the bottom of the screen, only while this section is on screen -->
+      <!-- the year so far: a small panel at the bottom of the screen, only while this section is on screen.
+           At the end it grows and the years make way for the closing text. -->
       <div class="prep-meter" aria-live="polite">
-        <p class="prep-year"><span class="sr-only">Jste v roce </span><span class="prep-year-hl" aria-hidden="true"></span><span class="prep-year-n">2027</span></p>
-        <div class="prep-line" aria-hidden="true"><i></i></div>
-        <p class="prep-goal" aria-hidden="true">2034</p>
+        <div class="prep-progress">
+          <p class="prep-year"><span class="sr-only">Jste v roce </span><span class="prep-year-hl" aria-hidden="true"></span><span class="prep-year-n">2027</span></p>
+          <div class="prep-line" aria-hidden="true"><i></i></div>
+          <p class="prep-goal" aria-hidden="true">2034</p>
+        </div>
+        <div class="prep-end" hidden>
+          <div class="prep-end-copy">
+            <p class="prep-end-big">Jste připraveni na rok 2034.</p>
+            <p class="prep-end-text">Teď už víte, že to vydržíte. Otevřete si nálepky a&nbsp;přečtěte si, jak trénovat dál.</p>
+          </div>
+          <button class="text-btn" type="button" data-action="prep-reset">Začít znovu</button>
+        </div>
       </div>
       <div class="prep-info" hidden>
         <div class="prep-info-backdrop" data-action="close-info"></div>

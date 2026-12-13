@@ -21,7 +21,7 @@
     holdMs: 1800,       // jak dlouho držet „Držte pro odběr“ (ms)
     cubesHold: 2000,    // kostky v newsletteru: pauza (ms)
     cubesMove: 1700,    // kostky v newsletteru: přesun (ms)
-    peelFly: 820,       // odlepení tlačítka + odlet nahoru (ms)
+    peelFly: 560,       // odlepení tlačítka + odlet nahoru (ms)
     filmGrow: 1150,     // video: proměna tvaru + zvětšení na celou obrazovku (ms)
   };
 
@@ -366,7 +366,7 @@
   }
 
   /** The sheet peels further AND lifts away at the same time.
-      The lift starts very slowly and speeds up towards the end (ease-in). */
+      Quick and snappy: the corner flips open fast and the sheet shoots up. */
   function flyOff(sheet, pc, opts = {}) {
     const W = pc.face.offsetWidth, H = pc.face.offsetHeight;
     const from = pc.p, to = Math.max(from, (W + H) * 0.62);
@@ -380,14 +380,14 @@
       let landed = false;
       const step = (now) => {
         const t = clamp((now - t0) / D, 0, 1);
-        pc.p = lerp(from, to, Math.pow(t, 1.3));
+        pc.p = lerp(from, to, 1 - Math.pow(1 - t, 1.6));   // the corner snaps open quickly
         renderPeel(pc);
-        const e = Math.pow(t, 3.2);                 // really slow at first, fast at the end
+        const e = Math.pow(t, 2.1);                 // a short wind-up, then it shoots up
         const rise = H * 1.7 + 48;
         sheet.style.transform =
           `translate(${(-0.08 * W * e).toFixed(1)}px, ${(y0 - rise * e).toFixed(1)}px) rotate(${(r0 - 13 * Math.pow(t, 2.4)).toFixed(2)}deg)`;
-        sheet.style.opacity = (1 - clamp((t - 0.74) / 0.26, 0, 1)).toFixed(3);
-        if (!landed && t >= 0.68) { landed = true; opts.onLand && opts.onLand(); }
+        sheet.style.opacity = (1 - clamp((t - 0.7) / 0.3, 0, 1)).toFixed(3);
+        if (!landed && t >= 0.62) { landed = true; opts.onLand && opts.onLand(); }
         if (t < 1) requestAnimationFrame(step); else resolve();
       };
       requestAnimationFrame(step);
@@ -1763,18 +1763,19 @@
     placeCards();
   }
   function placeCards() {
-    let depth = 0;
     const top = topCard();
+    const last = cards.length - 1;
     cards.forEach((c) => {
       c.el.classList.toggle('is-top', c === top);
       c.el.classList.toggle('is-placed', c.slot >= 0);
       if (c.slot >= 0) {
         c.x = pg.slotPos[c.slot].x; c.y = pg.slotPos[c.slot].y;
       } else {
-        // stack: first unplaced on top, the rest peek out underneath
-        c.x = pg.stackPos.x + depth * 5 * pg.k; c.y = pg.stackPos.y + depth * 6 * pg.k;
-        c.el.style.zIndex = 50 - depth;
-        depth++;
+        // stack: the bottom sticker sits on the spot, the ones above step up and left. Every sticker keeps
+        // its own place, so when the top one is taken the next one doesn't move at all.
+        const d = last - c.i;
+        c.x = pg.stackPos.x - d * 5 * pg.k; c.y = pg.stackPos.y - d * 6 * pg.k;
+        c.el.style.zIndex = 50 - c.i;
       }
       applyCard(c);
     });
@@ -1885,18 +1886,31 @@
     }
     peelWaveT = setTimeout(peelWave, 6500);
   }
+  // the year panel at the bottom grows into the ending: years out, the closing text in
+  const meter = $('.prep-meter', prep);
+  function morphMeter(change) {
+    const a = meter.getBoundingClientRect();
+    change();
+    const b = meter.getBoundingClientRect();
+    if (reduceMotion || !a.width || !b.width) return;
+    meter.animate([
+      { width: a.width + 'px', height: a.height + 'px' },
+      { width: b.width + 'px', height: b.height + 'px' },
+    ], { duration: 750, easing: 'cubic-bezier(.65, 0, .2, 1)' });
+  }
   function showEnd() {
     setTimeout(peelWave, reduceMotion ? 0 : 1200);
     pg.shown = slots.length;
     if (pg.desktop) layoutPrep();
-    prepEnd.hidden = false;
     prep.classList.add('is-ended');
+    morphMeter(() => { prepEnd.hidden = false; meter.classList.add('is-end'); });
     relayoutStickers();
     raf2(() => prepEnd.classList.add('is-in'));
   }
   function resetPrep() {
     clearTimeout(peelWaveT);
-    prepEnd.classList.remove('is-in'); prepEnd.hidden = true; prep.classList.remove('is-ended');
+    prepEnd.classList.remove('is-in'); prep.classList.remove('is-ended');
+    morphMeter(() => { prepEnd.hidden = true; meter.classList.remove('is-end'); });
     cards.forEach((c) => {
       c.stuck = false; c.slot = -1;
       c.el.classList.remove('is-stuck');
@@ -2060,6 +2074,7 @@
   let idleT = 0, nudgeRaf = 0;
   function idleKick() {
     clearTimeout(idleT);
+    return;   // switched off: once the game has started, nothing moves on its own (calm, no distraction)
     if (reduceMotion || !prep.classList.contains('is-inview') || prep.classList.contains('is-ended')) return;
     idleT = setTimeout(nudge, 3200);
   }

@@ -137,3 +137,4 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - Text links (Začít znovu, Zavřít, footer links): faint line, full line wipes in from the left on hover and leaves to the right (NFVF footer system).
 - First sticker: quick springy hops straight up toward its spot (`card-hop`). At the end, all stickers lift their corners in a wave every few seconds (`peelWave`) to show they can be opened.
 - Footer: under the big "Vydržte." everything sits on the 12-column grid (8 on tablets). The claim takes columns 1–6 and the legal links columns 10–12, with the © line along the bottom. Phones stack everything.
+- Sticker game calm-down: every sticker in the stack keeps its place, so the next one never moves when a spot opens. The idle nudge is switched off. At the end the year panel grows and holds the closing text and "Začít znovu" instead of the years (`morphMeter`). Sticker buttons fly off faster and snappier (`peelFly` 560ms).
