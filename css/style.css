@@ -16,6 +16,7 @@
   --blue: #55BFEF;
   --peach: #FFA66B;
   --yellow: #FFD93B;
+  --red: #D7372B;     /* errors only */
 
   --bg: var(--gold);   /* first hero composition (2033) */
   --note: var(--yellow);
@@ -392,7 +393,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
    5. JAK SE PŘIPRAVIT — sticker board
    ========================================================================== */
 .prep { padding: clamp(64px, 10vw, 194px) var(--frame-m) clamp(64px, 7.3vw, 140px); }
-.prep-stage { position: relative; width: min(100%, 1600px, 88vw); margin-inline: auto; }
+.prep-stage { position: relative; isolation: isolate; width: min(100%, 1600px, 88vw); margin-inline: auto; }   /* keeps the stickers' z-index inside, so the year panel and overlays sit above */
 .prep.is-static .prep-stage { width: auto; }
 .prep-slot { position: absolute; border-radius: var(--sr, 20px); pointer-events: none; transition: background-color .3s, left .7s cubic-bezier(.65, 0, .2, 1); }
 /* each spot's outline draws itself in (trim path) when it becomes the next one to fill */
@@ -510,96 +511,91 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .follow.is-open .paper { transform: none; }
 .follow.is-closing .paper { transform: translateY(calc(100% + 60px)) rotate(-1deg); transition: transform .5s cubic-bezier(.6, 0, .8, .3); }
 
-.paper-holes {
-  position: absolute; left: 20px; top: 0; bottom: 0;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 22px 0;
-}
-.paper-holes i { width: var(--hole); height: var(--hole); border-radius: 50%; background: var(--ink); }
-.paper-stripe {
-  position: absolute; left: 76px; top: -30px; bottom: -30px;
-  width: 26px;
-  background: var(--green);
-  rotate: .8deg;
-  overflow: hidden;
-}
-.stripe-rot { position: absolute; inset: 0; transform: rotate(180deg); }
-.stripe-track {
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-  font-size: 16px; font-weight: 500;
-  line-height: 26px;
-  animation: stripe 60s linear infinite;
-}
-@keyframes stripe { to { transform: translateY(-50%); } }
-
 .paper-body {
   position: absolute; inset: 0;
-  padding: clamp(40px, 9vh, 120px) clamp(24px, 4vw, 52px) clamp(24px, 3vw, 36px) 148px;
+  padding: clamp(32px, 5vh, 64px) clamp(24px, 4vw, 56px) clamp(24px, 3vw, 40px);
   overflow: hidden;                 /* content fits; the button's invisible blob area must not make it scroll */
   scrollbar-width: none;            /* no scrollbar on the paper (still scrolls on very short screens) */
   -ms-overflow-style: none;
 }
 .paper-body::-webkit-scrollbar { display: none; }
-@media (max-height: 720px), (max-width: 640px) { .paper-body { overflow-y: auto; } }   /* very short screens: scrolls, still no visible bar */
+@media (max-height: 760px), (max-width: 640px) { .paper-body { overflow-y: auto; } }   /* very short screens: scrolls, still no visible bar */
 .follow, .paper { scrollbar-width: none; }
 .paper-form, .paper-done { min-height: 100%; display: flex; flex-direction: column; }
 .paper-done { animation: fade-in .5s both; }
 
-.hl-title {
-  position: relative; isolation: isolate;
-  font-size: clamp(34px, 3vw + 14px, 58px);
-  line-height: 1.06;
-  letter-spacing: -.035em;
-  outline: none;
+/* hierarchy: big title → one calm line → three little notes → the field → the button */
+.nl-title { font-size: clamp(40px, 3.4vw + 14px, 76px); font-weight: 400; line-height: .95; letter-spacing: -.045em; outline: none; }
+.nl-lead { margin-top: clamp(14px, 1.6vh, 22px); max-width: 26em; font-size: var(--fs-body); line-height: 1.3; color: rgba(24, 26, 52, .72); }
+.nl-perks { list-style: none; margin: clamp(24px, 4vh, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.nl-perk {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  aspect-ratio: 1.25; padding: clamp(12px, 1.1vw, 18px);
+  border-radius: 16px; background: var(--c); color: var(--ink);
 }
-.hl-title { padding-left: .14em; }
-.hl-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: -1; }
-.hl-svg path { fill: var(--blue); }
+.nl-perk:nth-child(1) { rotate: -2deg; }
+.nl-perk:nth-child(2) { rotate: 1.2deg; translate: 0 6px; }
+.nl-perk:nth-child(3) { rotate: -.8deg; }
+.nl-perk-n { font-size: clamp(22px, 1.6vw, 30px); line-height: 1; letter-spacing: -.03em; }
+.nl-perk-t { font-size: clamp(16px, 1vw + 4px, 20px); font-weight: 500; line-height: 1.05; letter-spacing: -.02em; }
 
-.nl-form { flex: 1; display: flex; flex-direction: column; gap: 14px; margin-top: clamp(48px, 13vh, 180px); }
-.field { display: grid; gap: 6px; }
-.field-label { font-size: var(--fs-body); font-weight: 500; }
+.nl-form { flex: 1; display: flex; flex-direction: column; gap: 10px; margin-top: clamp(28px, 5vh, 56px); }
+.field { display: grid; gap: 8px; }
+.field-label { font-size: var(--fs-body); font-weight: 500; letter-spacing: -.01em; }
 .field input {
-  font: inherit; font-size: clamp(20px, 1vw + 13px, 26px);
+  font: inherit; font-size: clamp(20px, 1vw + 13px, 26px); letter-spacing: -.02em;
   color: var(--ink);
-  padding: 10px .3em 10px;
-  border: 0; border-bottom: 1.5px solid var(--ink);
-  background: transparent;
-  border-radius: 0;
+  padding: .55em .7em .6em;
+  border: 2px solid transparent; border-radius: 18px;
+  background: #fff;
   outline: none;
   width: 100%;
+  transition: border-color .25s;
 }
-.field input::placeholder { color: rgba(24, 26, 52, .4); }
-.field input:focus { border-bottom-width: 3px; padding-bottom: 8.5px; }
-.field input[aria-invalid="true"] { border-bottom-color: #c0392b; }
+.field input::placeholder { color: rgba(24, 26, 52, .32); }
+.field input:focus { border-color: var(--ink); }
+.field input[aria-invalid="true"] { border-color: var(--red); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-.legal { font-size: 16px; line-height: 1.4; color: rgba(24, 26, 52, .55); max-width: 30em; }
-.form-error { color: #a5281b; font-weight: 500; font-size: var(--fs-small); }
+.form-error { color: var(--red); font-weight: 500; font-size: 16px; padding-left: .2em; }
 .form-error:empty { display: none; }
 
-.hold-row { margin-top: auto; padding-top: 32px; display: flex; align-items: center; justify-content: flex-end; gap: 18px; flex-wrap: wrap; }
-.hold-hint { font-size: 16px; color: rgba(24, 26, 52, .55); opacity: 0; transition: opacity .3s; }
-.hold-row.is-holding .hold-hint { opacity: 1; }
+.hold-row { margin-top: auto; padding-top: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 32px; }
+.legal { font-size: 14px; line-height: 1.4; color: rgba(24, 26, 52, .55); max-width: 30em; }
+.legal a { color: inherit; }
+.hold-box { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.hold-hint { font-size: 14px; line-height: 1.3; color: rgba(24, 26, 52, .55); text-align: right; max-width: 18em; transition: color .25s; }
+.hold-hint.is-error { color: var(--red); font-weight: 500; }
 .sticker--hold.is-holding { cursor: grabbing; }
 
-.done-body { margin-top: clamp(48px, 13vh, 180px); display: grid; gap: 18px; justify-items: start; }
-.paper-text { font-size: var(--fs-body); max-width: 28em; }
-.paper-text--muted { color: rgba(24, 26, 52, .62); }
+/* after subscribing: a green note sticks on with the address on it */
+.done-note {
+  align-self: flex-start; margin-top: clamp(28px, 5vh, 56px);
+  display: grid; gap: 4px; min-width: min(100%, 360px); max-width: 100%;
+  padding: clamp(18px, 1.6vw, 26px) clamp(20px, 1.8vw, 30px) clamp(20px, 1.8vw, 30px);
+  border-radius: 20px; background: var(--green); color: var(--ink);
+  rotate: -2deg;
+  animation: stick-on .5s var(--spring) .15s both;
+}
+.done-note-n { font-size: clamp(22px, 1.6vw, 30px); letter-spacing: -.03em; margin-bottom: clamp(28px, 4vh, 56px); }
+.done-note-t { font-size: 16px; font-weight: 500; opacity: .7; }
+.done-email { font-size: clamp(20px, 1.4vw + 6px, 30px); font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.paper-done .nl-lead { margin-top: clamp(24px, 4vh, 40px); }
+.done-foot { margin-top: auto; padding-top: 28px; display: grid; gap: 6px; justify-items: start; }
 .unsub-msg { font-weight: 500; }
 
 @media (max-width: 640px) {
-  .paper { --hole: 18px; border-radius: 22px; }
-  .paper-holes { left: 10px; }
-  .paper-stripe { left: 38px; width: 22px; }
-  .stripe-track { line-height: 22px; }
-  .paper-body { padding: 44px 18px 20px 76px; }
-  .hold-row { justify-content: flex-start; }
+  .paper { border-radius: 22px; }
+  .paper-body { padding: 32px 18px 20px; }
+  .nl-perks { grid-template-columns: 1fr; gap: 8px; }
+  .nl-perk { aspect-ratio: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 12px 16px; rotate: 0deg !important; translate: none !important; }
+  .hold-row { flex-direction: column-reverse; align-items: stretch; }
+  .hold-box { align-items: flex-start; }
+  .hold-hint { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper, .follow.is-closing .paper { transition-duration: .01s; }
-  .stripe-track { animation: none; }
+  .done-note { animation: none; }
 }
 
 /* ==========================================================================
@@ -763,7 +759,7 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 /* the year so far: a small dark panel pinned to the bottom of the screen while the game is on screen */
 /* sticky to the bottom of the screen, but only inside this section: it leaves with the section */
 .prep-meter {
-  position: sticky; bottom: var(--edge, 24px); z-index: 60;
+  position: sticky; bottom: var(--edge, 24px); z-index: 3;
   display: flex; align-items: center; width: fit-content;
   margin: clamp(40px, 4vw, 80px) auto 0;
   padding: 10px 18px 10px 12px; border-radius: 20px;

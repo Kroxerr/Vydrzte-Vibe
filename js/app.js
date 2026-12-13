@@ -440,11 +440,6 @@
   const formView = $('.paper-form', follow), doneView = $('.paper-done', follow);
   let lastFocus = null;
 
-  // stripe text
-  (function () {
-    const t = 'Vydržte na Vltavskou filharmonii • ';
-    $('.stripe-track', follow).textContent = t.repeat(16);
-  })();
 
   const locks = new Set();
   function lockScroll(key) {
@@ -498,6 +493,7 @@
     $('[data-action="unsubscribe"]', follow).hidden = false;
     errorEl.textContent = '';
     emailInput.removeAttribute('aria-invalid');
+    holdError(false);
     resetHold();
   }
 
@@ -545,7 +541,15 @@
   const holdBtn = $('[data-hold]', follow);
   const holdRow = $('.hold-row', follow);
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const hold = { active: false, prog: 0, last: 0, raf: 0, done: false, base: 0 };
+  const hold = { active: false, prog: 0, last: 0, raf: 0, done: false, base: 0, t0: 0 };
+  const holdHint = $('.hold-hint', follow);
+  const HINT = holdHint.textContent;
+  // a plain click (or a too-short press) doesn't subscribe: say so, in red, right under the button
+  function holdError(on) {
+    holdHint.classList.toggle('is-error', on);
+    holdHint.textContent = on ? 'Tlačítko je potřeba podržet, dokud se nálepka neodlepí.' : HINT;
+    if (on) { holdBtn.classList.remove('is-shake'); void holdBtn.offsetWidth; holdBtn.classList.add('is-shake'); }
+  }
 
   function validEmail() {
     const ok = EMAIL_RE.test(emailInput.value.trim());
@@ -564,6 +568,8 @@
     if (hold.done || holdBtn._busy) return;
     if (e) e.preventDefault();
     if (!validEmail()) return;
+    holdError(false);
+    hold.t0 = performance.now();
     hold.active = true;
     holdBtn._holding = true;
     holdBtn.classList.add('is-holding');
@@ -580,6 +586,7 @@
     hold.active = false;
     holdBtn.classList.remove('is-holding');
     holdRow.classList.remove('is-holding');
+    if (!hold.done && hold.prog < 0.6) holdError(true);
     if (!hold.raf && !hold.done) hold.raf = requestAnimationFrame(holdTick);
   }
   function holdTick(now) {
@@ -613,8 +620,7 @@
       $('.done-email', follow).textContent = emailInput.value.trim();
       formView.hidden = true;
       doneView.hidden = false;
-      drawHighlights();
-      $('.hl-title', doneView).focus({ preventScroll: true });
+      $('.nl-title', doneView).focus({ preventScroll: true });
     } catch (err) {
       errorEl.textContent = 'Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu.';
       resetHold();
