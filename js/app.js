@@ -16,8 +16,7 @@
     unsubscribeEndpoint: '',
     // Odkaz na magazín (poslední nálepka)
     magazineUrl: '#',
-    heroHold: 5200,     // jak dlouho drží jedna kompozice v hero (ms)
-    heroMorph: 1500,    // délka proměny (ms)
+    showMorph: 1300,    // „Na co se těšit“: délka proměny mezi kompozicemi (ms)
     holdMs: 1800,       // jak dlouho držet „Držte pro odběr“ (ms)
     cubesHold: 2000,    // kostky v newsletteru: pauza (ms)
     cubesMove: 1700,    // kostky v newsletteru: přesun (ms)
@@ -33,6 +32,10 @@
       lines: [['Sedm', 40, 333, 0, 24], ['let uteče', { cx: 598 }, 493, 24, 24], ['jak voda', 738, 653, 24, 24]],   // raised 100 px so 'jak voda' clears the scroll cue
       m: { top: 0.62, lines: [['Sedm', 0], ['let uteče', 0.5], ['jak voda', 1]] },
       sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+  ];
+
+  /* "Na co se těšit" — what the hall will offer, scrolled through one by one (same Figma layouts) */
+  const SHOW = [
     { tab: 'Jazz', bg: '#45CF7E', img: 'assets/img/hero-jazz.jpg', imgY: 'mid', fs: 160,
       lines: [['Do', 40, 223, 0, 24], ['Vltavské', 40, 383, 0, 24], ['filharmonie', 40, 543, 0, 24], ['i na jazz', 1330, 703, 24, 0]],
       m: { top: 0.55, lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0], ['i na jazz', 1]] },
@@ -48,7 +51,7 @@
     { tab: 'Káva', bg: '#FFD93B', img: 'assets/img/hero-kava.jpg', imgY: 'bottom', fs: 128,
       lines: [['Do', 743, 182, 24, 24], ['Vltavské', 431, 310, 24, 24], ['filharmonie', 40, 438, 0, 24], ['na dobrou', 40, 566, 0, 24], ['kávu', 40, 694, 0, 24]],
       m: { top: 0.5, lines: [['Do', 1], ['Vltavské', 0.75], ['filharmonie', 0], ['na dobrou', 0], ['kávu', 0]] },
-      sub: 'Kavárny, barvy, City view bistro s výhledem na Prahu i elegant dinning.' },
+      sub: 'Kavárny, bary, City view bistro s výhledem na Prahu i elegantní restaurace.' },
   ];
 
   /* Newsletter banner compositions (Figma newsletter_1…3, 1840×720) + two mirrored variants */
@@ -731,274 +734,262 @@
   const lerpRect = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
 
   /* ================================================================== */
-  /* 1. HERO — the photo is one morphing shape; the switches are part   */
-  /*    of it (the active one is a tab of the photo)                     */
+  /* STAGE — the photo is one morphing shape, the headline sits in its  */
+  /* cut-outs. Used twice: the hero (one composition) and the           */
+  /* "Na co se těšit" showcase (the other four, switched by scrolling). */
   /* ================================================================== */
-  const hero = $('.hero');
-  const heroSvg = $('.hero-svg', hero);
-  const heroPath = $('.hero-path', hero);
-  const heroImgs = $('.hero-imgs', hero);
-  const heroText = $('.hero-text', hero);
-  const heroTabs = $('.hero-tabs', hero);
-  const scrollCue = $('.scroll-cue', hero);
   const MAXL = 5;
+  const finePointerCue = () => finePointer.matches;
 
-  const sets = HERO.map((p, i) => {
-    const set = document.createElement('div');
-    set.className = 'hero-set';
-    heroText.appendChild(set);
-    const img = document.createElementNS(SVGNS, 'image');
-    img.setAttribute('class', 'hero-img');
-    img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    if (i === 0) img.setAttribute('href', p.img);
-    heroImgs.appendChild(img);
-    return { el: set, lines: [], sub: null, img, mode: '' };
-  });
-  window.addEventListener('load', () => sets.forEach((s, i) => s.img.setAttribute('href', HERO[i].img)));
-
-  function buildSet(i, mode) {
-    const s = sets[i], p = HERO[i];
-    if (s.mode === mode) return;
-    s.mode = mode;
-    const lines = mode === 'm' ? p.m.lines : p.lines;
-    const wasIn = s.el.classList.contains('is-in');
-    s.el.innerHTML =
-      lines.map((l, k) => `<div class="hl" style="--d:${(k * 0.06).toFixed(2)}s"><span>${l[0]}</span></div>`).join('') +
-      `<p class="hero-sub">${p.sub}</p>`;
-    s.lines = $$('.hl', s.el);
-    s.sub = $('.hero-sub', s.el);
-    if (wasIn) s.el.classList.add('is-in');
-  }
-
-  const tabs = HERO.map((p, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'hero-tab';
-    b.textContent = p.tab;
-    b.setAttribute('aria-label', `Kompozice ${i + 1}: ${p.tab}`);
-    b.addEventListener('click', () => goTo(i));
-    heroTabs.appendChild(b);
-    return b;
-  });
-
-  let layouts = [];
-  let outer = { x: 0, y: 0, w: 0, h: 0 };
-  let cur = 0;
-  let morph = null;
-  let heroMode = '';
-
-  function computeLayouts() {
-    const W = hero.clientWidth, H = hero.clientHeight;
-    heroSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const mode = (W < 900 || W / H < 1.05) ? 'm' : 'd';
-    heroMode = mode;
+  // header: logo left, button right, both at the same edge distance as the photo frame
+  let EDGE = 16;
+  function layoutHeader() {
+    const W = window.innerWidth;
+    const mode = (W < 900 || W / window.innerHeight < 1.05) ? 'm' : 'd';
     const s = W / 1920;
-    const m = parseFloat(getComputedStyle(root).getPropertyValue('--frame-m')) || 16;
-
-    // header + switches
+    const btnTop = mode === 'm' ? 12 : clamp(33 * s, 14, 33);
+    EDGE = btnTop;                         // every hero margin = the button's top margin
+    root.style.setProperty('--edge', EDGE.toFixed(1) + 'px');
     root.style.setProperty('--logo-fs', (mode === 'm' ? 22 : clamp(34 * s, 24, 34)) + 'px');
-    root.style.setProperty('--logo-top', (mode === 'm' ? 12 : clamp(14 * s, 8, 14)) + 'px');
-    root.style.setProperty('--btn-top', (mode === 'm' ? 10 : clamp(33 * s, 12, 33)) + 'px');
-    const tk = mode === 'm' ? 0.75 : clamp(s, 0.75, 1);
-    heroTabs.style.setProperty('--tab-fs', (mode === 'm' ? 16 : clamp(18 * s, 16, 18)) + 'px');
-    heroTabs.style.setProperty('--tab-px', (10 * tk).toFixed(1) + 'px');
-    heroTabs.style.setProperty('--tab-py', (6 * tk).toFixed(1) + 'px');
-    heroTabs.style.setProperty('--tab-gap', (mode === 'm' ? 2 : 8 * tk).toFixed(1) + 'px');
+    root.style.setProperty('--btn-top', btnTop + 'px');
     relayoutStickers();
-    // logo on the left, vertically centred with the header button on the right
-    {
-      const btn = $('.topbar .sticker'), lg = $('.logo');
-      const btnTop = mode === 'm' ? 10 : clamp(33 * s, 12, 33);
-      root.style.setProperty('--logo-top', (btnTop + (btn.offsetHeight - lg.offsetHeight) / 2).toFixed(1) + 'px');
+    const btn = $('.topbar .sticker'), lg = $('.logo');
+    root.style.setProperty('--logo-top', (btnTop + (btn.offsetHeight - lg.offsetHeight) / 2).toFixed(1) + 'px');
+  }
+
+  function makeStage(box, presets, opts) {
+    const svg = $('.hero-svg', box);
+    const path = $('.hero-path', box);
+    const imgsG = $('.hero-imgs', box);
+    const textEl = $('.hero-text', box);
+    const cue = $('.scroll-cue', box);
+    const tag = $('.show-tag', box);
+    const st = { presets, cur: 0, layouts: [], outer: { x: 0, y: 0, w: 0, h: 0 }, morph: null, onChange: null };
+
+    const sets = presets.map((p, i) => {
+      const set = document.createElement('div');
+      set.className = 'hero-set';
+      textEl.appendChild(set);
+      const img = document.createElementNS(SVGNS, 'image');
+      img.setAttribute('class', 'hero-img');
+      img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      if (i === 0 && opts.eager) img.setAttribute('href', p.img);
+      imgsG.appendChild(img);
+      return { el: set, lines: [], sub: null, img, mode: '' };
+    });
+    st.sets = sets;
+    window.addEventListener('load', () => sets.forEach((s, i) => s.img.setAttribute('href', presets[i].img)));
+
+    function buildSet(i, mode) {
+      const s = sets[i], p = presets[i];
+      if (s.mode === mode) return;
+      s.mode = mode;
+      const lines = mode === 'm' ? p.m.lines : p.lines;
+      const wasIn = s.el.classList.contains('is-in');
+      s.el.innerHTML =
+        lines.map((l, k) => `<div class="hl" style="--d:${(k * 0.06).toFixed(2)}s"><span>${l[0]}</span></div>`).join('') +
+        `<p class="hero-sub">${p.sub}</p>`;
+      s.lines = $$('.hl', s.el);
+      s.sub = $('.hero-sub', s.el);
+      if (wasIn) s.el.classList.add('is-in');
     }
-    const headBottom = Math.max($('.logo').getBoundingClientRect().bottom, $('.topbar .sticker').getBoundingClientRect().bottom);
-    const tabsTop = mode === 'm' ? headBottom + 10 : Math.max(94 * s, headBottom + 4);
-    const tabW = heroTabs.offsetWidth, tabH = heroTabs.offsetHeight;
-    const tabsLeft = (W - tabW) / 2;
-    heroTabs.style.left = tabsLeft + 'px';
-    heroTabs.style.top = tabsTop + 'px';
-    const mb = mode === 'm' ? m : Math.max(m, 57 * s);
-    const F = { x: m, y: tabsTop + tabH, w: W - 2 * m, h: H - tabsTop - tabH - mb };
-    outer = { x: F.x, y: tabsTop, w: F.w, h: F.h + tabH };
-    const k = mode === 'm' ? 1 : Math.min(F.w / 1840, F.h / 895);
-    const R = mode === 'm' ? 18 : clamp(32 * k, 16, 32);
-    const tabRects = tabs.map((t) => ({ x: tabsLeft + t.offsetLeft, w: t.offsetWidth }));
 
-    // scroll cue (desktop + mouse only)
-    const cueOn = mode === 'd' && W >= 1024 && finePointer.matches;
-    scrollCue.hidden = !cueOn;
-    let cueHole = null;
-    if (cueOn) {
-      const sc = clamp(k, 0.7, 1);
-      const cueH = 73 * sc;
-      scrollCue.style.transform = `translate(${(W / 2 - 13 * sc).toFixed(1)}px, ${(F.y + F.h - cueH).toFixed(1)}px) scale(${sc})`;
-      scrollCue.style.transformOrigin = '0 0';
-      cueHole = { x: W / 2 - 47 * sc, y: F.y + F.h - cueH - 16 * sc, w: 94 * sc, h: cueH + 16 * sc + 10 };
-    }
-
-    layouts = HERO.map((p, i) => {
-      buildSet(i, mode);
-      const set = sets[i];
-      // measure line widths at 100px
-      set.el.style.setProperty('--hs', '100px');
-      const ratios = set.lines.map((l) => l.offsetWidth / 100);
-
-      // sub text
-      const subFs = mode === 'm' ? 16 : clamp(22 * k, 16, 22);
-      const subW = mode === 'm' ? Math.min(F.w * 0.8, 320) : 410 * subFs / 22;
-      set.sub.style.setProperty('--sub-fs', subFs + 'px');
-      set.sub.style.setProperty('--sub-w', subW + 'px');
-      const subH = set.sub.offsetHeight;
-      const subPad = mode === 'm' ? 14 : 24 * Math.max(k, 0.6);
-      const subX = F.x, subY = F.y + F.h - subH;
-      const subHole = { x: F.x - 6, y: subY - subPad, w: subW + subPad + 6, h: subH + subPad + 10 };
-
-      let fs, boxes;
-      if (mode === 'd') {
-        fs = p.fs * k;
-        const firstT = Math.min(...p.lines.map((l) => l[2]));
-        const lastB = Math.max(...p.lines.map((l) => l[2])) + p.fs + 20;
-        const blockHd = lastB - firstT;
-        const topFrac = clamp((firstT - 128) / Math.max(1, 895 - blockHd), 0, 1);
-        const y0 = F.y + topFrac * (F.h - blockHd * k);
-        boxes = p.lines.map((l, j) => {
-          const [, L, T, pl, pr] = l;
-          const wD = ratios[j] * p.fs + pl + pr;
-          const Ld = typeof L === 'object' ? L.cx - wD / 2 : L;
-          const col = clamp((Ld - 40) / Math.max(1, 1840 - wD), 0, 1);
-          const w = ratios[j] * fs + (pl + pr) * k;
-          const x = F.x + col * (F.w - w);
-          return { x, y: y0 + (T - firstT) * k, w, h: (p.fs + 20) * k, tx: x + pl * k };
-        });
-      } else {
-        const ml = p.m.lines, n = ml.length;
-        const maxR = Math.max(...ratios);
-        const stack = subH + subPad + R * 1.4;
-        const fsW = F.w / (maxR + 0.3);
-        const fsH = (F.h - stack - R) / (n + 0.14);
-        fs = Math.max(30, Math.min(fsW, fsH, 130));
-        const pad = fs * 0.14;
-        const blockH = n * fs + pad;
-        const y0 = F.y + clamp(p.m.top, 0, 1) * Math.max(0, F.h - stack - blockH);
-        boxes = ml.map(([, col], j) => {
-          const pl = col > 0 ? pad : 0, pr = col < 1 ? pad : 0;
-          const w = ratios[j] * fs + pl + pr;
-          const x = F.x + col * (F.w - w);
-          return { x, y: y0 + j * fs, w, h: fs + pad, tx: x + pl };
-        });
-      }
-      // holes for the lines: close thin gaps between neighbouring lines
-      const holes = boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
-      const order = holes.map((h, j) => j).sort((a, b) => holes[a].y - holes[b].y);
-      for (let q = 0; q < order.length - 1; q++) {
-        const a = holes[order[q]], b = holes[order[q + 1]];
-        const gap = b.y - (a.y + a.h);
-        const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-        if (gap > 0 && gap < R * 1.6 && overlapX > 0) a.h += gap + 1;
-        // tidy tiny steps
-        if (Math.abs((a.x + a.w) - (b.x + b.w)) < R * 0.8) { const mx = Math.max(a.x + a.w, b.x + b.w); a.w = mx - a.x; b.w = mx - b.x; }
-        if (Math.abs(a.x - b.x) < R * 0.8) { const mn = Math.min(a.x, b.x); a.w += a.x - mn; a.x = mn; b.w += b.x - mn; b.x = mn; }
-      }
+    st.layout = function () {
+      const W = box.clientWidth, H = box.clientHeight;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const mode = (W < 900 || W / H < 1.05) ? 'm' : 'd';
+      const s = W / 1920;
+      const m = EDGE;
+      const headBottom = Math.max($('.logo').offsetTop + $('.logo').offsetHeight, $('.topbar .sticker').offsetTop + $('.topbar .sticker').offsetHeight);
+      const top = headBottom + m;
+      const F = { x: m, y: top, w: W - 2 * m, h: H - top - m };
+      st.outer = { x: F.x, y: F.y, w: F.w, h: F.h };
+      const k = mode === 'm' ? 1 : Math.min(F.w / 1840, F.h / 895);
+      const R = mode === 'm' ? 18 : clamp(32 * k, 16, 32);
       const snap = R * 1.4;
-      const lineHoles = holes.map((h) => snapToFrame(h, F, snap));
-      // the active switch is a tab of the photo: cut away the rest of the tab row
-      const t = tabRects[i];
-      const tabL = { x: outer.x - 6, y: outer.y - 6, w: t.x - outer.x + 6, h: tabH + 6 };
-      const tabR = { x: t.x + t.w, y: outer.y - 6, w: outer.x + outer.w + 6 - (t.x + t.w), h: tabH + 6 };
-      const all = [snapToFrame(subHole, F, snap), cueHole, tabL, tabR];
-      for (let j = 0; j < MAXL; j++) all.push(lineHoles[j] || null);
-      return { fs, R, boxes, sub: { x: subX, y: subY }, holes: all };
-    });
 
-    // images: cover the hero, anchored like in Figma
-    HERO.forEach((p, i) => {
-      const iw = Math.max(W, H * 1.4146), ih = iw / 1.4146;
-      const y = p.imgY === 'bottom' ? (F.y + F.h) - ih : (H - ih) / 2;
-      const img = sets[i].img;
-      img.setAttribute('x', ((W - iw) / 2).toFixed(1)); img.setAttribute('y', y.toFixed(1));
-      img.setAttribute('width', iw.toFixed(1)); img.setAttribute('height', ih.toFixed(1));
-    });
-  }
-
-  function placeText() {
-    layouts.forEach((L, i) => {
-      const s = sets[i];
-      s.el.style.setProperty('--hs', L.fs.toFixed(2) + 'px');
-      s.lines.forEach((el, k) => { el.style.left = L.boxes[k].tx + 'px'; el.style.top = L.boxes[k].y + 'px'; });
-      s.sub.style.left = L.sub.x + 'px'; s.sub.style.top = L.sub.y + 'px';
-    });
-  }
-  function renderHero(holes, R) {
-    heroPath.setAttribute('d', Shape.regionPath(outer, holes, R));
-  }
-  function setActive(i) {
-    sets.forEach((s, k) => s.img.classList.toggle('is-active', k === i));
-    if (activeSection === hero) setBg(HERO[i].bg);
-  }
-  function setTab(i) { tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false')); }
-
-  function goTo(n) {
-    if (n === cur) return;
-    if (morph) { cancelAnimationFrame(morph.raf); finishMorph(); }
-    clearTimeout(cycleTimer);
-    const from = cur, A = layouts[from], B = layouts[n];
-    const outSet = sets[from], inSet = sets[n];
-    outSet.el.classList.remove('is-in'); outSet.el.classList.add('is-out');
-    cur = n;
-    setActive(n);
-
-    const D = reduceMotion ? 1 : CONFIG.heroMorph;
-    const t0 = performance.now();
-    let entered = false, tabbed = false;
-    const nH = A.holes.length;
-    morph = { outSet, inSet, raf: 0 };
-    const step = (now) => {
-      const t = clamp((now - t0) / D, 0, 1);
-      const holes = [];
-      for (let k = 0; k < nH; k++) {
-        const tk = easeIO(clamp((t - 0.03 * k) / (1 - 0.03 * (nH - 1)), 0, 1));
-        holes.push(lerpBox(A.holes[k], B.holes[k], tk));
+      // scroll cue (desktop + mouse only)
+      let cueHole = null;
+      if (cue) {
+        const cueOn = mode === 'd' && W >= 1024 && finePointerCue();
+        cue.hidden = !cueOn;
+        if (cueOn) {
+          const sc = clamp(k, 0.7, 1);
+          const cueH = 73 * sc;
+          cue.style.transform = `translate(${(W / 2 - 13 * sc).toFixed(1)}px, ${(F.y + F.h - cueH).toFixed(1)}px) scale(${sc})`;
+          cue.style.transformOrigin = '0 0';
+          cueHole = { x: W / 2 - 47 * sc, y: F.y + F.h - cueH - 16 * sc, w: 94 * sc, h: cueH + 16 * sc + 10 };
+        }
       }
-      renderHero(holes, lerp(A.R, B.R, easeIO(t)));
-      if (!tabbed && t > 0.35) { tabbed = true; setTab(n); }
-      if (!entered && t > 0.5) { entered = true; inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in'); }
-      if (t < 1) morph.raf = requestAnimationFrame(step);
-      else finishMorph();
+      // showcase label: a cut-out in the top-right corner of the photo
+      let tagHole = null;
+      if (tag) {
+        const fsT = mode === 'm' ? 16 : clamp(22 * k, 16, 22);
+        tag.style.setProperty('--tag-fs', fsT + 'px');
+        const tw = tag.offsetWidth, th = tag.offsetHeight;
+        const pad = mode === 'm' ? 12 : 22 * Math.max(k, 0.6);
+        tag.style.left = (F.x + F.w - tw) + 'px';
+        tag.style.top = F.y + 'px';
+        tagHole = snapToFrame({ x: F.x + F.w - tw - pad, y: F.y, w: tw + pad, h: th + pad * 0.7 }, F, snap);
+      }
+
+      st.layouts = presets.map((p, i) => {
+        buildSet(i, mode);
+        const set = sets[i];
+        set.el.style.setProperty('--hs', '100px');
+        const ratios = set.lines.map((l) => l.offsetWidth / 100);
+
+        const subFs = mode === 'm' ? 16 : clamp(22 * k, 16, 22);
+        const subW = mode === 'm' ? Math.min(F.w * 0.8, 320) : 410 * subFs / 22;
+        set.sub.style.setProperty('--sub-fs', subFs + 'px');
+        set.sub.style.setProperty('--sub-w', subW + 'px');
+        const subH = set.sub.offsetHeight;
+        const subPad = mode === 'm' ? 14 : 24 * Math.max(k, 0.6);
+        const subX = F.x, subY = F.y + F.h - subH;
+        const subHole = { x: F.x - 6, y: subY - subPad, w: subW + subPad + 6, h: subH + subPad + 10 };
+
+        let fs, boxes;
+        if (mode === 'd') {
+          fs = p.fs * k;
+          const firstT = Math.min(...p.lines.map((l) => l[2]));
+          const lastB = Math.max(...p.lines.map((l) => l[2])) + p.fs + 20;
+          const blockHd = lastB - firstT;
+          const topFrac = clamp((firstT - 128) / Math.max(1, 895 - blockHd), 0, 1);
+          const y0 = F.y + topFrac * (F.h - blockHd * k);
+          boxes = p.lines.map((l, j) => {
+            const [, L, T, pl, pr] = l;
+            const wD = ratios[j] * p.fs + pl + pr;
+            const Ld = typeof L === 'object' ? L.cx - wD / 2 : L;
+            const col = clamp((Ld - 40) / Math.max(1, 1840 - wD), 0, 1);
+            const w = ratios[j] * fs + (pl + pr) * k;
+            const x = F.x + col * (F.w - w);
+            return { x, y: y0 + (T - firstT) * k, w, h: (p.fs + 20) * k, tx: x + pl * k };
+          });
+        } else {
+          const ml = p.m.lines, n = ml.length;
+          const maxR = Math.max(...ratios);
+          const stack = subH + subPad + R * 1.4;
+          const reserveTop = tag ? tag.offsetHeight + R : 0;
+          const fsW = F.w / (maxR + 0.3);
+          const fsH = (F.h - stack - R - reserveTop) / (n + 0.14);
+          fs = Math.max(30, Math.min(fsW, fsH, 130));
+          const pad = fs * 0.14;
+          const blockH = n * fs + pad;
+          const y0 = F.y + reserveTop + clamp(p.m.top, 0, 1) * Math.max(0, F.h - reserveTop - stack - blockH);
+          boxes = ml.map(([, col], j) => {
+            const pl = col > 0 ? pad : 0, pr = col < 1 ? pad : 0;
+            const w = ratios[j] * fs + pl + pr;
+            const x = F.x + col * (F.w - w);
+            return { x, y: y0 + j * fs, w, h: fs + pad, tx: x + pl };
+          });
+        }
+        const holes = boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+        const order = holes.map((h, j) => j).sort((a, b) => holes[a].y - holes[b].y);
+        for (let q = 0; q < order.length - 1; q++) {
+          const a = holes[order[q]], b = holes[order[q + 1]];
+          const gap = b.y - (a.y + a.h);
+          const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+          if (gap > 0 && gap < R * 1.6 && overlapX > 0) a.h += gap + 1;
+          if (Math.abs((a.x + a.w) - (b.x + b.w)) < R * 0.8) { const mx = Math.max(a.x + a.w, b.x + b.w); a.w = mx - a.x; b.w = mx - b.x; }
+          if (Math.abs(a.x - b.x) < R * 0.8) { const mn = Math.min(a.x, b.x); a.w += a.x - mn; a.x = mn; b.w += b.x - mn; b.x = mn; }
+        }
+        const lineHoles = holes.map((h) => snapToFrame(h, F, snap));
+        const all = [snapToFrame(subHole, F, snap), cueHole, tagHole];
+        for (let j = 0; j < MAXL; j++) all.push(lineHoles[j] || null);
+        return { fs, R, boxes, sub: { x: subX, y: subY }, holes: all };
+      });
+
+      presets.forEach((p, i) => {
+        const iw = Math.max(W, H * 1.4146), ih = iw / 1.4146;
+        const y = p.imgY === 'bottom' ? (F.y + F.h) - ih : (H - ih) / 2;
+        const img = sets[i].img;
+        img.setAttribute('x', ((W - iw) / 2).toFixed(1)); img.setAttribute('y', y.toFixed(1));
+        img.setAttribute('width', iw.toFixed(1)); img.setAttribute('height', ih.toFixed(1));
+      });
+
+      st.layouts.forEach((L, i) => {
+        const s2 = sets[i];
+        s2.el.style.setProperty('--hs', L.fs.toFixed(2) + 'px');
+        s2.lines.forEach((el, kk) => { el.style.left = L.boxes[kk].tx + 'px'; el.style.top = L.boxes[kk].y + 'px'; });
+        s2.sub.style.left = L.sub.x + 'px'; s2.sub.style.top = L.sub.y + 'px';
+      });
+      if (!st.morph) render(st.layouts[st.cur].holes, st.layouts[st.cur].R);
     };
-    morph.raf = requestAnimationFrame(step);
-    scheduleNext();
-  }
-  function finishMorph() {
-    if (!morph) return;
-    const { outSet, inSet } = morph;
-    morph = null;
-    inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in');
-    setTab(cur);
-    renderHero(layouts[cur].holes, layouts[cur].R);
-    setTimeout(() => {
-      if (outSet === sets[cur]) return;
-      outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = 'none'; });
-      outSet.el.classList.remove('is-out');
-      raf2(() => outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = ''; }));
-    }, 650);
+
+    function render(holes, R) { path.setAttribute('d', Shape.regionPath(st.outer, holes, R)); }
+    function setActive(i) {
+      sets.forEach((s, k) => s.img.classList.toggle('is-active', k === i));
+      if (st.onChange) st.onChange(i);
+    }
+    st.show = function () { sets[st.cur].el.classList.add('is-in'); setActive(st.cur); };
+
+    function finishMorph() {
+      if (!st.morph) return;
+      const { outSet, inSet } = st.morph;
+      st.morph = null;
+      inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in');
+      render(st.layouts[st.cur].holes, st.layouts[st.cur].R);
+      setTimeout(() => {
+        if (outSet === sets[st.cur]) return;
+        outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = 'none'; });
+        outSet.el.classList.remove('is-out');
+        raf2(() => outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = ''; }));
+      }, 650);
+    }
+    st.goTo = function (n) {
+      if (n === st.cur) return;
+      if (st.morph) { cancelAnimationFrame(st.morph.raf); finishMorph(); }
+      const from = st.cur, A = st.layouts[from], B = st.layouts[n];
+      const outSet = sets[from], inSet = sets[n];
+      outSet.el.classList.remove('is-in'); outSet.el.classList.add('is-out');
+      st.cur = n;
+      setActive(n);
+      const D = reduceMotion ? 1 : (opts.morph || 1500);
+      const t0 = performance.now();
+      let entered = false;
+      const nH = A.holes.length;
+      st.morph = { outSet, inSet, raf: 0 };
+      const step = (now) => {
+        const t = clamp((now - t0) / D, 0, 1);
+        const holes = [];
+        for (let q = 0; q < nH; q++) {
+          const tk = easeIO(clamp((t - 0.03 * q) / (1 - 0.03 * (nH - 1)), 0, 1));
+          holes.push(lerpBox(A.holes[q], B.holes[q], tk));
+        }
+        render(holes, lerp(A.R, B.R, easeIO(t)));
+        if (!entered && t > 0.5) { entered = true; inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in'); }
+        if (t < 1) st.morph.raf = requestAnimationFrame(step);
+        else finishMorph();
+      };
+      st.morph.raf = requestAnimationFrame(step);
+    };
+    return st;
   }
 
-  let cycleTimer = 0, heroVisible = true;
-  function scheduleNext() {
-    clearTimeout(cycleTimer);
-    if (reduceMotion) return;
-    cycleTimer = setTimeout(() => {
-      if (heroVisible && !document.hidden && follow.hidden) goTo((cur + 1) % HERO.length);
-      else scheduleNext();
-    }, CONFIG.heroHold + CONFIG.heroMorph);
+  /* ---------------- 1. HERO — one composition (2033) ---------------- */
+  const hero = $('.hero');
+  const heroStage = makeStage(hero, HERO, { eager: true });
+
+  /* ---------------- 1b. NA CO SE TĚŠIT — scroll through what's coming ---------------- */
+  const show = $('.show');
+  const showStage = makeStage($('.show-stage', show), SHOW, { morph: CONFIG.showMorph });
+  const showNum = $('.show-num', show), showBar = $('.show-bar i', show);
+  show.style.setProperty('--n', SHOW.length);
+  showStage.onChange = (i) => {
+    if (activeSection === show) setBg(SHOW[i].bg);
+    showNum.textContent = String(i + 1).padStart(2, '0');
+  };
+  let showRaf = 0, showSeen = false;
+  function showScroll() {
+    showRaf = 0;
+    const r = show.getBoundingClientRect();
+    const run = Math.max(1, r.height - window.innerHeight);
+    const p = clamp(-r.top / run, 0, 1);
+    showBar.style.transform = `scaleX(${(Math.min(SHOW.length - 1, p * SHOW.length) / (SHOW.length - 1)).toFixed(4)})`;
+    if (!showSeen && r.top < window.innerHeight * 0.6) { showSeen = true; showStage.show(); }
+    if (showSeen) showStage.goTo(Math.min(SHOW.length - 1, Math.floor(p * SHOW.length)));
   }
-  function layoutHero() {
-    computeLayouts();
-    placeText();
-    setTab(cur);
-    if (!morph) renderHero(layouts[cur].holes, layouts[cur].R);
-  }
-  new IntersectionObserver((es) => { heroVisible = es[0].isIntersecting; }, { threshold: 0.15 }).observe(hero);
+  window.addEventListener('scroll', () => { if (!showRaf) showRaf = requestAnimationFrame(showScroll); }, { passive: true });
 
   /* ================================================================== */
   /* Page colour follows the section in the middle of the screen        */
@@ -1009,7 +1000,7 @@
       if (!e.isIntersecting) return;
       activeSection = e.target;
       const v = e.target.dataset.color;
-      setBg(v === 'hero' ? HERO[cur].bg : v);
+      setBg(v === 'hero' ? HERO[0].bg : v === 'show' ? SHOW[showStage.cur].bg : v);
     });
   }, { rootMargin: '-48% 0px -52% 0px' });
   $$('[data-color]').forEach((sec) => bgObserver.observe(sec));
@@ -1342,6 +1333,54 @@
   window.addEventListener('scroll', kickMise, { passive: true });
   window.addEventListener('resize', kickMise);
   kickMise();
+
+
+  /* ================================================================== */
+  /* 1c. TIMELINE — the line fills up to "Jsme tady" while scrolling;   */
+  /*     each stop lights up in its colour once the line reaches it     */
+  /* ================================================================== */
+  const plan = $('.plan');
+  const planRail = $('.plan-rail', plan);
+  const planTrack = $('.plan-track', plan);
+  const planFill = $('.plan-fill', plan);
+  const planItems = $$('.plan-item', plan);
+  const planNow = Math.max(0, planItems.findIndex((li) => li.classList.contains('is-now')));
+  let planGeo = null, planRaf = 0;
+  function layoutPlan() {
+    const vertical = !window.matchMedia('(min-width: 900px)').matches;
+    // offsets, not getBoundingClientRect: the stops are still translated while they reveal
+    const c = planItems.map((li) => {
+      const d = $('.plan-dot', li);
+      return { x: li.offsetLeft + d.offsetLeft + d.offsetWidth / 2, y: li.offsetTop + d.offsetTop + d.offsetHeight / 2 };
+    });
+    const T = 10;                                   // line thickness
+    const first = c[0], last = c[c.length - 1];
+    if (vertical) {
+      planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:${(last.y - first.y).toFixed(1)}px;width:${T}px`;
+    } else {
+      planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:${(last.x - first.x).toFixed(1)}px;height:${T}px`;
+    }
+    planGeo = { vertical, stops: c.map((q) => (vertical ? q.y - first.y : q.x - first.x)) };
+    planScroll();
+  }
+  function planScroll() {
+    planRaf = 0;
+    if (!planGeo) return;
+    const r = planRail.getBoundingClientRect(), vh = window.innerHeight;
+    const max = planGeo.stops[planNow];
+    let len;
+    if (planGeo.vertical) len = clamp(vh * 0.62 - r.top - planGeo.stops[0], 0, max);     // follows the reading line
+    else len = max * clamp((vh * 0.92 - r.top) / (vh * 0.42), 0, 1);                     // fills while the rail rises into view
+    if (reduceMotion) len = max;
+    planFill.style[planGeo.vertical ? 'height' : 'width'] = len.toFixed(1) + 'px';
+    planFill.style[planGeo.vertical ? 'width' : 'height'] = '';
+    planItems.forEach((li, i) => li.classList.toggle('is-lit', i <= planNow && planGeo.stops[i] <= len + 1));
+  }
+  window.addEventListener('scroll', () => { if (!planRaf) planRaf = requestAnimationFrame(planScroll); }, { passive: true });
+  const planIO = new IntersectionObserver((es) => {
+    es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); planIO.unobserve(en.target); } });
+  }, { threshold: 0.25 });
+  planItems.forEach((li, i) => { li.style.setProperty('--k', i); planIO.observe(li); });
 
   /* ================================================================== */
   /* 5. STICKER BOARD — drag the stickers from the stack onto the board */
@@ -1706,10 +1745,14 @@
       relayoutStickers();
       toggleBtn.style.minWidth = toggleBtn.offsetWidth + 'px';
     }
-    layoutHero();
+    layoutHeader();
+    heroStage.layout();
+    showStage.layout();
+    showScroll();
     lineEls.forEach(splitLines);
     layoutFilm();
     layoutNews();
+    layoutPlan();
     layoutPrep();
     layoutFooter();
     layoutLogo();
@@ -1718,10 +1761,7 @@
   }
   function boot() {
     layoutAll(true);
-    sets[0].el.classList.add('is-in');
-    setActive(0);
-    setTab(0);
-    scheduleNext();
+    heroStage.show();
     newsCycle(0, CONFIG.cubesHold);
     newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');
@@ -1729,7 +1769,7 @@
   window.addEventListener('resize', debounce(() => layoutAll(false), 120));
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(boot);
-    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); sets.forEach((s) => { s.mode = ''; }); layoutAll(true); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); [heroStage, showStage].forEach((stg) => stg.sets.forEach((s) => { s.mode = ''; })); layoutAll(true); });
   } else {
     window.addEventListener('load', boot);
   }

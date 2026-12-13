@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="assets/img/hero-voda.jpg">
 </head>
 <body>
-  <a class="skip" href="#o-kampani">Přeskočit na obsah</a>
+  <a class="skip" href="#na-co-se-tesit">Přeskočit na obsah</a>
 
   <!-- ============ TOP BAR ============ -->
   <header class="topbar">
@@ -40,7 +40,7 @@
   <main>
     <!-- ============ 1. HERO — the photo is one morphing shape, the text sits in its cut-outs ============ -->
     <section class="hero" id="top" data-color="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" class="sr-only">Vydržte. Vltavská filharmonie v Praze otevře v roce 2033.</h1>
+      <h1 id="hero-title" class="sr-only">Vydržte. Sedm let uteče jak voda. Vltavská filharmonie v Praze otevře v roce 2033.</h1>
       <div class="hero-text" aria-hidden="true"></div>
       <svg class="hero-svg" aria-hidden="true" focusable="false">
         <defs>
@@ -51,10 +51,84 @@
           <g class="hero-imgs"></g>
         </g>
       </svg>
-      <nav class="hero-tabs" aria-label="Kompozice"></nav>
       <div class="scroll-cue" aria-hidden="true">
         <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
         <span class="scroll-arrows"><i></i><i></i><i></i></span>
+      </div>
+    </section>
+
+    <!-- ============ 1b. NA CO SE TĚŠIT — the pinned photo morphs through what the hall will offer ============ -->
+    <section class="show" id="na-co-se-tesit" data-color="show" aria-labelledby="show-title">
+      <h2 id="show-title" class="sr-only">Na co se můžete těšit</h2>
+      <ul class="sr-only">
+        <li>Do Vltavské filharmonie i na jazz. Srdcem Vltavské filharmonie bude pět hudebních sálů pro různé typy koncertů.</li>
+        <li>Do Vltavské filharmonie i na tanec. Vznikne velký prostor pro veřejnost, který bude podporovat různé aktivity.</li>
+        <li>Do Vltavské filharmonie za dobrým čtením. Kreativní hub, kde můžete studovat, tvořit a sbírat své hudební zkušenosti.</li>
+        <li>Do Vltavské filharmonie na dobrou kávu. Kavárny, bary, City view bistro s výhledem na Prahu i elegantní restaurace.</li>
+      </ul>
+      <div class="show-stage">
+        <div class="hero-text" aria-hidden="true">
+          <p class="show-tag"><span>Na co se těšit</span><span class="show-bar"><i></i></span><span class="show-count"><b class="show-num">01</b>/04</span></p>
+        </div>
+        <svg class="hero-svg" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="showClip" clipPathUnits="userSpaceOnUse"><path class="hero-path" d=""/></clipPath>
+          </defs>
+          <g clip-path="url(#showClip)">
+            <rect class="hero-backdrop" x="0" y="0" width="100%" height="100%"/>
+            <g class="hero-imgs"></g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ 1c. ČASOVÁ OSA — what is happening and when ============ -->
+    <section class="plan" id="plan" data-color="#F3EFEF" aria-labelledby="plan-title">
+      <div class="plan-head">
+        <h2 id="plan-title" class="plan-title" data-split>Co se děje a&nbsp;kdy</h2>
+        <p class="plan-intro">Od vítězného návrhu po první koncert. Tady je, kde zrovna jsme a&nbsp;co nás ještě čeká.</p>
+      </div>
+      <div class="plan-rail">
+        <div class="plan-track" aria-hidden="true"><i class="plan-fill"></i></div>
+        <ol class="plan-list">
+          <li class="plan-item is-done" style="--c: var(--green)">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <p class="plan-year">2022</p>
+            <h3 class="plan-name">Vítězný návrh</h3>
+            <p class="plan-text">Mezinárodní architektonickou soutěž vyhrálo dánské studio BIG – Bjarke Ingels Group.</p>
+          </li>
+          <li class="plan-item is-done" style="--c: var(--pink)">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <p class="plan-year">2024</p>
+            <h3 class="plan-name">Hotová studie</h3>
+            <p class="plan-text">Návrh se dopracoval do detailu: sály, veřejné terasy, víc stromů i&nbsp;nábřeží.</p>
+          </li>
+          <li class="plan-item is-done" style="--c: var(--blue)">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <p class="plan-year">2025</p>
+            <h3 class="plan-name">Žádost o&nbsp;povolení</h3>
+            <p class="plan-text">Praha podala žádost o&nbsp;povolení stavby. Projekt přestává být jen snem.</p>
+          </li>
+          <li class="plan-item is-now" style="--c: var(--yellow)" aria-current="step">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <span class="plan-here">Jsme tady</span>
+            <p class="plan-year">2026</p>
+            <h3 class="plan-name">Začínáme se připravovat</h3>
+            <p class="plan-text">Projekt pro stavbu, povolování a&nbsp;kampaň Vydržte. Čas začít trénovat i&nbsp;vás.</p>
+          </li>
+          <li class="plan-item" style="--c: var(--peach)">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <p class="plan-year">2028</p>
+            <h3 class="plan-name">Začíná stavba</h3>
+            <p class="plan-text">Na Vltavské v&nbsp;Holešovicích vyrostou základy budovy i&nbsp;nové nábřeží.</p>
+          </li>
+          <li class="plan-item" style="--c: var(--gold)">
+            <span class="plan-dot" aria-hidden="true"></span>
+            <p class="plan-year">2033</p>
+            <h3 class="plan-name">Otevíráme</h3>
+            <p class="plan-text">První koncert v&nbsp;novém srdci Prahy. Vydrželi jste.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -67,13 +141,13 @@
       </div>
       <div class="wrap">
         <p class="about-lead" data-split>
-          Jenže abychom se toho
+          Je čas začít
           <span class="pill" style="background-image:url(assets/img/pill-budova.jpg)" aria-hidden="true"></span>
-          za sedm let ve zdraví dočkali,
+          se připravovat. Ať se toho za sedm let ve zdraví
           <span class="pill pill--wide" style="background-image:url(assets/img/pill-sal.jpg)" aria-hidden="true"></span>
-          musíme pro to
+          dočkáme, připravte se jako
           <span class="pill" style="background-image:url(assets/img/pill-terasy.jpg)" aria-hidden="true"></span>
-          něco udělat.
+          paní Medvecká.
         </p>
       </div>
     </section>

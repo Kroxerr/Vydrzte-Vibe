@@ -143,7 +143,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   pointer-events: none;
 }
 .logo {
-  position: absolute; left: var(--frame-m); top: var(--logo-top, 14px);   /* left side, centred on the button (js) */
+  position: absolute; left: var(--edge, 16px); top: var(--logo-top, 14px);   /* left side, centred on the button (js) */
   font-size: var(--logo-fs, 40px);
   font-weight: 500;
   line-height: 1.2;
@@ -156,7 +156,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .logo-svg { display: block; height: 1.1em; width: auto; margin: .05em 0; overflow: visible; }
 .logo-text { fill: currentColor; font-family: var(--font); font-weight: 500; font-size: 650px; letter-spacing: -19.5px; }
 .logo-cursor { fill: currentColor; }
-.topbar .sticker { position: absolute; right: var(--frame-m); top: var(--btn-top, 33px); pointer-events: auto; }
+.topbar .sticker { position: absolute; right: var(--edge, 16px); top: var(--btn-top, 33px); pointer-events: auto; }
 
 /* ==========================================================================
    1. HERO
@@ -192,7 +192,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   position: absolute; left: 0; top: 0;
   width: var(--sub-w, 410px);
   font-size: var(--sub-fs, 22px);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: -.01em;
   color: #000;
@@ -202,23 +202,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .hero-set.is-in .hero-sub { opacity: 1; transform: none; transition-delay: .25s; }
 .hero-set.is-out .hero-sub { opacity: 0; transform: translateY(-10px); transition-duration: .35s; }
 .hero-set .hero-sub.keep { opacity: 1; transform: none; transition: none; }
-
-/* switches — the active one is a tab of the photo shape itself */
-.hero-tabs { position: absolute; left: 0; top: 0; z-index: 3; display: flex; gap: var(--tab-gap, 8px); }
-.hero-tab {
-  border: 0; background: none; cursor: pointer;
-  padding: var(--tab-py, 6px) var(--tab-px, 10px);
-  font-size: var(--tab-fs, 18px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -.01em;
-  color: var(--ink);
-  border-radius: 8px;
-  transition: color .5s var(--ease-io);
-}
-.hero-tab[aria-current="true"] { color: var(--paper); }
-.hero-tab:not([aria-current="true"]):hover { text-decoration: underline; text-underline-offset: .2em; }
-.hero-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 
 /* scroll cue (desktop only) */
 .scroll-cue {
@@ -595,3 +578,117 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   .paper, .follow.is-closing .paper { transition-duration: .01s; }
   .stripe-track { animation: none; }
 }
+
+/* ==========================================================================
+   1b. NA CO SE TĚŠIT — the hero's photo shape, pinned, morphing on scroll
+   ========================================================================== */
+.show { position: relative; height: calc(100vh + var(--n, 4) * 70vh); height: calc(100svh + var(--n, 4) * 70svh); }
+.show-stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.show-tag {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; gap: .7em;
+  font-size: var(--tag-fs, 22px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.show-bar { position: relative; width: 4.2em; height: .32em; border-radius: 99px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; }
+.show-bar i { position: absolute; inset: 0; background: var(--ink); border-radius: inherit; transform: scaleX(0); transform-origin: left center; transition: transform .25s linear; }
+.show-count { font-variant-numeric: tabular-nums; }
+.show-count b { font-weight: 500; }
+
+/* ==========================================================================
+   1c. TIMELINE — what is happening and when
+   ========================================================================== */
+.plan { padding: clamp(110px, 12vw, 210px) var(--frame-m) clamp(90px, 10vw, 180px); overflow-x: clip; }
+.plan-head {
+  display: flex; flex-direction: column; gap: 20px;
+  margin-bottom: clamp(56px, 7vw, 120px);
+}
+.plan-title { font-size: clamp(52px, 7.3vw, 140px); line-height: .92; letter-spacing: -.045em; --step: 24ms; }
+.plan-intro { max-width: 22em; font-size: clamp(18px, 1.25vw, 24px); line-height: 1.25; letter-spacing: -.01em; }
+@media (min-width: 900px) {
+  .plan-head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 48px; }
+  .plan-intro { width: min(14em, 30vw); margin-bottom: .5em; font-size: clamp(20px, 1.6vw, 30px); line-height: 1.12; letter-spacing: -.02em; }
+}
+
+.plan-rail { position: relative; }
+.plan-track { position: absolute; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.plan-fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; background: var(--ink); }
+@media (min-width: 900px) { .plan-fill { width: 0; } }
+@media (max-width: 899.98px) { .plan-fill { height: 0; } }
+
+.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; }
+.plan-item {
+  position: relative;
+  padding-left: 60px;
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .7s var(--ease-out), transform .9s var(--ease-out);
+  transition-delay: calc(var(--k, 0) * 70ms);
+}
+.plan-item.is-in { opacity: 1; transform: none; }
+.plan-dot {
+  position: absolute; left: 0; top: .35em;
+  width: 34px; height: 34px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 3px solid color-mix(in srgb, var(--ink) 22%, var(--paper));
+  transition: background-color .5s var(--ease-io), border-color .5s var(--ease-io), transform .5s var(--spring);
+}
+.plan-item.is-lit .plan-dot { background: var(--c); border-color: var(--ink); transform: scale(1.08); }
+.plan-item.is-now .plan-dot::after {
+  content: ""; position: absolute; inset: -9px;
+  border-radius: 16px; border: 3px solid var(--ink);
+  opacity: 0;
+}
+.plan-item.is-now.is-lit .plan-dot::after { animation: plan-ping 2.2s var(--ease-out) infinite; }
+@keyframes plan-ping { 0% { transform: scale(.7); opacity: .7; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+
+.plan-year {
+  position: relative; display: inline-block;
+  font-size: clamp(48px, 5vw, 104px);
+  line-height: .9; letter-spacing: -.05em;
+  padding: .06em .14em .08em .1em; margin-left: -.1em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+  transition: color .5s var(--ease-io);
+}
+/* the year sits on a highlight bar in the stop's colour once the line has reached it (like 2033 above) */
+.plan-year::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--c);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform .7s cubic-bezier(.65, 0, .2, 1);
+}
+.plan-item.is-lit .plan-year { color: var(--ink); }
+.plan-item.is-lit .plan-year::before { transform: none; }
+.plan-year { isolation: isolate; }
+.plan-name { font-size: clamp(21px, 1.55vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; margin: .55em 0 .35em; }
+.plan-text { font-size: clamp(16px, 1.02vw, 19px); line-height: 1.32; max-width: 19em; }
+.plan-item:not(.is-lit):not(.is-now) .plan-text { color: color-mix(in srgb, var(--ink) 72%, transparent); }
+
+.plan-here {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: .3em .7em .34em;
+  border-radius: 12px;
+  background: var(--yellow);
+  box-shadow: 0 0 0 3px #fff;
+  font-size: clamp(16px, 1.05vw, 20px); font-weight: 500; letter-spacing: -.01em;
+  rotate: -4deg;
+}
+@media (max-width: 899.98px) { .plan-here { display: table; } }
+
+@media (min-width: 900px) {
+  .plan-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 32px); padding-top: clamp(64px, 4.6vw, 88px); }
+  .plan-item { padding-left: 0; padding-top: calc(clamp(30px, 2.1vw, 40px) + clamp(22px, 2vw, 40px)); }
+  .plan-dot { top: 0; width: clamp(30px, 2.1vw, 40px); height: clamp(30px, 2.1vw, 40px); border-radius: 30%; }
+  .plan-here { position: absolute; left: -.2em; bottom: calc(100% + 14px); margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .plan-item { opacity: 1; transform: none; transition: none; } .plan-item.is-now .plan-dot::after { animation: none; } }
