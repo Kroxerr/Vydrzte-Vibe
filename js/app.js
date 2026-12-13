@@ -1127,8 +1127,8 @@
     if (!g || !ST || reduceMotion) return;
     feat.splits = featCopies.map((c, k) => {
       const h = $('.feat-h', c), p = $('.feat-text', c);
-      const sh = ST.create(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
-      const sp = ST.create(p, { type: 'lines', mask: 'lines', linesClass: 'sl' });
+      const sh = ST.create(h, { type: 'lines,words,chars', mask: 'lines', tag: 'span', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch' });
+      const sp = ST.create(p, { type: 'lines', mask: 'lines', tag: 'span', linesClass: 'sl' });
       padMasks([...sh.masks]); padMasks([...sp.masks]);
       if (k > 0) { g.set(sh.chars, { yPercent: 135 }); g.set(sp.lines, { yPercent: 120 }); }
       return { chars: sh.chars, lines: sp.lines };
@@ -1405,12 +1405,27 @@
   const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, SplitText = window.SplitText;
   const MASK_PAD = '0.24em';   // room for accents (Č, Ž) above and descenders (j, y) below
   const MASK_PAD_X = '0.12em'; // and for glyphs that overhang the line sideways (j, V, ý) with tight tracking
-  function pillGrow(tl, pill, at, dur, ease) {
-    // the photo pill behaves like one more letter: it grows out of its bottom-left corner in its turn
-    gsap.set(pill, { scale: 0, transformOrigin: '0% 100%' });
-    tl.to(pill, { scale: 1, duration: dur, ease: ease || 'sine.inOut' }, at);
+  function pillGrow(tl, pill, at, dur) {
+    // the photo pill rises inside the line mask with the letters as a thin sliver, then widens to the right
+    gsap.set(pill, { yPercent: 180, clipPath: 'inset(0% 86% 0% 0% round 0.2em)' });
+    tl.to(pill, { yPercent: 0, duration: dur, ease: 'sine.inOut' }, at)
+      .to(pill, { clipPath: 'inset(0% 0% 0% 0% round 0.2em)', duration: dur * 0.9, ease: 'power2.inOut' }, at + dur * 0.6);
   }
 
+
+  // copying split text: SplitText wraps every line and letter, which some apps paste with breaks and gaps.
+  // Text copied from inside a split element is put on the clipboard as plain running text.
+  document.addEventListener('copy', (e) => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !e.clipboardData) return;
+    const r = sel.getRangeAt(0);
+    const host = (n) => (n.nodeType === 1 ? n : n.parentElement);
+    const inSplit = (n) => host(n) && host(n).closest('.sl, [data-reveal], .story, .feat-copy, .plan-item');
+    if (!inSplit(r.startContainer) && !inSplit(r.endContainer)) return;
+    const txt = sel.toString().replace(/\u00a0/g, ' ').replace(/[ \t]*\n[ \t]*/g, ' ').replace(/ {2,}/g, ' ').trim();
+    e.clipboardData.setData('text/plain', txt);
+    e.preventDefault();
+  });
   function padMasks(masks) {
     // padding gives accents/descenders room; negative margins keep the CSS line-height exact
     masks.forEach((m, i) => {
@@ -1435,7 +1450,7 @@
       pill.appendChild(img);
     });
     SplitText.create(el, {
-      type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch', autoSplit: true,
+      type: 'lines,words,chars', mask: 'lines', tag: 'span', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch', autoSplit: true,
       onSplit(self) {
         padMasks(self.masks);
         const n = self.chars.length;
@@ -1454,7 +1469,7 @@
   }
   function textReveal(el) {
     SplitText.create(el, {
-      type: 'lines', mask: 'lines', linesClass: 'sl', autoSplit: true,
+      type: 'lines', mask: 'lines', tag: 'span', linesClass: 'sl', autoSplit: true,
       onSplit(self) {
         padMasks(self.masks);
         gsap.set(self.lines, { yPercent: 120 });
@@ -1502,7 +1517,7 @@
     const b1 = $('.story-beat--1', story), b2 = $('.story-beat--2', story), b3 = $('.story-beat--3', story);
     const hl = $('.story-hl', story);
     const split = (el, type) => {
-      const sp = ST.create(el, { type, mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
+      const sp = ST.create(el, { type, mask: 'lines', tag: 'span', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch' });
       padMasks([...sp.masks]);
       return sp;
     };
@@ -1647,9 +1662,9 @@
     const g = window.gsap, ST = window.SplitText;
     if (!g || !ST || reduceMotion) return;
     planItems.forEach((li, i) => {
-      const yr = ST.create($('.plan-year', li), { type: 'lines,chars', mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
-      const nm = ST.create($('.plan-name', li), { type: 'lines', mask: 'lines', linesClass: 'sl' });
-      const tx = ST.create($('.plan-text', li), { type: 'lines', mask: 'lines', linesClass: 'sl' });
+      const yr = ST.create($('.plan-year', li), { type: 'lines,chars', mask: 'lines', tag: 'span', linesClass: 'sl', charsClass: 'sch' });
+      const nm = ST.create($('.plan-name', li), { type: 'lines', mask: 'lines', tag: 'span', linesClass: 'sl' });
+      const tx = ST.create($('.plan-text', li), { type: 'lines', mask: 'lines', tag: 'span', linesClass: 'sl' });
       padMasks([...yr.masks]); padMasks([...nm.masks]); padMasks([...tx.masks]);
       const here = $('.plan-here', li);
       const tl = g.timeline({ paused: true, defaults: { ease: 'none' } });

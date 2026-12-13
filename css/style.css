@@ -805,7 +805,8 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 
 /* scroll-scrubbed text (GSAP, js): hidden until the split is ready, so nothing flashes on load */
 html:not(.reveal-ready) [data-reveal] { visibility: hidden; }
-.sl { display: block; }
+.sl, .sl-mask { display: block; }
+.sch, .sw { display: inline-block; }   /* split letters/words are spans (clean copy); they need a box to move */
 
 /* ---------- grid ---------- */
 @media (max-width: 899.98px) { :root { --cols: 8; } }

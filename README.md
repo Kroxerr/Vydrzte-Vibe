@@ -115,3 +115,9 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
   the year letter by letter, then its blue bar, the sentence line by line.
 - Photo pills in text grow from their bottom-left corner, in turn with the letters (`pillGrow`).
 - Video: no title in the corner (kept for screen readers), so the frame has no notch.
+
+## Update 5 — Dec 2026
+- Timeline headline is "Co se děje a kdy?" (no intro line).
+- Split text uses spans (`tag: 'span'`) and a copy handler, so copied text pastes as normal sentences.
+- Photo pills in text rise inside the line mask as a thin sliver with the letters, then widen to the right.
+- Opening year: 2033 is used here (Praha/ESTAV, Sept 2026: construction 2028, operation 2033). NFVF site uses 2034 — to be confirmed with the fund.
