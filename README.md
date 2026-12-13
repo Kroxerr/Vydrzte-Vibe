@@ -80,3 +80,18 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
   masks, scrubbed with the scroll), `data-reveal="text"` on smaller text (whole lines rise),
   `data-reveal="img"` on photos (open from the middle). Lenis is driven by GSAP's ticker.
 - No eyebrow labels or all-caps labels. Highlight bars and underlines are rounded.
+
+## Update 2 — Dec 2026
+- Czech typography: one-letter words (a, i, k, o, s, u, v, z) and numbers before their unit are glued to the next
+  word with a non-breaking span (`fixTypography()` in `js/app.js`, ported from NFVF `typo.ts`). Runs on load
+  and on text added later (sticker info card).
+- Invisible column grid: 12 columns (8 under 900 px), margins = `--edge`. Use `.grid` and `grid-column`
+  to align sections. Press **G** to show the columns while designing.
+- Reveal masks have extra room above, below and to the sides, so letters and accents no longer clip.
+- Timeline is lighter: smaller headline, years, dots and line.
+- "Víc než koncertní sál" is centred above a sticky block: the photo sits from column 2, text on the right.
+  While scrolling, the photo changes, its corner notch slides right by its own width and the next number
+  appears there; the old number drops away. Page colour follows each row.
+- 2033 section is now a short pinned story in three beats: the year → the time left
+  (7 let → 84 měsíců → 2 557 dní) → "Je čas začít se připravovat … jako paní Medvecká."
+  Timings in `initStory()`. Without JS or with reduced motion it is a plain stacked section.

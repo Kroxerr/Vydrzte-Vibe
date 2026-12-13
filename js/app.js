@@ -738,6 +738,61 @@
   const lerpRect = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
 
   /* ================================================================== */
+  /* CZECH TYPOGRAPHY — a one-letter word (a, i, k, o, s, u, v, z) stays */
+  /* on the same line as the word after it, so it never hangs at a line  */
+  /* end. Same for "2 557" and "80 %". The pair is wrapped in a nowrap   */
+  /* span (a plain &nbsp; would be lost when SplitText rebuilds text).  */
+  /* Runs before the text is split for the scroll reveals.               */
+  /* ================================================================== */
+  const GLUE = /(^|[\s(„“"'–—])((?:[aikosuvzAIKOSUVZ][  ])+[^\s ]+|\d{1,3}(?:[  ]\d{3})+(?:[  ]?(?:%|Kč|€))?|\d+[  ](?:%|Kč|€|let|dní|měsíců))/g;
+  const GLUE_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'OPTION', 'SELECT']);
+  function fixTypography(scope = document.body) {
+    const nodes = [];
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        const p = n.parentElement;
+        if (!p || GLUE_SKIP.has(p.tagName) || p.classList.contains('nobr') || p.closest('svg, .hero-text')) return NodeFilter.FILTER_REJECT;
+        GLUE.lastIndex = 0;
+        return GLUE.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      },
+    });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+    nodes.forEach((node) => {
+      const text = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      GLUE.lastIndex = 0;
+      for (let m = GLUE.exec(text); m; m = GLUE.exec(text)) {
+        const start = m.index + m[1].length;
+        frag.append(text.slice(last, start));
+        const span = document.createElement('span');
+        span.className = 'nobr';
+        span.textContent = m[2].replace(/ /g, ' ');
+        frag.append(span);
+        last = start + m[2].length;
+      }
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    });
+  }
+
+  /* invisible 12-column grid (8 on phones), for aligning sections. Press G to see it. */
+  const gridOverlay = document.createElement('div');
+  gridOverlay.className = 'grid-overlay';
+  gridOverlay.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(gridOverlay);
+  function drawGrid() {
+    const cols = parseInt(getComputedStyle(root).getPropertyValue('--cols'), 10) || 12;
+    gridOverlay.innerHTML = Array.from({ length: cols + 1 }, (_, k) => `<span style="left:calc(var(--margin) + ${k} * var(--col))"></span>`).join('');
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'g' && e.key !== 'G') return;
+    if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+    drawGrid();
+    gridOverlay.classList.toggle('is-on');
+  });
+
+  /* ================================================================== */
   /* STAGE — the photo is one morphing shape, the headline sits in its  */
   /* cut-outs. Used twice: the hero (one composition) and the           */
   /* "Na co se těšit" showcase (the other four, switched by scrolling). */
@@ -754,6 +809,7 @@
     const btnTop = mode === 'm' ? 12 : clamp(33 * s, 14, 33);
     EDGE = btnTop;                         // every hero margin = the button's top margin
     root.style.setProperty('--edge', EDGE.toFixed(1) + 'px');
+    root.style.setProperty('--cw', root.clientWidth + 'px');   // width without the scrollbar, for the grid
     root.style.setProperty('--logo-fs', (mode === 'm' ? 22 : clamp(34 * s, 24, 34)) + 'px');
     root.style.setProperty('--btn-top', btnTop + 'px');
     relayoutStickers();
@@ -988,47 +1044,100 @@
   const heroStage = makeStage(hero, HERO, { eager: true, cycle: CONFIG.heroHold, morph: CONFIG.heroMorph });
   heroStage.onChange = (i) => { if (activeSection === hero) setBg(HERO[i].bg); };
 
-  /* ---------------- 1d. NA CO SE TĚŠIT — image left, text right ----------------
-     Each photo is the hero's shape language in small: a rounded frame with a notch
-     cut out of the top-left corner for the number. */
-  const featRows = $$('.feat-row').map((row) => ({
-    row, media: $('.feat-media', row), svg: $('.feat-svg', row), path: $('.feat-path', row),
-    img: $('.feat-img', row), num: $('.feat-num', row), H: 0, W: 0,
-  }));
+  /* ---------------- 1d. NA CO SE TĚŠIT — one sticky block ----------------
+     The photo is the hero's shape in small: a rounded frame with a notch cut out of the
+     top-left for the number. Scrolling steps through the four places: the photo cross-fades,
+     the old number sinks, the notch slides right by exactly its own width and the next
+     number appears in it. The numbers sit under the photo, so only the notch shows them. */
+  const featPin = $('.feat-pin');
+  const featMedia = $('.feat-media', featPin);
+  const featSvg = $('.feat-svg', featPin);
+  const featPath = $('.feat-path', featPin);
+  const featImgs = $$('.feat-img', featPin);
+  const featNums = $$('.feat-num', featPin);
+  const featCopies = $$('.feat-copy', featPin);
+  const FEAT_BG = featCopies.map((c) => c.dataset.bg);
+  const feat = { cur: 0, W: 0, H: 0, R: 20, hole: { w: 0, h: 0 }, x: 0, anim: 0, splits: [] };
+  function featHole(x) {
+    return { x: x - (x > 0 ? 0 : 6), y: -6, w: feat.hole.w + (x > 0 ? 0 : 6), h: feat.hole.h + 6 };
+  }
+  function drawFeat() {
+    featPath.setAttribute('d', Shape.regionPath({ x: 0, y: 0, w: feat.W, h: feat.H }, [featHole(feat.x)], feat.R));
+  }
   function layoutFeat() {
-    featRows.forEach((f) => {
-      const W = f.media.clientWidth, H = f.media.clientHeight;
-      f.W = W; f.H = H;
-      if (!W || !H) return;
-      f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const R = clamp(W * 0.045, 14, 32);
-      const nw = f.num.offsetWidth, nh = f.num.offsetHeight;
-      const padX = R * 0.9, padY = R * 0.55;
-      const hole = { x: -6, y: -6, w: nw + padX + 6, h: nh + padY + 6 };
-      f.path.setAttribute('d', Shape.regionPath({ x: 0, y: 0, w: W, h: H }, [hole], R));
-      // the photo is 16 % taller than its frame, for a slow parallax
-      f.img.setAttribute('x', 0); f.img.setAttribute('width', W);
-      f.img.setAttribute('height', (H * 1.16).toFixed(1));
+    const W = featMedia.clientWidth, H = featMedia.clientHeight;
+    if (!W || !H) return;
+    feat.W = W; feat.H = H;
+    featSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    feat.R = clamp(W * 0.045, 14, 32);
+    const n0 = featNums[0];
+    feat.hole = { w: n0.offsetWidth + feat.R * 0.9, h: n0.offsetHeight + feat.R * 0.55 };
+    featMedia.style.setProperty('--hole-w', feat.hole.w.toFixed(1) + 'px');
+    featImgs.forEach((im) => { im.setAttribute('width', W); im.setAttribute('height', H); });
+    feat.x = feat.cur * feat.hole.w;
+    drawFeat();
+  }
+  function featGo(n) {
+    if (n === feat.cur) return;
+    const from = feat.cur;
+    feat.cur = n;
+    featImgs.forEach((im, k) => im.classList.toggle('is-active', k === n));
+    featNums.forEach((el, k) => { el.classList.toggle('is-active', k === n); el.classList.toggle('is-past', k < n); });
+    if (activeSection === featPin) setBg(FEAT_BG[n]);
+    // the notch slides one notch-width per step
+    const x0 = feat.x, x1 = n * feat.hole.w, t0 = performance.now(), D = reduceMotion ? 1 : 720;
+    cancelAnimationFrame(feat.anim);
+    const step = (now) => {
+      const t = clamp((now - t0) / D, 0, 1);
+      feat.x = lerp(x0, x1, easeIO(t));
+      drawFeat();
+      if (t < 1) feat.anim = requestAnimationFrame(step);
+    };
+    feat.anim = requestAnimationFrame(step);
+    featCopy(from, n);
+  }
+  // the text on the right: the old lines leave upwards, the new headline rises letter by letter
+  function featCopy(from, to) {
+    featCopies.forEach((c, k) => c.classList.toggle('is-active', k === to));
+    const g = window.gsap;
+    if (!g || !feat.splits.length || reduceMotion) return;
+    const out = feat.splits[from], inn = feat.splits[to];
+    g.killTweensOf([...out.chars, ...out.lines, ...inn.chars, ...inn.lines]);
+    g.to(out.chars, { yPercent: -150, autoAlpha: 0, duration: 0.45, stagger: 0.006, ease: 'power2.in' });
+    g.to(out.lines, { yPercent: -150, autoAlpha: 0, duration: 0.4, ease: 'power2.in' });
+    g.fromTo(inn.chars, { yPercent: 135, autoAlpha: 1 }, { yPercent: 0, duration: 0.9, stagger: 0.016, ease: 'expo.out', delay: 0.3 });
+    g.fromTo(inn.lines, { yPercent: 120, autoAlpha: 1 }, { yPercent: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out', delay: 0.55 });
+  }
+  function initFeatCopy() {
+    const g = window.gsap, ST = window.SplitText;
+    featCopies.forEach((c, k) => c.classList.toggle('is-active', k === 0));
+    featImgs[0].classList.add('is-active');
+    featNums[0].classList.add('is-active');
+    if (!g || !ST || reduceMotion) return;
+    feat.splits = featCopies.map((c, k) => {
+      const h = $('.feat-h', c), p = $('.feat-text', c);
+      const sh = ST.create(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
+      const sp = ST.create(p, { type: 'lines', mask: 'lines', linesClass: 'sl' });
+      padMasks([...sh.masks]); padMasks([...sp.masks]);
+      if (k > 0) { g.set(sh.chars, { yPercent: 135 }); g.set(sp.lines, { yPercent: 120 }); }
+      return { chars: sh.chars, lines: sp.lines };
     });
-    featScroll();
+    // the first place reveals like every other headline: scrubbed while the block scrolls in
+    const first = feat.splits[0];
+    g.set(first.chars, { yPercent: 135 }); g.set(first.lines, { yPercent: 120 });
+    const tl = g.timeline({ scrollTrigger: { trigger: featPin, start: 'top 90%', end: 'top 15%', scrub: 1 } });
+    tl.to(first.chars, { yPercent: 0, duration: 1, stagger: 0.02, ease: 'sine.inOut' }, 0)
+      .to(first.lines, { yPercent: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out' }, 0.5);
   }
   let featRaf = 0;
   function featScroll() {
     featRaf = 0;
-    const vh = window.innerHeight;
-    featRows.forEach((f) => {
-      if (!f.H) return;
-      const r = f.media.getBoundingClientRect();
-      if (r.bottom < -100 || r.top > vh + 100) return;
-      const p = reduceMotion ? 0.5 : clamp((vh - r.top) / (vh + r.height), 0, 1);   // 0 entering … 1 leaving
-      f.img.setAttribute('y', (-f.H * 0.16 * p).toFixed(1));
-    });
+    const r = featPin.getBoundingClientRect();
+    const run = Math.max(1, r.height - window.innerHeight);
+    const p = clamp(-r.top / run, 0, 0.9999);
+    featGo(Math.floor(p * featCopies.length));
   }
   window.addEventListener('scroll', () => { if (!featRaf) featRaf = requestAnimationFrame(featScroll); }, { passive: true });
-  const featIO = new IntersectionObserver((es) => {
-    es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); featIO.unobserve(en.target); } });
-  }, { threshold: 0.3 });
-  featRows.forEach((f) => featIO.observe(f.row));
 
   /* ================================================================== */
   /* Page colour follows the section in the middle of the screen        */
@@ -1039,7 +1148,7 @@
       if (!e.isIntersecting) return;
       activeSection = e.target;
       const v = e.target.dataset.color;
-      setBg(v === 'hero' ? HERO[heroStage.cur].bg : v);
+      setBg(v === 'hero' ? HERO[heroStage.cur].bg : v === 'feat' ? FEAT_BG[feat.cur] : v);
     });
   }, { rootMargin: '-48% 0px -52% 0px' });
   $$('[data-color]').forEach((sec) => bgObserver.observe(sec));
@@ -1281,13 +1390,16 @@
   /*  data-reveal="img"    a photo opens from its middle (timed, once)    */
   /* ================================================================== */
   const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, SplitText = window.SplitText;
-  const MASK_PAD = '0.22em';   // room for accents (Č, Ž) above and descenders (j, y) below
+  const MASK_PAD = '0.24em';   // room for accents (Č, Ž) above and descenders (j, y) below
+  const MASK_PAD_X = '0.12em'; // and for glyphs that overhang the line sideways (j, V, ý) with tight tracking
   const PILL_FROM = [{ yPercent: -101 }, { xPercent: -101 }, { yPercent: 101 }, { xPercent: 101 }];
   function padMasks(masks) {
     // padding gives accents/descenders room; negative margins keep the CSS line-height exact
     masks.forEach((m, i) => {
       const st = m.style;
       st.paddingTop = st.paddingBottom = MASK_PAD;
+      st.paddingLeft = st.paddingRight = MASK_PAD_X;
+      st.marginLeft = st.marginRight = `-${MASK_PAD_X}`;
       st.marginTop = i === 0 ? `-${MASK_PAD}` : `calc(-2 * ${MASK_PAD})`;
       st.marginBottom = i === masks.length - 1 ? `-${MASK_PAD}` : '0px';
     });
@@ -1360,37 +1472,79 @@
     root.classList.add('reveal-ready');
   }
 
-  /* the 2033 row: the bar draws in when the row arrives */
-  const mise = $('.mise');
-  const miseHl = $('.mise-hl', mise);
-  if (!reduceMotion) {
-    const miseIO = new IntersectionObserver((es) => {
-      if (!es[0].isIntersecting) return;
-      mise.classList.add('is-in');
-      miseIO.disconnect();
-    }, { threshold: 0.4 });
-    miseIO.observe(mise);
-  }
+  /* ================================================================== */
+  /* 2. 2033 — a pinned story, scrubbed with the scroll (GSAP):          */
+  /*   beat 1  the year on its rounded bar + what happens then           */
+  /*   beat 2  how long that is: 7 let → 84 měsíců → 2 557 dní            */
+  /*   beat 3  so it's time to prepare, like paní Medvecká (→ the video)  */
+  /* Without GSAP / with reduced motion the beats simply stack.           */
+  /* ================================================================== */
+  const story = $('.story');
+  function initStory() {
+    const g = window.gsap, ST = window.SplitText;
+    if (!g || !ST || !window.ScrollTrigger || reduceMotion) return;
+    story.classList.add('is-anim');
+    const b1 = $('.story-beat--1', story), b2 = $('.story-beat--2', story), b3 = $('.story-beat--3', story);
+    const hl = $('.story-hl', story);
+    const split = (el, type) => {
+      const sp = ST.create(el, { type, mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
+      padMasks([...sp.masks]);
+      return sp;
+    };
+    const num = split($('.story-num', story), 'lines,chars');
+    const a = split($('.story-a', story), 'lines');
+    const units = $$('.story-unit', story);
+    const bTxt = split($('.story-b', story), 'lines');
+    // the statement: same pills as before, their photos slide in from different sides
+    const lead = $('.story-lead', story);
+    $$('.pill', lead).forEach((pill, k) => {
+      const img = document.createElement('span');
+      img.className = 'pill-img';
+      img.style.backgroundImage = pill.style.backgroundImage;
+      pill.style.backgroundImage = 'none';
+      pill.dataset.from = k % PILL_FROM.length;
+      pill.appendChild(img);
+    });
+    const leadSp = split(lead, 'lines,words,chars');
 
-  /* the bar keeps growing with scroll until it reaches the right side of the screen */
-  const miseYear = $('.mise-year', mise);
-  let miseRaf = 0;
-  function miseBar() {
-    miseRaf = 0;
-    const r = miseYear.getBoundingClientRect();
-    const vh = window.innerHeight, vw = root.clientWidth;
-    if (r.bottom < -200 || r.top > vh + 200) return;
-    const base = r.width;
-    const margin = clamp(vw * 0.0208, 16, 40);              // = --frame-m
-    const max = Math.max(base, vw - margin - r.left);       // grow all the way to the right side of the screen
-    // 0 once the row has entered (lower third of the screen) … 1 when it reaches the top
-    const p = clamp((vh * 0.7 - r.top) / (vh * 0.7), 0, 1);
-    miseHl.style.width = (base + (max - base) * p).toFixed(1) + 'px';
+    g.set(hl, { scaleX: 0, transformOrigin: '0 50%' });
+    g.set(num.chars, { yPercent: 135 });
+    g.set(a.lines, { yPercent: 120 });
+    g.set(units, { yPercent: 135 });
+    g.set(bTxt.lines, { yPercent: 120 });
+    g.set(leadSp.chars, { yPercent: 135 });
+    g.set(b2, { autoAlpha: 1 }); g.set(b3, { autoAlpha: 1 });
+
+    const tl = g.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: story, start: 'top top', end: 'bottom bottom', scrub: 1 },
+    });
+    // beat 1
+    tl.to(hl, { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 0)
+      .to(num.chars, { yPercent: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 0.15)
+      .to(a.lines, { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, 0.55)
+    // beat 1 leaves upwards
+      .to(b1, { yPercent: -30, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 1.9)
+    // beat 2: the same time, counted three ways
+      .to(units[0], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 2.6)
+      .to(bTxt.lines, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 2.8)
+      .to(units[0], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 3.3)
+      .to(units[1], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 3.55)
+      .to(units[1], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 4.3)
+      .to(units[2], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 4.55)
+      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 5.6);
+    // beat 3: the statement rises letter by letter, the pill photos slide in at their words
+    const st3 = 6.1, stag = 0.012;
+    tl.to(leadSp.chars, { yPercent: 0, duration: 0.7, stagger: stag, ease: 'sine.inOut' }, st3);
+    $$('.pill', lead).forEach((pill) => {
+      const img = $('.pill-img', pill);
+      const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+      g.set(img, PILL_FROM[+pill.dataset.from]);
+      tl.to(img, { xPercent: 0, yPercent: 0, duration: 0.8, ease: 'power2.out' }, st3 + Math.max(0, at) * stag);
+    });
+    tl.to({}, { duration: 0.8 });   // a short hold before the section scrolls on
+    window.ScrollTrigger.refresh();   // the section just got taller
   }
-  const kickMise = () => { if (!miseRaf) miseRaf = requestAnimationFrame(miseBar); };
-  window.addEventListener('scroll', kickMise, { passive: true });
-  window.addEventListener('resize', kickMise);
-  kickMise();
 
 
   /* ================================================================== */
@@ -1416,7 +1570,7 @@
       const d = $('.plan-dot', li);
       return { x: li.offsetLeft + d.offsetLeft + d.offsetWidth / 2, y: li.offsetTop + d.offsetTop + d.offsetHeight / 2 };
     });
-    const T = 10;                                   // line thickness
+    const T = 6;                                    // line thickness
     const first = c[0], last = c[c.length - 1];
     if (horizontal) {
       planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:${(last.x - first.x).toFixed(1)}px;height:${T}px`;
@@ -1770,6 +1924,7 @@
       `<p class="pinfo-title">${s.title}</p><p class="pinfo-text">${s.text}</p>` +
       (s.link ? `<button class="sticker sticker--c" type="button" data-action="magazine" data-label="Číst magazín"></button>` : '') +
       `</div>`;
+    fixTypography(prepInfo);
     prepInfo.hidden = false;
     $$('.sticker', prepInfo).forEach(enhanceSticker);
     const box = $('.pinfo', prepInfo);
@@ -1993,7 +2148,10 @@
   function boot() {
     layoutAll(true);
     heroStage.show();
+    fixTypography();
     initReveal();
+    initFeatCopy();
+    initStory();
     newsCycle(0, CONFIG.cubesHold);
     newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');

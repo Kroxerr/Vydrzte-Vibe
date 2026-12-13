@@ -111,82 +111,78 @@
       </div>
     </section>
 
-    <!-- ============ 1d. NA CO SE TĚŠIT — image left (photo shape with a notch), text right ============ -->
+    <!-- ============ 1d. NA CO SE TĚŠIT — one sticky block: the photo changes as you scroll,
+         the number notch steps one notch to the right and the next number appears in it ============ -->
     <section class="feat" id="na-co-se-tesit" aria-labelledby="feat-title">
       <div class="feat-head" data-color="#F3EFEF">
         <h2 id="feat-title" class="feat-title" data-reveal="chars">Víc než koncertní sál</h2>
       </div>
-      <article class="feat-row" data-color="#45CF7E" style="--c:#45CF7E">
-        <div class="feat-media" data-reveal="img">
-          <svg class="feat-svg" aria-hidden="true" focusable="false">
-            <defs><clipPath id="featClip01" clipPathUnits="userSpaceOnUse"><path class="feat-path" d=""/></clipPath></defs>
-            <g clip-path="url(#featClip01)"><rect class="feat-backdrop" width="100%" height="100%"/><image class="feat-img" href="assets/img/hero-jazz.jpg" preserveAspectRatio="xMidYMid slice"/></g>
-          </svg>
-          <p class="feat-num" aria-hidden="true">01</p>
+      <div class="feat-pin" data-color="feat" style="--n: 4">
+        <div class="feat-stage grid">
+          <div class="feat-media">
+            <div class="feat-nums" aria-hidden="true">
+              <span class="feat-num" style="--i:0">01</span>
+              <span class="feat-num" style="--i:1">02</span>
+              <span class="feat-num" style="--i:2">03</span>
+              <span class="feat-num" style="--i:3">04</span>
+            </div>
+            <svg class="feat-svg" aria-hidden="true" focusable="false">
+              <defs><clipPath id="featClip" clipPathUnits="userSpaceOnUse"><path class="feat-path" d=""/></clipPath></defs>
+              <g clip-path="url(#featClip)">
+                <rect class="feat-backdrop" width="100%" height="100%"/>
+                <image class="feat-img" href="assets/img/hero-jazz.jpg" preserveAspectRatio="xMidYMid slice"/>
+                <image class="feat-img" href="assets/img/hero-tanec.jpg" preserveAspectRatio="xMidYMid slice"/>
+                <image class="feat-img" href="assets/img/hero-cteni.jpg" preserveAspectRatio="xMidYMid slice"/>
+                <image class="feat-img" href="assets/img/hero-kava.jpg" preserveAspectRatio="xMidYMid slice"/>
+              </g>
+            </svg>
+          </div>
+          <div class="feat-copies">
+            <article class="feat-copy" data-bg="#45CF7E">
+              <h3 class="feat-h">Do Vltavské filharmonie i&nbsp;na jazz</h3>
+              <p class="feat-text">Srdcem Vltavské filharmonie bude pět hudebních sálů pro různé typy koncertů. Od symfonie po večerní jam session.</p>
+            </article>
+            <article class="feat-copy" data-bg="#FF6E6E">
+              <h3 class="feat-h">Do Vltavské filharmonie i&nbsp;na tanec</h3>
+              <p class="feat-text">Vznikne velký prostor pro veřejnost, který bude podporovat různé aktivity. Zkoušky, workshopy i&nbsp;tančírny.</p>
+            </article>
+            <article class="feat-copy" data-bg="#55BFEF">
+              <h3 class="feat-h">Do Vltavské filharmonie za dobrým čtením</h3>
+              <p class="feat-text">Místo, kde můžete studovat, tvořit a&nbsp;sbírat své hudební zkušenosti. Celý den, i&nbsp;bez lístku na koncert.</p>
+            </article>
+            <article class="feat-copy" data-bg="#FFD93B">
+              <h3 class="feat-h">Do Vltavské filharmonie na dobrou kávu</h3>
+              <p class="feat-text">Kavárny, bary, City view bistro s&nbsp;výhledem na Prahu i&nbsp;elegantní restaurace.</p>
+            </article>
+          </div>
         </div>
-        <div class="feat-copy">
-          <h3 class="feat-h" data-reveal="chars">Do Vltavské filharmonie i&nbsp;na jazz</h3>
-          <p class="feat-text" data-reveal="text">Srdcem Vltavské filharmonie bude pět hudebních sálů pro různé typy koncertů. Od symfonie po večerní jam session.</p>
-        </div>
-      </article>
-      <article class="feat-row" data-color="#FF6E6E" style="--c:#FF6E6E">
-        <div class="feat-media" data-reveal="img">
-          <svg class="feat-svg" aria-hidden="true" focusable="false">
-            <defs><clipPath id="featClip02" clipPathUnits="userSpaceOnUse"><path class="feat-path" d=""/></clipPath></defs>
-            <g clip-path="url(#featClip02)"><rect class="feat-backdrop" width="100%" height="100%"/><image class="feat-img" href="assets/img/hero-tanec.jpg" preserveAspectRatio="xMidYMid slice"/></g>
-          </svg>
-          <p class="feat-num" aria-hidden="true">02</p>
-        </div>
-        <div class="feat-copy">
-          <h3 class="feat-h" data-reveal="chars">Do Vltavské filharmonie i&nbsp;na tanec</h3>
-          <p class="feat-text" data-reveal="text">Vznikne velký prostor pro veřejnost, který bude podporovat různé aktivity. Zkoušky, workshopy i&nbsp;tančírny.</p>
-        </div>
-      </article>
-      <article class="feat-row" data-color="#55BFEF" style="--c:#55BFEF">
-        <div class="feat-media" data-reveal="img">
-          <svg class="feat-svg" aria-hidden="true" focusable="false">
-            <defs><clipPath id="featClip03" clipPathUnits="userSpaceOnUse"><path class="feat-path" d=""/></clipPath></defs>
-            <g clip-path="url(#featClip03)"><rect class="feat-backdrop" width="100%" height="100%"/><image class="feat-img" href="assets/img/hero-cteni.jpg" preserveAspectRatio="xMidYMid slice"/></g>
-          </svg>
-          <p class="feat-num" aria-hidden="true">03</p>
-        </div>
-        <div class="feat-copy">
-          <h3 class="feat-h" data-reveal="chars">Do Vltavské filharmonie za dobrým čtením</h3>
-          <p class="feat-text" data-reveal="text">Místo, kde můžete studovat, tvořit a&nbsp;sbírat své hudební zkušenosti. Celý den, i&nbsp;bez lístku na koncert.</p>
-        </div>
-      </article>
-      <article class="feat-row" data-color="#FFD93B" style="--c:#FFD93B">
-        <div class="feat-media" data-reveal="img">
-          <svg class="feat-svg" aria-hidden="true" focusable="false">
-            <defs><clipPath id="featClip04" clipPathUnits="userSpaceOnUse"><path class="feat-path" d=""/></clipPath></defs>
-            <g clip-path="url(#featClip04)"><rect class="feat-backdrop" width="100%" height="100%"/><image class="feat-img" href="assets/img/hero-kava.jpg" preserveAspectRatio="xMidYMid slice"/></g>
-          </svg>
-          <p class="feat-num" aria-hidden="true">04</p>
-        </div>
-        <div class="feat-copy">
-          <h3 class="feat-h" data-reveal="chars">Do Vltavské filharmonie na dobrou kávu</h3>
-          <p class="feat-text" data-reveal="text">Kavárny, bary, City view bistro s&nbsp;výhledem na Prahu i&nbsp;elegantní restaurace.</p>
-        </div>
-      </article>
+      </div>
     </section>
 
     <!-- ============ 2. O KAMPANI ============ -->
-    <section class="about" id="o-kampani" data-color="#FFA66B" aria-label="O kampani">
-      <!-- Figma "Mise": 2033 on a highlight bar that draws in on enter and keeps growing to the right on scroll -->
-      <div class="mise">
-        <p class="mise-year"><span class="mise-hl" aria-hidden="true"></span><span class="mise-num" data-reveal="chars">2033</span></p>
-        <p class="mise-side" data-reveal="text">Vltavská filharmonie se bude otevírat za 7 let a&nbsp;to si nechcete nechat ujít.</p>
-      </div>
-      <div class="wrap">
-        <p class="about-lead" data-reveal="chars">
-          Je čas začít
-          <span class="pill" style="background-image:url(assets/img/pill-budova.jpg)" aria-hidden="true"></span>
-          se připravovat. Ať se toho za sedm let ve zdraví
-          <span class="pill pill--wide" style="background-image:url(assets/img/pill-sal.jpg)" aria-hidden="true"></span>
-          dočkáme, připravte se jako
-          <span class="pill" style="background-image:url(assets/img/pill-terasy.jpg)" aria-hidden="true"></span>
-          paní Medvecká.
-        </p>
+    <!-- ============ 2. 2033 — a short story told while the section is pinned:
+         the year → how long that is → so it's time to prepare (→ the video) ============ -->
+    <section class="story" id="o-kampani" data-color="#FFA66B" aria-label="Rok 2033">
+      <div class="story-stage grid">
+        <div class="story-beat story-beat--1">
+          <p class="story-year"><span class="story-hl" aria-hidden="true"></span><span class="story-num">2033</span></p>
+          <p class="story-a">V roce 2033 otevře Vltavská filharmonie své sály. A to si nechcete nechat ujít.</p>
+        </div>
+        <div class="story-beat story-beat--2">
+          <p class="story-count"><span class="sr-only">Sedm let, 84 měsíců, 2 557 dní.</span><span class="story-units" aria-hidden="true"><span class="story-unit">7 let</span><span class="story-unit">84 měsíců</span><span class="story-unit">2 557 dní</span></span></p>
+          <p class="story-b">Tolik času nám zbývá. A sedm let uteče jak voda.</p>
+        </div>
+        <div class="story-beat story-beat--3">
+          <p class="story-lead">
+            Je čas začít
+            <span class="pill" style="background-image:url(assets/img/pill-budova.jpg)" aria-hidden="true"></span>
+            se připravovat. Ať se toho za sedm let ve zdraví
+            <span class="pill pill--wide" style="background-image:url(assets/img/pill-sal.jpg)" aria-hidden="true"></span>
+            dočkáme, připravte se jako
+            <span class="pill" style="background-image:url(assets/img/pill-terasy.jpg)" aria-hidden="true"></span>
+            paní Medvecká.
+          </p>
+        </div>
       </div>
     </section>
 

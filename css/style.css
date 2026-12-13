@@ -25,7 +25,12 @@
   --fs-small: max(16px, 0.9em);
   --gutter: clamp(16px, 2.2vw, 32px);
   --radius: clamp(18px, 2vw, 32px);
-  --frame-m: clamp(16px, 2.08vw, 40px);
+  /* grid: 12 columns without gutters (8 on phones), margin = the hero's edge (js sets --edge, --cw).
+     Invisible; press G to see it. Use .grid or span var(--col) to align things to the columns. */
+  --cols: 12;
+  --margin: var(--edge, clamp(16px, 2.08vw, 40px));
+  --col: calc((var(--cw, 100vw) - 2 * var(--margin)) / var(--cols));
+  --frame-m: var(--margin);
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);
   --spring: cubic-bezier(.3, 1.5, .5, 1);
@@ -240,55 +245,58 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
    ========================================================================== */
 
 /* ==========================================================================
-   2. ABOUT — big text with small photos between the words
+   2. 2033 — a short story, pinned while it plays (js: initStory)
+   beat 1 the year · beat 2 how long that is · beat 3 time to prepare
+   Without the animation (no GSAP / reduced motion) the beats simply stack.
    ========================================================================== */
-/* split-text reveal: every word is a mask, its characters slide up from below.
-   Used by the newsletter title and the about section. --step = delay per character. */
+.story { position: relative; padding: clamp(96px, 11vw, 200px) 0; overflow-x: clip; }
+.story-stage { row-gap: clamp(72px, 9vw, 160px); }
+.story-beat { grid-column: 1 / -1; }
 
-.about { padding: clamp(110px, 13vw, 210px) 0 clamp(80px, 9vw, 150px); overflow-x: clip; }
-
-/* 2033 + highlight bar (Figma "Mise") */
-.mise {
-  display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3vw, 40px);
-  padding: 0 var(--frame-m);
-  margin-bottom: clamp(64px, 8vw, 150px);
-}
-/* huge display numeral on the highlight bar */
-.mise-year {
-  position: relative; flex: none;
-  font-size: clamp(96px, 33vw, 420px);
+/* beat 1: the year on a rounded bar, the sentence beside it */
+.story-beat--1 { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(20px, 2.4vw, 40px); }
+.story-year {
+  position: relative; isolation: isolate;
+  font-size: clamp(110px, 30vw, 400px);
   line-height: .86; letter-spacing: -.055em;
-  padding: .09em .2em .1em .16em;
+  padding: .09em .18em .1em .14em; margin-left: -.02em;
 }
-.mise-hl {
-  position: absolute; left: 0; top: 0; bottom: 0;
-  width: 100%;                       /* js grows this to the right edge while scrolling */
-  background: var(--blue);
-  border-radius: .08em;              /* mostly rounded, like the photo shapes */
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform 1s cubic-bezier(.65, 0, .2, 1);
-}
-.mise.is-in .mise-hl { transform: none; }
-.mise-num { position: relative; display: block; --step: 70ms; --d: 250ms; }
-.mise-side { position: relative; font-size: clamp(24px, 2.9vw, 58px); line-height: 1.06; letter-spacing: -.03em; max-width: 13em; --step: 12ms; --d: 450ms; }
+.story-hl { position: absolute; inset: 0; z-index: -1; background: var(--blue); border-radius: .08em; }
+.story-num { position: relative; display: block; }
+.story-a { font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; max-width: 16em; }
+
+/* beat 2: the same time counted three ways, in one masked line */
+.story-beat--2 { text-align: center; }
+.story-count { font-size: clamp(64px, 14vw, 260px); line-height: .9; letter-spacing: -.05em; }
+.story-units { display: grid; justify-items: center; }
+.story-unit { display: block; }
+.story-b { font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; max-width: 18em; margin: clamp(20px, 2.4vw, 40px) auto 0; }
+
+/* beat 3: the statement with the photo pills */
+.story-lead { font-size: clamp(32px, 4.4vw, 84px); line-height: 1.04; letter-spacing: -.035em; max-width: 15em; }
+
 @media (min-width: 900px) {
-  /* first column: the numeral from the left frame edge · last column: the text, flush right (Figma) */
-  .mise { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 48px; }
-  .mise-year { font-size: clamp(150px, 19vw, 420px); }
-  .mise-side { width: min(14em, 33vw); margin-bottom: .45em; }
+  .story-beat--1 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .story-year { grid-column: 1 / span 8; justify-self: start; font-size: clamp(180px, 21vw, 400px); }
+  .story-a { grid-column: 9 / span 4; margin-bottom: .6em; }
+  .story-beat--3 { grid-column: 2 / span 10; }
 }
 
-/* pills: the photo slides in from a different side each time */
-/* pill photo layer: slides in from a side as the sentence reveals (js) */
+/* pinned version: the stage sticks for the length of the section, beats sit on top of each other */
+.story.is-anim { height: 520vh; height: 520svh; padding: 0; }
+.story.is-anim .story-stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  grid-template-rows: 1fr; align-items: center; padding-top: 60px;
+}
+.story.is-anim .story-beat { grid-row: 1; }
+.story.is-anim .story-units { overflow: clip; padding: .12em .1em; margin: -.12em -.1em; }
+.story.is-anim .story-unit { grid-area: 1 / 1; }
+.story.is-anim .story-beat--2, .story.is-anim .story-beat--3 { visibility: hidden; }   /* js shows them when it starts */
+.story:not(.is-anim) .story-units { gap: .1em; }
+
+/* pills: small photos between the words */
 .pill { position: relative; overflow: hidden; transform: translateZ(0); }
 .pill-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.about-lead {
-  font-size: clamp(30px, 3.6vw, 66px);
-  line-height: 1.04;
-  letter-spacing: -.035em;
-  max-width: 17em;
-}
-@media (min-width: 900px) { .about-lead { margin-left: 12vw; } }   /* Figma: the sentence sits indented under 2033 */
 .pill {
   display: inline-block;
   width: 1.55em; height: .78em;
@@ -298,8 +306,6 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   background-size: cover; background-position: center;
 }
 .pill--wide { width: 2.3em; }
-
-@media (prefers-reduced-motion: reduce) { .mise-hl { transform: none !important; opacity: 1 !important; transition: none !important; } }
 
 /* ==========================================================================
    3. FILM
@@ -576,8 +582,8 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
    display (hero, js) › h2 section title › h3 › lead › body › kicker
    ========================================================================== */
 :root {
-  --t-h2: clamp(52px, 7vw, 136px);
-  --t-h3: clamp(36px, 4.2vw, 80px);
+  --t-h2: clamp(44px, 5.2vw, 100px);
+  --t-h3: clamp(32px, 3.4vw, 64px);
   --t-lead: clamp(20px, 1.6vw, 30px);
   --t-body: clamp(16px, 1.05vw, 20px);
   --t-label: clamp(15px, 1vw, 18px);
@@ -598,28 +604,28 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .plan-track { position: absolute; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
 .plan-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; border-radius: inherit; background: var(--ink); }
 
-.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 52px; }
+.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
 .plan-item {
   position: relative;
-  padding-left: 60px;
+  padding-left: 48px;
   opacity: 0; transform: translateY(26px);
   transition: opacity .7s var(--ease-out), transform .9s var(--ease-out);
 }
 .plan-item.is-in { opacity: 1; transform: none; }
 .plan-dot {
   position: absolute; left: 0; top: .2em;
-  width: 34px; height: 34px;
-  border-radius: 11px;
+  width: 26px; height: 26px;
+  border-radius: 8px;
   background: var(--paper);
-  border: 3px solid color-mix(in srgb, var(--ink) 22%, var(--paper));
+  border: 2px solid color-mix(in srgb, var(--ink) 22%, var(--paper));
   transition: background-color .5s var(--ease-io), border-color .5s var(--ease-io), transform .5s var(--spring);
 }
-.plan-item.is-lit .plan-dot { background: var(--c); border-color: var(--ink); transform: scale(1.08); }
+.plan-item.is-lit .plan-dot { background: var(--c); border-color: var(--ink); }
 
 .plan-year {
   position: relative; display: inline-block; isolation: isolate;
-  font-size: clamp(64px, 16vw, 104px);
-  line-height: .86; letter-spacing: -.055em;
+  font-size: clamp(56px, 14vw, 84px);
+  line-height: .86; letter-spacing: -.05em;
   padding: .06em .14em .08em .1em; margin-left: -.1em;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--ink) 38%, transparent);
@@ -634,7 +640,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 }
 .plan-item.is-lit .plan-year { color: var(--ink); }
 .plan-item.is-lit .plan-year::before { transform: none; }
-.plan-name { font-size: clamp(22px, 1.8vw, 34px); font-weight: 500; line-height: 1.05; letter-spacing: -.025em; margin: .6em 0 .4em; }
+.plan-name { font-size: clamp(20px, 1.45vw, 28px); font-weight: 500; line-height: 1.05; letter-spacing: -.025em; margin: .6em 0 .4em; }
 .plan-text { font-size: var(--t-body); line-height: 1.35; max-width: 20em; }
 .plan-item:not(.is-lit):not(.is-now) .plan-text { color: color-mix(in srgb, var(--ink) 70%, transparent); }
 
@@ -657,41 +663,63 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
     padding: clamp(70px, 6vw, 110px) var(--frame-m) 0;
     will-change: transform;
   }
-  .plan-head { flex: none; width: clamp(420px, 36vw, 700px); margin: 0; }
+  .plan-head { flex: none; width: clamp(360px, 30vw, 580px); margin: 0; }
   .plan-rail { flex: none; }
-  .plan-list { display: flex; gap: 0; padding-top: clamp(64px, 5vw, 92px); }
+  .plan-list { display: flex; gap: 0; padding-top: clamp(56px, 4.4vw, 84px); }
   .plan-item {
-    flex: none; width: clamp(360px, 30vw, 580px);
-    padding: calc(clamp(32px, 2.2vw, 42px) + clamp(28px, 2.6vw, 48px)) clamp(36px, 3.4vw, 72px) 0 0;
+    flex: none; width: clamp(300px, 24vw, 470px);
+    padding: calc(clamp(22px, 1.4vw, 28px) + clamp(28px, 2.4vw, 44px)) clamp(32px, 3vw, 60px) 0 0;
     transition-delay: .05s;
   }
   .plan-item:last-child { width: auto; padding-right: clamp(60px, 10vw, 200px); }
-  .plan-dot { top: 0; width: clamp(32px, 2.2vw, 42px); height: clamp(32px, 2.2vw, 42px); border-radius: 30%; }
-  .plan-year { font-size: clamp(110px, 10vw, 200px); }
-  .plan-here { position: absolute; left: -.2em; bottom: calc(100% + 16px); margin: 0; }
+  .plan-dot { top: 0; width: clamp(22px, 1.4vw, 28px); height: clamp(22px, 1.4vw, 28px); border-radius: 30%; }
+  .plan-year { font-size: clamp(72px, 6.2vw, 124px); }
+  .plan-here { position: absolute; left: -.2em; bottom: calc(100% + 12px); margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .plan-item { opacity: 1; transform: none; transition: none; } }
 
 /* ==========================================================================
-   1d. NA CO SE TĚŠIT — image left (photo shape with a notch), text right
+   1d. NA CO SE TĚŠIT — one sticky block (photo on column 2, text on the right)
    ========================================================================== */
-.feat { position: relative; padding-bottom: clamp(40px, 6vw, 120px); }
-.feat-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 1.6vw, 28px); padding: clamp(96px, 11vw, 200px) var(--frame-m) clamp(32px, 4vw, 72px); }
-.feat-title { --step: 24ms; max-width: 8em; }
-.feat-row {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center;
-  padding: clamp(40px, 5vw, 96px) var(--frame-m);
+.feat { position: relative; }
+.feat-head { padding: clamp(110px, 12vw, 220px) var(--margin) clamp(24px, 3vw, 56px); text-align: center; }
+.feat-title { margin-inline: auto; max-width: 12em; }
+.feat-pin { position: relative; height: calc(var(--n, 4) * 100vh); height: calc(var(--n, 4) * 100svh); }
+.feat-stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  align-content: center; align-items: center;
+  row-gap: 28px;
+  padding-top: 80px;          /* clear of the fixed header */
 }
-.feat-media { position: relative; width: 100%; aspect-ratio: 4 / 5; }
-.feat-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.feat-media {
+  position: relative; grid-column: 1 / -1;
+  width: min(100%, calc((100svh - 400px) * 1.25)); aspect-ratio: 5 / 4;
+}
+.feat-svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
 .feat-backdrop { fill: var(--ink); opacity: .2; }
-.feat-num { position: absolute; left: 0; top: 0; font-size: clamp(34px, 3.2vw, 60px); line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-.feat-copy { display: flex; flex-direction: column; align-items: flex-start; }
+.feat-img { opacity: 0; transition: opacity .9s var(--ease-io); }
+.feat-img.is-active { opacity: 1; }
+/* the numbers sit under the photo: only the notch shows them */
+.feat-nums { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.feat-num {
+  position: absolute; top: 0; left: calc(var(--i) * var(--hole-w, 90px));
+  font-size: clamp(30px, 2.8vw, 54px); line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+  transform: translateY(-110%);
+  transition: transform .7s cubic-bezier(.65, 0, .2, 1) .25s;
+}
+.feat-num.is-active { transform: none; }
+.feat-num.is-past { transform: translateY(110%); transition-delay: 0s; }   /* the old number sinks */
+.feat-copies { position: relative; grid-column: 1 / -1; display: grid; }
+.feat-copy { grid-area: 1 / 1; visibility: hidden; }
+.feat-copy.is-active { visibility: visible; }
+html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the lines hide in their masks instead */
 .feat-h { font-size: var(--t-h3); line-height: .95; letter-spacing: -.04em; max-width: 10em; margin: 0 0 .5em; }
 .feat-text { font-size: var(--t-lead); line-height: 1.18; letter-spacing: -.02em; max-width: 20em; }
 @media (min-width: 900px) {
-  .feat-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 7vw, 150px); min-height: 92vh; min-height: 92svh; }
-  .feat-media { width: min(100%, 68svh); }
+  .feat-stage { row-gap: 0; padding-top: 60px; }
+  .feat-media { grid-column: 2 / span 5; width: min(100%, calc((100svh - 220px) * .8)); aspect-ratio: 4 / 5; }
+  .feat-copies { grid-column: 8 / span 5; }
 }
 
 /* ==========================================================================
@@ -769,3 +797,16 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 /* scroll-scrubbed text (GSAP, js): hidden until the split is ready, so nothing flashes on load */
 html:not(.reveal-ready) [data-reveal] { visibility: hidden; }
 .sl { display: block; }
+
+/* ---------- grid ---------- */
+@media (max-width: 899.98px) { :root { --cols: 8; } }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-inline: var(--margin); }
+.grid-overlay { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: none; }
+.grid-overlay.is-on { display: block; }
+.grid-overlay span { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(24, 26, 52, .35); }
+
+/* ---------- typography fixes ---------- */
+.nobr { white-space: nowrap; }
+/* no clipped glyphs: line masks (SplitText) get padding on every side in js; headline boxes get room too */
+.sl-mask, [data-reveal] { overflow-wrap: normal; }
+h1, h2, h3, .story-lead, .story-a { text-rendering: geometricPrecision; font-kerning: normal; }
