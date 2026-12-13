@@ -270,20 +270,20 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .story-count { font-size: clamp(64px, 14vw, 260px); line-height: .9; letter-spacing: -.05em; }
 .story-units { display: grid; justify-items: center; }
 .story-unit { display: block; }
-.story-b { font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; max-width: 18em; margin: clamp(20px, 2.4vw, 40px) auto 0; }
+.story-b { font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; max-width: 34em; margin: clamp(20px, 2.4vw, 40px) auto 0; text-wrap: balance; }
 
 /* beat 3: the statement with the photo pills */
-.story-lead { font-size: clamp(32px, 4.4vw, 84px); line-height: 1.04; letter-spacing: -.035em; max-width: 15em; }
+.story-lead { font-size: clamp(32px, 4.4vw, 84px); line-height: 1.04; letter-spacing: -.035em; max-width: 15em; margin-inline: auto; text-align: center; }
 
 @media (min-width: 900px) {
   .story-beat--1 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
   .story-year { grid-column: 1 / span 8; justify-self: start; font-size: clamp(180px, 21vw, 400px); }
   .story-a { grid-column: 9 / span 4; margin-bottom: .6em; }
-  .story-beat--3 { grid-column: 2 / span 10; }
+  .story-beat--3 { grid-column: 1 / -1; }
 }
 
 /* pinned version: the stage sticks for the length of the section, beats sit on top of each other */
-.story.is-anim { height: 520vh; height: 520svh; padding: 0; }
+.story.is-anim { height: 680vh; height: 680svh; padding: 0; }
 .story.is-anim .story-stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   grid-template-rows: 1fr; align-items: center; padding-top: 60px;
@@ -311,6 +311,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
    3. FILM
    ========================================================================== */
 .film { padding: clamp(64px, 8.3vw, 160px) var(--frame-m); }
+/* the film follows the Medvecká sentence closely, so the two read as one */
+@media (min-width: 900px) { .story.is-anim + .film { padding-top: 0; margin-top: -22vh; margin-top: -22svh; position: relative; } }
 .film-frame {
   --fk: 1;
   position: relative;
@@ -325,8 +327,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
 .film-title {
   position: absolute; left: 0; top: 0;
-  font-size: calc(48px * var(--fk));
-  line-height: 1;
+  font-size: calc(30px * var(--fk));
+  line-height: 1.05;
   letter-spacing: -.03em;
   transition: opacity .4s, transform .5s var(--ease-out);
 }
@@ -595,94 +597,96 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
    desktop: pinned, the strip scrolls sideways · phone: vertical list
    ========================================================================== */
 .plan { position: relative; padding: clamp(96px, 12vw, 180px) var(--frame-m) clamp(80px, 10vw, 160px); overflow-x: clip; }
-.plan-strip { position: relative; }
-.plan-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 1.6vw, 28px); margin-bottom: 64px; }
+/* the intro comes first, wide and centred; the stops follow once it has been read */
+.plan-head {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: clamp(18px, 1.6vw, 28px);
+  width: min(100%, 1100px); margin: 0 auto clamp(56px, 6vw, 96px);
+}
 .plan-title { --step: 24ms; }
-.plan-intro { max-width: 17em; font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; }
+.plan-intro { max-width: 30em; font-size: var(--t-lead); line-height: 1.2; letter-spacing: -.02em; }
+.plan-strip { position: relative; }
 
 .plan-rail { position: relative; }
-.plan-track { position: absolute; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.plan-track { position: absolute; border-radius: 99px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
 .plan-fill { position: absolute; left: 0; top: 0; width: 100%; height: 0; border-radius: inherit; background: var(--ink); }
 
-.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
-.plan-item {
-  position: relative;
-  padding-left: 48px;
-  opacity: 0; transform: translateY(26px);
-  transition: opacity .7s var(--ease-out), transform .9s var(--ease-out);
-}
-.plan-item.is-in { opacity: 1; transform: none; }
+.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; }
+.plan-item { position: relative; padding-left: 40px; }
 .plan-dot {
-  position: absolute; left: 0; top: .2em;
-  width: 26px; height: 26px;
-  border-radius: 8px;
+  position: absolute; left: 0; top: .5em;
+  width: 16px; height: 16px;
+  border-radius: 30%;
   background: var(--paper);
-  border: 2px solid color-mix(in srgb, var(--ink) 22%, var(--paper));
-  transition: background-color .5s var(--ease-io), border-color .5s var(--ease-io), transform .5s var(--spring);
+  border: 1px solid var(--ink);
+  transition: background-color .5s var(--ease-io), transform .5s var(--spring);
 }
-.plan-item.is-lit .plan-dot { background: var(--c); border-color: var(--ink); }
+.plan-item.is-lit .plan-dot { background: var(--c); }
 
+.plan-top { display: flex; align-items: center; flex-wrap: wrap; gap: .6em; }
 .plan-year {
   position: relative; display: inline-block; isolation: isolate;
-  font-size: clamp(56px, 14vw, 84px);
-  line-height: .86; letter-spacing: -.05em;
+  font-size: clamp(36px, 9vw, 52px);
+  line-height: .9; letter-spacing: -.045em;
   padding: .06em .14em .08em .1em; margin-left: -.1em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ink) 38%, transparent);
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
   transition: color .5s var(--ease-io);
 }
 /* the year sits on a highlight bar in the stop's colour once the line reaches it (like 2033 below) */
 .plan-year::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--c); border-radius: .1em;
+  background: var(--c); border-radius: .12em;
   transform: scaleX(0); transform-origin: left center;
   transition: transform .7s cubic-bezier(.65, 0, .2, 1);
 }
 .plan-item.is-lit .plan-year { color: var(--ink); }
 .plan-item.is-lit .plan-year::before { transform: none; }
-.plan-name { font-size: clamp(20px, 1.45vw, 28px); font-weight: 500; line-height: 1.05; letter-spacing: -.025em; margin: .6em 0 .4em; }
-.plan-text { font-size: var(--t-body); line-height: 1.35; max-width: 20em; }
+.plan-name { font-size: clamp(20px, 1.4vw, 26px); font-weight: 500; line-height: 1.08; letter-spacing: -.025em; margin: .7em 0 .4em; }
+.plan-text { font-size: var(--t-body); line-height: 1.38; max-width: 20em; }
 .plan-item:not(.is-lit):not(.is-now) .plan-text { color: color-mix(in srgb, var(--ink) 70%, transparent); }
 
+/* "Jsme tady": a small flat note next to the current year (white outlines are only for things you can click) */
 .plan-here {
-  display: table;
-  margin-bottom: 14px;
-  padding: .32em .7em .36em;
-  border-radius: 12px;
-  background: var(--yellow);
-  box-shadow: 0 0 0 3px #fff;
-  font-size: var(--t-label); font-weight: 500; letter-spacing: -.01em;
-  rotate: -4deg;
+  display: inline-block;
+  padding: .3em .66em .34em;
+  border-radius: 10px;
+  background: var(--ink); color: var(--paper);
+  font-size: var(--t-label); font-weight: 500; letter-spacing: -.01em; line-height: 1;
+  rotate: -3deg;
 }
 
 @media (min-width: 900px) {
-  .plan { padding: 0; }
+  .plan { padding: clamp(140px, 13vw, 240px) 0 0; }
+  .plan-head { padding: 0 var(--frame-m); margin-bottom: 0; }
   .plan-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; }
   .plan-strip {
-    display: flex; align-items: center; gap: clamp(96px, 9vw, 180px);
-    padding: clamp(70px, 6vw, 110px) var(--frame-m) 0;
+    display: flex; align-items: center;
+    padding: 60px var(--frame-m) 0;
     will-change: transform;
   }
-  .plan-head { flex: none; width: clamp(360px, 30vw, 580px); margin: 0; }
   .plan-rail { flex: none; }
-  .plan-list { display: flex; gap: 0; padding-top: clamp(56px, 4.4vw, 84px); }
+  .plan-list { display: flex; gap: 0; }
   .plan-item {
-    flex: none; width: clamp(300px, 24vw, 470px);
-    padding: calc(clamp(22px, 1.4vw, 28px) + clamp(28px, 2.4vw, 44px)) clamp(32px, 3vw, 60px) 0 0;
-    transition-delay: .05s;
+    flex: none; width: clamp(300px, 24vw, 460px);
+    padding: 0 clamp(32px, 3vw, 60px) 0 0;
+    display: flex; flex-direction: column; align-items: flex-start;
   }
   .plan-item:last-child { width: auto; padding-right: clamp(60px, 10vw, 200px); }
-  .plan-dot { top: 0; width: clamp(22px, 1.4vw, 28px); height: clamp(22px, 1.4vw, 28px); border-radius: 30%; }
-  .plan-year { font-size: clamp(72px, 6.2vw, 124px); }
-  .plan-here { position: absolute; left: -.2em; bottom: calc(100% + 12px); margin: 0; }
+  /* year above the line, the square on it, the words below */
+  .plan-top { min-height: clamp(52px, 4vw, 76px); align-items: flex-end; }
+  .plan-year { font-size: clamp(44px, 3.4vw, 64px); }
+  .plan-dot { position: relative; left: auto; top: auto; margin: clamp(16px, 1.3vw, 24px) 0 clamp(18px, 1.5vw, 28px); width: clamp(16px, 1vw, 20px); height: clamp(16px, 1vw, 20px); }
+  .plan-name { margin-top: 0; }
+  .plan-here { margin-bottom: .55em; }
 }
-@media (prefers-reduced-motion: reduce) { .plan-item { opacity: 1; transform: none; transition: none; } }
+
 
 /* ==========================================================================
    1d. NA CO SE TĚŠIT — one sticky block (photo on column 2, text on the right)
    ========================================================================== */
 .feat { position: relative; }
-.feat-head { padding: clamp(110px, 12vw, 220px) var(--margin) clamp(24px, 3vw, 56px); text-align: center; }
+.feat-head { padding: clamp(110px, 12vw, 220px) var(--margin) clamp(64px, 7vw, 140px); text-align: center; }
 .feat-title { margin-inline: auto; max-width: 12em; }
 .feat-pin { position: relative; height: calc(var(--n, 4) * 100vh); height: calc(var(--n, 4) * 100svh); }
 .feat-stage {
@@ -704,12 +708,15 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .feat-nums { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .feat-num {
   position: absolute; top: 0; left: calc(var(--i) * var(--hole-w, 90px));
-  font-size: clamp(30px, 2.8vw, 54px); line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums;
-  transform: translateY(-110%);
-  transition: transform .7s cubic-bezier(.65, 0, .2, 1) .25s;
+  width: var(--hole-w, 90px); height: var(--hole-h, 60px);
+  display: grid; place-items: center;
+  overflow: clip;
+  font-size: clamp(22px, 1.8vw, 34px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
 }
-.feat-num.is-active { transform: none; }
-.feat-num.is-past { transform: translateY(110%); transition-delay: 0s; }   /* the old number sinks */
+.feat-num-t { display: inline-flex; padding: .1em 0; }
+.feat-ch { display: inline-block; }
+/* without GSAP: only the current number shows */
+.feat-media:not(.is-split) .feat-num:not(.is-active) .feat-num-t { visibility: hidden; }
 .feat-copies { position: relative; grid-column: 1 / -1; display: grid; }
 .feat-copy { grid-area: 1 / 1; visibility: hidden; }
 .feat-copy.is-active { visibility: visible; }

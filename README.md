@@ -95,3 +95,14 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - 2033 section is now a short pinned story in three beats: the year → the time left
   (7 let → 84 měsíců → 2 557 dní) → "Je čas začít se připravovat … jako paní Medvecká."
   Timings in `initStory()`. Without JS or with reduced motion it is a plain stacked section.
+
+## Update 3 — Dec 2026
+- Timeline: the headline and intro come first, wide and centred. Below them the stops pin and scroll sideways;
+  each stop reveals as it comes in (year letter by letter, the square pops onto the line, then the text), and the
+  grey line draws ahead of them. Years sit above the line, words below; squares have a 1 px outline.
+  "Jsme tady" is a small dark note beside the current year (white outlines are kept for buttons only).
+- Feature block: more room under the title; the corner number is smaller, centred in the notch and changes
+  character by character inside a mask. `feat-tanec.jpg` is `hero-tanec.jpg` without the white strip at the top.
+- 2033 story: each count (7 let / 84 měsíců / 2 557 dní) holds for longer; the line under it fits on one row.
+  The Medvecká sentence is centred, and its photo pills grow out of a small bubble (same everywhere pills are used).
+- The video sits right under that sentence; its title is smaller.

@@ -1070,10 +1070,11 @@
     feat.W = W; feat.H = H;
     featSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     feat.R = clamp(W * 0.045, 14, 32);
-    const n0 = featNums[0];
-    feat.hole = { w: n0.offsetWidth + feat.R * 0.9, h: n0.offsetHeight + feat.R * 0.55 };
+    const n0 = $('.feat-num-t', featNums[0]);
+    feat.hole = { w: n0.offsetWidth + feat.R * 1.6, h: n0.offsetHeight + feat.R * 0.9 };
     featMedia.style.setProperty('--hole-w', feat.hole.w.toFixed(1) + 'px');
-    featImgs.forEach((im) => { im.setAttribute('width', W); im.setAttribute('height', H); });
+    featMedia.style.setProperty('--hole-h', feat.hole.h.toFixed(1) + 'px');
+    featImgs.forEach((im) => { im.setAttribute('x', -2); im.setAttribute('y', -2); im.setAttribute('width', W + 4); im.setAttribute('height', H + 4); });
     feat.x = feat.cur * feat.hole.w;
     drawFeat();
   }
@@ -1083,6 +1084,7 @@
     feat.cur = n;
     featImgs.forEach((im, k) => im.classList.toggle('is-active', k === n));
     featNums.forEach((el, k) => { el.classList.toggle('is-active', k === n); el.classList.toggle('is-past', k < n); });
+    featNum(from, n);
     if (activeSection === featPin) setBg(FEAT_BG[n]);
     // the notch slides one notch-width per step
     const x0 = feat.x, x1 = n * feat.hole.w, t0 = performance.now(), D = reduceMotion ? 1 : 720;
@@ -1095,6 +1097,15 @@
     };
     feat.anim = requestAnimationFrame(step);
     featCopy(from, n);
+  }
+  // the number in the notch: masked, character by character like every other reveal on the page
+  function featNum(from, to) {
+    const g = window.gsap;
+    if (!g || reduceMotion) return;
+    const o = $$('.feat-ch', featNums[from]), i = $$('.feat-ch', featNums[to]);
+    g.killTweensOf([...o, ...i]);
+    g.to(o, { yPercent: to > from ? -135 : 135, duration: 0.4, stagger: 0.05, ease: 'power2.in' });
+    g.fromTo(i, { yPercent: to > from ? 135 : -135 }, { yPercent: 0, duration: 0.8, stagger: 0.08, ease: 'expo.out', delay: 0.45 });
   }
   // the text on the right: the old lines leave upwards, the new headline rises letter by letter
   function featCopy(from, to) {
@@ -1124,9 +1135,12 @@
     });
     // the first place reveals like every other headline: scrubbed while the block scrolls in
     const first = feat.splits[0];
+    featMedia.classList.add('is-split');
+    featNums.forEach((el) => g.set($$('.feat-ch', el), { yPercent: 135 }));
     g.set(first.chars, { yPercent: 135 }); g.set(first.lines, { yPercent: 120 });
     const tl = g.timeline({ scrollTrigger: { trigger: featPin, start: 'top 90%', end: 'top 15%', scrub: 1 } });
-    tl.to(first.chars, { yPercent: 0, duration: 1, stagger: 0.02, ease: 'sine.inOut' }, 0)
+    tl.to($$('.feat-ch', featNums[0]), { yPercent: 0, duration: 0.6, stagger: 0.12, ease: 'sine.inOut' }, 0.2)
+      .to(first.chars, { yPercent: 0, duration: 1, stagger: 0.02, ease: 'sine.inOut' }, 0)
       .to(first.lines, { yPercent: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out' }, 0.5);
   }
   let featRaf = 0;
@@ -1392,7 +1406,13 @@
   const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, SplitText = window.SplitText;
   const MASK_PAD = '0.24em';   // room for accents (Č, Ž) above and descenders (j, y) below
   const MASK_PAD_X = '0.12em'; // and for glyphs that overhang the line sideways (j, V, ý) with tight tracking
-  const PILL_FROM = [{ yPercent: -101 }, { xPercent: -101 }, { yPercent: 101 }, { xPercent: 101 }];
+  // pill photos grow out of a small round bubble into their rounded shape, like the morphing frames elsewhere
+  function pillGrow(tl, pill, at, dur) {
+    const img = $('.pill-img', pill);
+    gsap.set(pill, { clipPath: 'inset(50% 50% 50% 50% round 0.5em)' });
+    tl.to(pill, { clipPath: 'inset(0% 0% 0% 0% round 0.2em)', duration: dur, ease: 'back.out(1.6)' }, at);
+    if (img) { gsap.set(img, { scale: 1.5 }); tl.to(img, { scale: 1, duration: dur * 1.2, ease: 'power2.out' }, at); }
+  }
   function padMasks(masks) {
     // padding gives accents/descenders room; negative margins keep the CSS line-height exact
     masks.forEach((m, i) => {
@@ -1414,7 +1434,6 @@
       img.className = 'pill-img';
       img.style.backgroundImage = pill.style.backgroundImage;
       pill.style.backgroundImage = 'none';
-      pill.dataset.from = k % PILL_FROM.length;
       pill.appendChild(img);
     });
     SplitText.create(el, {
@@ -1428,10 +1447,8 @@
         tl.to(self.chars, { yPercent: 0, duration: 1, stagger: el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n), ease: 'sine.inOut' }, 0);
         // pill photos come in from different sides, at their place in the sentence
         $$('.pill', el).forEach((pill) => {
-          const img = $('.pill-img', pill);
           const at = self.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-          gsap.set(img, PILL_FROM[+pill.dataset.from]);
-          tl.to(img, { xPercent: 0, yPercent: 0, duration: 1.2, ease: 'power2.out' }, Math.max(0, at) * (el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n)));
+          pillGrow(tl, pill, Math.max(0, at) * (el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n)), 1.2);
         });
         return tl;
       },
@@ -1497,12 +1514,11 @@
     const bTxt = split($('.story-b', story), 'lines');
     // the statement: same pills as before, their photos slide in from different sides
     const lead = $('.story-lead', story);
-    $$('.pill', lead).forEach((pill, k) => {
+    $$('.pill', lead).forEach((pill) => {
       const img = document.createElement('span');
       img.className = 'pill-img';
       img.style.backgroundImage = pill.style.backgroundImage;
       pill.style.backgroundImage = 'none';
-      pill.dataset.from = k % PILL_FROM.length;
       pill.appendChild(img);
     });
     const leadSp = split(lead, 'lines,words,chars');
@@ -1528,19 +1544,18 @@
     // beat 2: the same time, counted three ways
       .to(units[0], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 2.6)
       .to(bTxt.lines, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 2.8)
-      .to(units[0], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 3.3)
-      .to(units[1], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 3.55)
-      .to(units[1], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 4.3)
-      .to(units[2], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 4.55)
-      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 5.6);
-    // beat 3: the statement rises letter by letter, the pill photos slide in at their words
-    const st3 = 6.1, stag = 0.012;
+    // each count holds for a long stretch of scroll, so a quick flick doesn't skip one
+      .to(units[0], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 4.4)
+      .to(units[1], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 4.65)
+      .to(units[1], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 6.4)
+      .to(units[2], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 6.65)
+      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 8.3);
+    // beat 3: the statement rises letter by letter, the pill photos grow in as bubbles at their words
+    const st3 = 8.8, stag = 0.012;
     tl.to(leadSp.chars, { yPercent: 0, duration: 0.7, stagger: stag, ease: 'sine.inOut' }, st3);
     $$('.pill', lead).forEach((pill) => {
-      const img = $('.pill-img', pill);
       const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-      g.set(img, PILL_FROM[+pill.dataset.from]);
-      tl.to(img, { xPercent: 0, yPercent: 0, duration: 0.8, ease: 'power2.out' }, st3 + Math.max(0, at) * stag);
+      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 0.8);
     });
     tl.to({}, { duration: 0.8 });   // a short hold before the section scrolls on
     window.ScrollTrigger.refresh();   // the section just got taller
@@ -1561,27 +1576,29 @@
   const planItems = $$('.plan-item', plan);
   const planNow = Math.max(0, planItems.findIndex((li) => li.classList.contains('is-now')));
   let planGeo = null, planRaf = 0;
+  const planScrollBox = $('.plan-scroll', plan);
+  const planTl = [];                                // one paused reveal per stop, scrubbed by planScroll
   function layoutPlan() {
     const horizontal = window.matchMedia('(min-width: 900px)').matches;
     plan.classList.toggle('is-h', horizontal);
     planStrip.style.transform = '';
-    // offsets, not getBoundingClientRect: the stops are still translated while they reveal
+    // offsets, not getBoundingClientRect: the strip may be translated
     const c = planItems.map((li) => {
       const d = $('.plan-dot', li);
-      return { x: li.offsetLeft + d.offsetLeft + d.offsetWidth / 2, y: li.offsetTop + d.offsetTop + d.offsetHeight / 2 };
+      return { x: li.offsetLeft + d.offsetLeft + d.offsetWidth / 2, y: li.offsetTop + d.offsetTop + d.offsetHeight / 2, left: li.offsetLeft, top: li.offsetTop };
     });
-    const T = 6;                                    // line thickness
+    const T = 2;                                    // line thickness
     const first = c[0], last = c[c.length - 1];
     if (horizontal) {
-      planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:${(last.x - first.x).toFixed(1)}px;height:${T}px`;
-      // the section is as tall as the sideways distance, so one wheel step moves the strip one step
+      planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:0px;height:${T}px`;
+      // the pinned part is as tall as the sideways distance, so one wheel step moves the strip one step
       const travel = Math.max(0, planStrip.scrollWidth - window.innerWidth);
-      plan.style.height = (window.innerHeight + travel) + 'px';
-      planGeo = { horizontal, travel, railX: planRail.offsetLeft, stops: c.map((q) => q.x - first.x), first: first.x };
+      planScrollBox.style.height = (window.innerHeight + travel) + 'px';
+      planGeo = { horizontal, travel, railX: planRail.offsetLeft, stops: c.map((q) => q.x - first.x), first: first.x, total: last.x - first.x, items: c.map((q) => q.left) };
     } else {
-      plan.style.height = '';
-      planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:${(last.y - first.y).toFixed(1)}px;width:${T}px`;
-      planGeo = { horizontal, stops: c.map((q) => q.y - first.y) };
+      planScrollBox.style.height = '';
+      planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:0px;width:${T}px`;
+      planGeo = { horizontal, stops: c.map((q) => q.y - first.y), first: first.y, total: last.y - first.y, items: c.map((q) => q.top) };
     }
     planScroll();
   }
@@ -1590,29 +1607,56 @@
     if (!planGeo) return;
     const vh = window.innerHeight, vw = window.innerWidth;
     const max = planGeo.stops[planNow];
-    let len;
+    let len, front, span;
     if (planGeo.horizontal) {
-      const r = plan.getBoundingClientRect();
+      const r = planScrollBox.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
       const tx = planGeo.travel * p;
       planStrip.style.transform = `translate3d(${(-tx).toFixed(1)}px, 0, 0)`;
-      // the line follows a point a little right of the screen centre
-      const cx = tx + vw * 0.62 - planGeo.railX - planGeo.first;
-      len = clamp(cx, 0, max);
+      // the reveal front: starts off the left edge while the stops come up, then runs ahead of the strip
+      front = tx + vw * 0.9 - Math.max(0, r.top) * (vw / vh) - planGeo.railX;
+      span = vw * 0.28;
+      // the dark line follows a point a little right of the screen centre
+      len = clamp(tx + vw * 0.62 - planGeo.railX - planGeo.first, 0, max);
+      planTrack.style.width = clamp(front - planGeo.first, 0, planGeo.total).toFixed(1) + 'px';
     } else {
       const r = planRail.getBoundingClientRect();
-      len = clamp(vh * 0.62 - r.top - planGeo.stops[0], 0, max);
+      front = vh * 0.9 - r.top;
+      span = vh * 0.25;
+      len = clamp(vh * 0.62 - r.top - planGeo.first, 0, max);
+      planTrack.style.height = clamp(front - planGeo.first, 0, planGeo.total).toFixed(1) + 'px';
     }
-    if (reduceMotion) len = max;
-    planFill.style[planGeo.horizontal ? 'width' : 'height'] = len.toFixed(1) + 'px';
+    if (reduceMotion) { len = max; planTrack.style[planGeo.horizontal ? 'width' : 'height'] = planGeo.total + 'px'; }
+    planFill.style[planGeo.horizontal ? 'width' : 'height'] = Math.min(len, Math.max(0, front - planGeo.first)).toFixed(1) + 'px';
     planFill.style[planGeo.horizontal ? 'height' : 'width'] = '100%';
-    planItems.forEach((li, i) => li.classList.toggle('is-lit', i <= planNow && planGeo.stops[i] <= len + 1));
+    planItems.forEach((li, i) => {
+      const pr = reduceMotion || !planTl[i] ? 1 : clamp((front - planGeo.items[i]) / span, 0, 1);
+      if (planTl[i]) planTl[i].progress(pr);
+      // a stop lights up once the line has reached it and its year is in place
+      li.classList.toggle('is-lit', i <= planNow && planGeo.stops[i] <= len + 1 && pr > 0.6);
+    });
   }
   window.addEventListener('scroll', () => { if (!planRaf) planRaf = requestAnimationFrame(planScroll); }, { passive: true });
-  const planIO = new IntersectionObserver((es) => {
-    es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); planIO.unobserve(en.target); } });
-  }, { threshold: 0.25 });
-  planItems.forEach((li, i) => { li.style.setProperty('--k', i); planIO.observe(li); });
+  // each stop: the year rises letter by letter, the square pops onto the line, the words follow
+  function initPlanReveal() {
+    const g = window.gsap, ST = window.SplitText;
+    if (!g || !ST || reduceMotion) return;
+    planItems.forEach((li, i) => {
+      const yr = ST.create($('.plan-year', li), { type: 'lines,chars', mask: 'lines', linesClass: 'sl', charsClass: 'sch' });
+      const nm = ST.create($('.plan-name', li), { type: 'lines', mask: 'lines', linesClass: 'sl' });
+      const tx = ST.create($('.plan-text', li), { type: 'lines', mask: 'lines', linesClass: 'sl' });
+      padMasks([...yr.masks]); padMasks([...nm.masks]); padMasks([...tx.masks]);
+      const here = $('.plan-here', li);
+      const tl = g.timeline({ paused: true, defaults: { ease: 'none' } });
+      tl.fromTo(yr.chars, { yPercent: 135 }, { yPercent: 0, duration: 0.5, stagger: 0.07, ease: 'power3.out' }, 0)
+        .fromTo($('.plan-dot', li), { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0.15)
+        .fromTo(nm.lines, { yPercent: 120 }, { yPercent: 0, duration: 0.45, stagger: 0.08, ease: 'power2.out' }, 0.3)
+        .fromTo(tx.lines, { yPercent: 120 }, { yPercent: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' }, 0.4);
+      if (here) tl.fromTo(here, { scale: 0, borderRadius: '50%' }, { scale: 1, borderRadius: '10px', duration: 0.4, ease: 'back.out(1.8)' }, 0.45);
+      planTl[i] = tl;
+    });
+    layoutPlan();
+  }
 
   /* ================================================================== */
   /* 5. STICKER BOARD — drag the stickers from the stack onto the board */
@@ -2152,6 +2196,7 @@
     initReveal();
     initFeatCopy();
     initStory();
+    initPlanReveal();
     newsCycle(0, CONFIG.cubesHold);
     newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');
