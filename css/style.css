@@ -289,6 +289,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   grid-template-rows: 1fr; align-items: center; padding-top: 60px;
 }
 .story.is-anim .story-beat { grid-row: 1; }
+.story.is-anim .story-year { overflow: clip; border-radius: .08em; }   /* the blue bar leaves upwards behind this edge */
 .story.is-anim .story-units { overflow: clip; padding: .12em .1em; margin: -.12em -.1em; }
 .story.is-anim .story-unit { grid-area: 1 / 1; }
 .story.is-anim .story-beat--2, .story.is-anim .story-beat--3 { visibility: hidden; }   /* js shows them when it starts */
@@ -657,11 +658,12 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 }
 
 @media (min-width: 900px) {
-  .plan { padding: clamp(140px, 13vw, 240px) 0 0; }
-  .plan-head { padding: 0 var(--frame-m); margin-bottom: 0; }
+  .plan { padding: 0; }
+  /* the headline starts centred on screen; scrolling slides it left and the stops come in beside it */
+  .plan-head { flex: none; width: clamp(420px, 38vw, 720px); margin: 0; padding: 0; }
   .plan-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; }
   .plan-strip {
-    display: flex; align-items: center;
+    display: flex; align-items: center; gap: clamp(80px, 8vw, 160px);
     padding: 60px var(--frame-m) 0;
     will-change: transform;
   }
@@ -726,7 +728,7 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 @media (min-width: 900px) {
   .feat-stage { row-gap: 0; padding-top: 60px; }
   .feat-media { grid-column: 2 / span 5; width: min(100%, calc((100svh - 220px) * .8)); aspect-ratio: 4 / 5; }
-  .feat-copies { grid-column: 8 / span 5; }
+  .feat-copies { grid-column: 7 / span 5; padding-left: clamp(8px, 1vw, 20px); }
 }
 
 /* ==========================================================================

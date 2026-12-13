@@ -1228,9 +1228,8 @@
     filmSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     filmFrame = { x: 0, y: 0, w: W, h: H };
     filmR = clamp(20 * fk, 12, 28);
-    const tb = tightBox(filmTitle, film);
-    // Figma: title 386×96 sits in a 410×116 notch
-    filmHole = { x: -6, y: -6, w: tb.x + tb.w + 24 * fk + 6, h: tb.y + tb.h + 20 * fk + 6 };
+    // no visible title any more (it stays for screen readers), so the frame has no notch
+    filmHole = { x: -6, y: -6, w: 0, h: 0 };
     if (!filmAnim) renderFilm(filmOpen ? 1 : 0);
   }
   /** t: 0 = notch + in the page, 1 = no notch, square corners, whole viewport */
@@ -1406,13 +1405,12 @@
   const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, SplitText = window.SplitText;
   const MASK_PAD = '0.24em';   // room for accents (Č, Ž) above and descenders (j, y) below
   const MASK_PAD_X = '0.12em'; // and for glyphs that overhang the line sideways (j, V, ý) with tight tracking
-  // pill photos grow out of a small round bubble into their rounded shape, like the morphing frames elsewhere
-  function pillGrow(tl, pill, at, dur) {
-    const img = $('.pill-img', pill);
-    gsap.set(pill, { clipPath: 'inset(50% 50% 50% 50% round 0.5em)' });
-    tl.to(pill, { clipPath: 'inset(0% 0% 0% 0% round 0.2em)', duration: dur, ease: 'back.out(1.6)' }, at);
-    if (img) { gsap.set(img, { scale: 1.5 }); tl.to(img, { scale: 1, duration: dur * 1.2, ease: 'power2.out' }, at); }
+  function pillGrow(tl, pill, at, dur, ease) {
+    // the photo pill behaves like one more letter: it grows out of its bottom-left corner in its turn
+    gsap.set(pill, { scale: 0, transformOrigin: '0% 100%' });
+    tl.to(pill, { scale: 1, duration: dur, ease: ease || 'sine.inOut' }, at);
   }
+
   function padMasks(masks) {
     // padding gives accents/descenders room; negative margins keep the CSS line-height exact
     masks.forEach((m, i) => {
@@ -1448,7 +1446,7 @@
         // pill photos come in from different sides, at their place in the sentence
         $$('.pill', el).forEach((pill) => {
           const at = self.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-          pillGrow(tl, pill, Math.max(0, at) * (el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n)), 1.2);
+          pillGrow(tl, pill, Math.max(0, at) * (el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n)), 1);
         });
         return tl;
       },
@@ -1533,14 +1531,16 @@
 
     const tl = g.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: story, start: 'top top', end: 'bottom bottom', scrub: 1 },
+      scrollTrigger: { trigger: story, start: 'top 70%', end: 'bottom bottom', scrub: 1 },   // starts while it comes up, so there is no empty screen
     });
     // beat 1
     tl.to(hl, { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 0)
       .to(num.chars, { yPercent: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 0.15)
       .to(a.lines, { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, 0.55)
-    // beat 1 leaves upwards
-      .to(b1, { yPercent: -30, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 1.9)
+    // beat 1 leaves upwards behind its masks: the year letter by letter, then its blue bar, the sentence line by line
+      .to(num.chars, { yPercent: -135, duration: 0.5, stagger: 0.06, ease: 'power3.in' }, 1.9)
+      .to(hl, { yPercent: -101, duration: 0.55, ease: 'power3.in' }, 2.05)
+      .to(a.lines, { yPercent: -120, duration: 0.45, stagger: 0.08, ease: 'power2.in' }, 1.9)
     // beat 2: the same time, counted three ways
       .to(units[0], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 2.6)
       .to(bTxt.lines, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 2.8)
@@ -1555,7 +1555,7 @@
     tl.to(leadSp.chars, { yPercent: 0, duration: 0.7, stagger: stag, ease: 'sine.inOut' }, st3);
     $$('.pill', lead).forEach((pill) => {
       const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 0.8);
+      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 0.7);
     });
     tl.to({}, { duration: 0.8 });   // a short hold before the section scrolls on
     window.ScrollTrigger.refresh();   // the section just got taller
@@ -1593,8 +1593,11 @@
       planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:0px;height:${T}px`;
       // the pinned part is as tall as the sideways distance, so one wheel step moves the strip one step
       const travel = Math.max(0, planStrip.scrollWidth - window.innerWidth);
-      planScrollBox.style.height = (window.innerHeight + travel) + 'px';
-      planGeo = { horizontal, travel, railX: planRail.offsetLeft, stops: c.map((q) => q.x - first.x), first: first.x, total: last.x - first.x, items: c.map((q) => q.left) };
+      // the headline starts centred on screen, so the strip starts shifted right by this much
+      const head = $('.plan-head', plan);
+      const startOff = Math.max(0, (window.innerWidth - head.offsetWidth) / 2 - head.offsetLeft);
+      planScrollBox.style.height = (window.innerHeight + startOff + travel) + 'px';
+      planGeo = { horizontal, travel, startOff, railX: planRail.offsetLeft, stops: c.map((q) => q.x - first.x), first: first.x, total: last.x - first.x, items: c.map((q) => q.left) };
     } else {
       planScrollBox.style.height = '';
       planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:0px;width:${T}px`;
@@ -1611,10 +1614,12 @@
     if (planGeo.horizontal) {
       const r = planScrollBox.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
-      const tx = planGeo.travel * p;
+      const so = planGeo.startOff;
+      const tx = (so + planGeo.travel) * p - so;          // strip offset: -startOff (headline centred) … travel
       planStrip.style.transform = `translate3d(${(-tx).toFixed(1)}px, 0, 0)`;
-      // the reveal front: starts off the left edge while the stops come up, then runs ahead of the strip
-      front = tx + vw * 0.9 - Math.max(0, r.top) * (vw / vh) - planGeo.railX;
+      // the reveal front: held back while the headline is centred, it catches up as the headline slides left
+      const q = so > 0 ? clamp((tx + so) / so, 0, 1) : 1;
+      front = tx + vw * 0.9 - so * (1 - q) - Math.max(0, r.top) * (vw / vh) - planGeo.railX;
       span = vw * 0.28;
       // the dark line follows a point a little right of the screen centre
       len = clamp(tx + vw * 0.62 - planGeo.railX - planGeo.first, 0, max);

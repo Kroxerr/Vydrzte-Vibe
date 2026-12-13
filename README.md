@@ -106,3 +106,12 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - 2033 story: each count (7 let / 84 měsíců / 2 557 dní) holds for longer; the line under it fits on one row.
   The Medvecká sentence is centred, and its photo pills grow out of a small bubble (same everywhere pills are used).
 - The video sits right under that sentence; its title is smaller.
+
+## Update 4 — Dec 2026
+- Timeline (desktop): the headline starts centred on screen; scrolling slides it left and the stops come in beside it,
+  then the whole strip keeps moving sideways (`startOff` in `layoutPlan`).
+- Feature text sits one column closer to the photo (grid column 7).
+- 2033 story starts while the section comes up (no empty screen). Beat 1 leaves upwards behind masks:
+  the year letter by letter, then its blue bar, the sentence line by line.
+- Photo pills in text grow from their bottom-left corner, in turn with the letters (`pillGrow`).
+- Video: no title in the corner (kept for screen readers), so the frame has no notch.
