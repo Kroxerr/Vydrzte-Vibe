@@ -135,3 +135,4 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - The first sticker sways gently until first touched (`is-wobble`); later ones get the idle nudge.
 - On a stick, the "+N roky" tag flies into the year panel; the year changes when it lands, then the next spot appears.
 - Text links (Začít znovu, Zavřít, footer links): faint line, full line wipes in from the left on hover and leaves to the right (NFVF footer system).
+- First sticker: quick springy hops straight up toward its spot (`card-hop`). At the end, all stickers lift their corners in a wave every few seconds (`peelWave`) to show they can be opened.

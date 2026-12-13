@@ -799,13 +799,15 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 /* the panel gives a small bump when a year lands in it */
 .prep-meter.is-bump { animation: meter-bump .6s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes meter-bump { 0% { scale: 1; } 35% { scale: 1.08; } 100% { scale: 1; } }
-/* the very first sticker sways gently until it is first touched */
-.pcard.is-wobble { animation: card-sway 3.2s ease-in-out infinite; }
-@keyframes card-sway {
-  0%, 100% { rotate: 0deg; translate: 0 0; }
-  25% { rotate: -2.5deg; translate: -4px -10px; }
-  50% { rotate: 0deg; translate: 0 -4px; }
-  75% { rotate: 2.5deg; translate: 4px -10px; }
+/* the very first sticker hops up toward its spot, quick and springy, until it is first touched */
+.pcard.is-wobble { animation: card-hop 1.9s infinite; }
+@keyframes card-hop {
+  0%   { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  9%   { translate: 0 -34px; rotate: -2deg; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  17%  { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  23%  { translate: 0 -12px; rotate: 1deg; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  29%, 100% { translate: 0 0; rotate: 0deg; }
+}
 }
 
 /* phones: stickers start loose (faded, corner up) until held */

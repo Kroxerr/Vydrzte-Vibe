@@ -1870,7 +1870,23 @@
     const first = !pg.touched ? (pg.desktop ? topCard() : cards.find((o) => !o.stuck)) : null;
     cards.forEach((o) => o.el.classList.toggle('is-wobble', o === first && !reduceMotion));
   }
+  // at the end every sticker lifts its corner and lets go, one after another: they can be opened
+  let peelWaveT = 0;
+  function peelWave() {
+    clearTimeout(peelWaveT);
+    if (reduceMotion || !prep.classList.contains('is-ended')) return;
+    if (prep.classList.contains('is-inview') && prepInfo.hidden) {
+      cards.forEach((c, i) => {
+        [0, 520].forEach((d) => {
+          setTimeout(() => { if (!c.hold) { c.peel.target = 44; kick(c.peel); } }, i * 140 + d);
+          setTimeout(() => { if (!c.hold) { c.peel.target = 0; kick(c.peel); } }, i * 140 + d + 260);
+        });
+      });
+    }
+    peelWaveT = setTimeout(peelWave, 6500);
+  }
   function showEnd() {
+    setTimeout(peelWave, reduceMotion ? 0 : 1200);
     pg.shown = slots.length;
     if (pg.desktop) layoutPrep();
     prepEnd.hidden = false;
@@ -1879,6 +1895,7 @@
     raf2(() => prepEnd.classList.add('is-in'));
   }
   function resetPrep() {
+    clearTimeout(peelWaveT);
     prepEnd.classList.remove('is-in'); prepEnd.hidden = true; prep.classList.remove('is-ended');
     cards.forEach((c) => {
       c.stuck = false; c.slot = -1;
