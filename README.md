@@ -21,7 +21,6 @@ with any static server (e.g. VS Code "Live Server").
   The form sends `email` and a honeypot field `website` (should stay empty). Consent = the hold action next to the "Odběrem newsletteru souhlasíte…" line.
 - `unsubscribeEndpoint` — optional POST URL for the "Odhlásit odběr" button on the success screen. Empty = demo.
 - `heroHold` / `heroMorph` — timing of the hero views.
-- `showMorph` — morph time between the compositions in "Na co se těšit".
 - `holdMs` — how long you have to hold "Držte pro odběr".
 - `cubesHold` / `cubesMove` — pause and move time of the cube compositions in the newsletter section.
 
@@ -66,12 +65,13 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - Hero: one quote, "Sedm let uteče jak voda", over four views of the building (Z mostu, Z ulice, Z teras,
   Z náměstí; `HERO` in `js/app.js`). They cycle on their own, without switches. Its margins (sides, bottom, gap under the header)
   equal the header button's top margin; logo and button use the same edge (`--edge`, set in js).
-- New "Na co se těšit" section (`SHOW` in `js/app.js`): the Jazz / Tanec / Knihovna / Káva layouts on a pinned
-  photo shape that morphs to the next one as you scroll. Label + progress sit in a cut-out top right.
-- New timeline "Co se děje a kdy" (`.plan` in `index.html`): the line fills up to the `is-now` stop while scrolling,
+- "Na co se těšit" (`.feat` in `index.html`), after the timeline: four rows, photo left (rounded frame with a notch
+  for the number, slow parallax), text right. Each row sets the page colour (`data-color`).
+- Timeline "Co se děje a kdy" (`.plan`): on desktop the section pins and the stops scroll sideways; the line fills up to the `is-now` stop while scrolling,
   reached stops light up in their colour. Move `is-now` / `is-done` classes to update it.
 - About text now says it's time to prepare, like paní Medvecká (the video ad stays).
 - Sticker board is a game now: drag the top sticker onto a free spot and keep holding until it presses flat
   (`HOLD_STICK`, 1.2 s). Let go early and it peels back to the stack. Each sticker adds years
   (`YEARS` = 1, 2, 1, 2, 1): the counter goes 2026 → 2033, then the ending offers "Sledujte projekt".
   On phones/tablets: press and hold a sticker. Keyboard: Enter sticks it straight away.
+- Type scale at the "TYPE SCALE" block in `css/style.css` (`--t-h2`, `--t-h3`, `--t-lead`, `--t-body`, `--t-kicker`). No pulsing animations.
