@@ -18,7 +18,6 @@
     magazineUrl: '#',
     heroHold: 5200,     // jak dlouho drží jeden pohled v hero (ms)
     heroMorph: 1500,    // délka proměny v hero (ms)
-    showMorph: 1300,    // „Na co se těšit“: délka proměny mezi kompozicemi (ms)
     holdMs: 1800,       // jak dlouho držet „Držte pro odběr“ (ms)
     cubesHold: 2000,    // kostky v newsletteru: pauza (ms)
     cubesMove: 1700,    // kostky v newsletteru: přesun (ms)
@@ -49,25 +48,6 @@
       sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
   ];
 
-  /* "Na co se těšit" — what the hall will offer, scrolled through one by one (same Figma layouts) */
-  const SHOW = [
-    { tab: 'Jazz', bg: '#45CF7E', img: 'assets/img/hero-jazz.jpg', imgY: 'mid', fs: 160,
-      lines: [['Do', 40, 223, 0, 24], ['Vltavské', 40, 383, 0, 24], ['filharmonie', 40, 543, 0, 24], ['i na jazz', 1330, 703, 24, 0]],
-      m: { top: 0.55, lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0], ['i na jazz', 1]] },
-      sub: 'Srdcem Vltavské filharmonie bude pět hudebních sálů pro různé typy koncertů.' },
-    { tab: 'Tanec', bg: '#FF6E6E', img: 'assets/img/hero-tanec.jpg', imgY: 'mid', fs: 160,
-      lines: [['Do', 40, 128, 24, 24], ['Vltavské filharmonie', 249, 288, 24, 24], ['i na tanec', 40, 608, 0, 24]],
-      m: { top: 0.12, lines: [['Do', 0], ['Vltavské', 1], ['filharmonie', 1], ['i na tanec', 0]] },
-      sub: 'Vznikne velký prostor pro veřejnost, který bude podporovat různé aktivity.' },
-    { tab: 'Knihovna', bg: '#55BFEF', img: 'assets/img/hero-cteni.jpg', imgY: 'mid', fs: 128,
-      lines: [['Do Vltavské', 40, 223, 0, 24], ['filharmonie', 505, 383, 24, 24], ['za dobrým', 738, 543, 24, 24], ['čtením', 1366, 703, 24, 0]],
-      m: { top: 0.3, lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0.3], ['za dobrým', 0.65], ['čtením', 1]] },
-      sub: 'Kreativní hub, kde můžete studovat, tvořit a sbírat své hudební zkušenosti.' },
-    { tab: 'Káva', bg: '#FFD93B', img: 'assets/img/hero-kava.jpg', imgY: 'bottom', fs: 128,
-      lines: [['Do', 743, 182, 24, 24], ['Vltavské', 431, 310, 24, 24], ['filharmonie', 40, 438, 0, 24], ['na dobrou', 40, 566, 0, 24], ['kávu', 40, 694, 0, 24]],
-      m: { top: 0.5, lines: [['Do', 1], ['Vltavské', 0.75], ['filharmonie', 0], ['na dobrou', 0], ['kávu', 0]] },
-      sub: 'Kavárny, bary, City view bistro s výhledem na Prahu i elegantní restaurace.' },
-  ];
 
   /* Newsletter banner compositions (Figma newsletter_1…3, 1840×720) + two mirrored variants */
   const NEWS = [
@@ -1000,26 +980,47 @@
   const heroStage = makeStage(hero, HERO, { eager: true, cycle: CONFIG.heroHold, morph: CONFIG.heroMorph });
   heroStage.onChange = (i) => { if (activeSection === hero) setBg(HERO[i].bg); };
 
-  /* ---------------- 1b. NA CO SE TĚŠIT — scroll through what's coming ---------------- */
-  const show = $('.show');
-  const showStage = makeStage($('.show-stage', show), SHOW, { morph: CONFIG.showMorph });
-  const showNum = $('.show-num', show), showBar = $('.show-bar i', show);
-  show.style.setProperty('--n', SHOW.length);
-  showStage.onChange = (i) => {
-    if (activeSection === show) setBg(SHOW[i].bg);
-    showNum.textContent = String(i + 1).padStart(2, '0');
-  };
-  let showRaf = 0, showSeen = false;
-  function showScroll() {
-    showRaf = 0;
-    const r = show.getBoundingClientRect();
-    const run = Math.max(1, r.height - window.innerHeight);
-    const p = clamp(-r.top / run, 0, 1);
-    showBar.style.transform = `scaleX(${(Math.min(SHOW.length - 1, p * SHOW.length) / (SHOW.length - 1)).toFixed(4)})`;
-    if (!showSeen && r.top < window.innerHeight * 0.6) { showSeen = true; showStage.show(); }
-    if (showSeen) showStage.goTo(Math.min(SHOW.length - 1, Math.floor(p * SHOW.length)));
+  /* ---------------- 1d. NA CO SE TĚŠIT — image left, text right ----------------
+     Each photo is the hero's shape language in small: a rounded frame with a notch
+     cut out of the top-left corner for the number. */
+  const featRows = $$('.feat-row').map((row) => ({
+    row, media: $('.feat-media', row), svg: $('.feat-svg', row), path: $('.feat-path', row),
+    img: $('.feat-img', row), num: $('.feat-num', row), H: 0, W: 0,
+  }));
+  function layoutFeat() {
+    featRows.forEach((f) => {
+      const W = f.media.clientWidth, H = f.media.clientHeight;
+      f.W = W; f.H = H;
+      if (!W || !H) return;
+      f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const R = clamp(W * 0.045, 14, 32);
+      const nw = f.num.offsetWidth, nh = f.num.offsetHeight;
+      const padX = R * 0.9, padY = R * 0.55;
+      const hole = { x: -6, y: -6, w: nw + padX + 6, h: nh + padY + 6 };
+      f.path.setAttribute('d', Shape.regionPath({ x: 0, y: 0, w: W, h: H }, [hole], R));
+      // the photo is 16 % taller than its frame, for a slow parallax
+      f.img.setAttribute('x', 0); f.img.setAttribute('width', W);
+      f.img.setAttribute('height', (H * 1.16).toFixed(1));
+    });
+    featScroll();
   }
-  window.addEventListener('scroll', () => { if (!showRaf) showRaf = requestAnimationFrame(showScroll); }, { passive: true });
+  let featRaf = 0;
+  function featScroll() {
+    featRaf = 0;
+    const vh = window.innerHeight;
+    featRows.forEach((f) => {
+      if (!f.H) return;
+      const r = f.media.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const p = reduceMotion ? 0.5 : clamp((vh - r.top) / (vh + r.height), 0, 1);   // 0 entering … 1 leaving
+      f.img.setAttribute('y', (-f.H * 0.16 * p).toFixed(1));
+    });
+  }
+  window.addEventListener('scroll', () => { if (!featRaf) featRaf = requestAnimationFrame(featScroll); }, { passive: true });
+  const featIO = new IntersectionObserver((es) => {
+    es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); featIO.unobserve(en.target); } });
+  }, { threshold: 0.3 });
+  featRows.forEach((f) => featIO.observe(f.row));
 
   /* ================================================================== */
   /* Page colour follows the section in the middle of the screen        */
@@ -1030,7 +1031,7 @@
       if (!e.isIntersecting) return;
       activeSection = e.target;
       const v = e.target.dataset.color;
-      setBg(v === 'hero' ? HERO[heroStage.cur].bg : v === 'show' ? SHOW[showStage.cur].bg : v);
+      setBg(v === 'hero' ? HERO[heroStage.cur].bg : v);
     });
   }, { rootMargin: '-48% 0px -52% 0px' });
   $$('[data-color]').forEach((sec) => bgObserver.observe(sec));
@@ -1366,10 +1367,13 @@
 
 
   /* ================================================================== */
-  /* 1c. TIMELINE — the line fills up to "Jsme tady" while scrolling;   */
-  /*     each stop lights up in its colour once the line reaches it     */
+  /* 1c. TIMELINE — desktop: the section pins and the strip of stops scrolls sideways.  */
+  /*     The line fills up to "Jsme tady"; each stop it reaches lights up in its colour. */
+  /*     Phone/tablet: a vertical list, the line follows the reading position.          */
   /* ================================================================== */
   const plan = $('.plan');
+  const planPin = $('.plan-pin', plan);
+  const planStrip = $('.plan-strip', plan);
   const planRail = $('.plan-rail', plan);
   const planTrack = $('.plan-track', plan);
   const planFill = $('.plan-fill', plan);
@@ -1377,7 +1381,9 @@
   const planNow = Math.max(0, planItems.findIndex((li) => li.classList.contains('is-now')));
   let planGeo = null, planRaf = 0;
   function layoutPlan() {
-    const vertical = !window.matchMedia('(min-width: 900px)').matches;
+    const horizontal = window.matchMedia('(min-width: 900px)').matches;
+    plan.classList.toggle('is-h', horizontal);
+    planStrip.style.transform = '';
     // offsets, not getBoundingClientRect: the stops are still translated while they reveal
     const c = planItems.map((li) => {
       const d = $('.plan-dot', li);
@@ -1385,25 +1391,40 @@
     });
     const T = 10;                                   // line thickness
     const first = c[0], last = c[c.length - 1];
-    if (vertical) {
-      planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:${(last.y - first.y).toFixed(1)}px;width:${T}px`;
-    } else {
+    if (horizontal) {
       planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:${(last.x - first.x).toFixed(1)}px;height:${T}px`;
+      // the section is as tall as the sideways distance, so one wheel step moves the strip one step
+      const travel = Math.max(0, planStrip.scrollWidth - window.innerWidth);
+      plan.style.height = (window.innerHeight + travel) + 'px';
+      planGeo = { horizontal, travel, railX: planRail.offsetLeft, stops: c.map((q) => q.x - first.x), first: first.x };
+    } else {
+      plan.style.height = '';
+      planTrack.style.cssText = `left:${(first.x - T / 2).toFixed(1)}px;top:${first.y.toFixed(1)}px;height:${(last.y - first.y).toFixed(1)}px;width:${T}px`;
+      planGeo = { horizontal, stops: c.map((q) => q.y - first.y) };
     }
-    planGeo = { vertical, stops: c.map((q) => (vertical ? q.y - first.y : q.x - first.x)) };
     planScroll();
   }
   function planScroll() {
     planRaf = 0;
     if (!planGeo) return;
-    const r = planRail.getBoundingClientRect(), vh = window.innerHeight;
+    const vh = window.innerHeight, vw = window.innerWidth;
     const max = planGeo.stops[planNow];
     let len;
-    if (planGeo.vertical) len = clamp(vh * 0.62 - r.top - planGeo.stops[0], 0, max);     // follows the reading line
-    else len = max * clamp((vh * 0.92 - r.top) / (vh * 0.42), 0, 1);                     // fills while the rail rises into view
+    if (planGeo.horizontal) {
+      const r = plan.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
+      const tx = planGeo.travel * p;
+      planStrip.style.transform = `translate3d(${(-tx).toFixed(1)}px, 0, 0)`;
+      // the line follows a point a little right of the screen centre
+      const cx = tx + vw * 0.62 - planGeo.railX - planGeo.first;
+      len = clamp(cx, 0, max);
+    } else {
+      const r = planRail.getBoundingClientRect();
+      len = clamp(vh * 0.62 - r.top - planGeo.stops[0], 0, max);
+    }
     if (reduceMotion) len = max;
-    planFill.style[planGeo.vertical ? 'height' : 'width'] = len.toFixed(1) + 'px';
-    planFill.style[planGeo.vertical ? 'width' : 'height'] = '';
+    planFill.style[planGeo.horizontal ? 'width' : 'height'] = len.toFixed(1) + 'px';
+    planFill.style[planGeo.horizontal ? 'height' : 'width'] = '100%';
     planItems.forEach((li, i) => li.classList.toggle('is-lit', i <= planNow && planGeo.stops[i] <= len + 1));
   }
   window.addEventListener('scroll', () => { if (!planRaf) planRaf = requestAnimationFrame(planScroll); }, { passive: true });
@@ -1930,8 +1951,7 @@
     }
     layoutHeader();
     heroStage.layout();
-    showStage.layout();
-    showScroll();
+    layoutFeat();
     lineEls.forEach(splitLines);
     layoutFilm();
     layoutNews();
@@ -1952,7 +1972,7 @@
   window.addEventListener('resize', debounce(() => layoutAll(false), 120));
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(boot);
-    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); [heroStage, showStage].forEach((stg) => stg.sets.forEach((s) => { s.mode = ''; })); layoutAll(true); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); [heroStage].forEach((stg) => stg.sets.forEach((s) => { s.mode = ''; })); layoutAll(true); });
   } else {
     window.addEventListener('load', boot);
   }
