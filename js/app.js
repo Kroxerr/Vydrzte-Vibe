@@ -1505,7 +1505,7 @@
   /* ================================================================== */
   /* 2. 2034 — a pinned story, scrubbed with the scroll (GSAP):          */
   /*   beat 1  the year on its rounded bar + what happens then           */
-  /*   beat 2  how long that is: 7 let → 84 měsíců → 2 557 dní            */
+  /*   beat 2  how long that is: 7 let → 84 měsíců (roughly)            */
   /*   beat 3  so it's time to prepare, like paní Medvecká (→ the video)  */
   /* Without GSAP / with reduced motion the beats simply stack.           */
   /* ================================================================== */
@@ -1525,6 +1525,7 @@
     const a = split($('.story-a', story), 'lines');
     const units = $$('.story-unit', story);
     const bTxt = split($('.story-b', story), 'lines');
+    const noteTxt = split($('.story-note', story), 'lines');
     // the statement: same pills as before, their photos slide in from different sides
     const lead = $('.story-lead', story);
     $$('.pill', lead).forEach((pill) => {
@@ -1541,6 +1542,7 @@
     g.set(a.lines, { yPercent: 120 });
     g.set(units, { yPercent: 135 });
     g.set(bTxt.lines, { yPercent: 120 });
+    g.set(noteTxt.lines, { yPercent: 120 });
     g.set(leadSp.chars, { yPercent: 135 });
     g.set(b2, { autoAlpha: 1 }); g.set(b3, { autoAlpha: 1 });
 
@@ -1556,17 +1558,16 @@
       .to(num.chars, { yPercent: -135, duration: 0.5, stagger: 0.06, ease: 'power3.in' }, 1.9)
       .to(hl, { yPercent: -101, duration: 0.55, ease: 'power3.in' }, 2.05)
       .to(a.lines, { yPercent: -120, duration: 0.45, stagger: 0.08, ease: 'power2.in' }, 1.9)
-    // beat 2: the same time, counted three ways
+    // beat 2: the same time, counted two ways (roughly: the exact opening date isn't known)
       .to(units[0], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 2.6)
       .to(bTxt.lines, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 2.8)
     // each count holds for a long stretch of scroll, so a quick flick doesn't skip one
       .to(units[0], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 4.4)
       .to(units[1], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 4.65)
-      .to(units[1], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 6.4)
-      .to(units[2], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 6.65)
-      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 8.3);
-    // beat 3: the statement rises letter by letter, the pill photos grow in as bubbles at their words
-    const st3 = 8.8, stag = 0.012;
+      .to(noteTxt.lines, { yPercent: 0, duration: 0.5, ease: 'power2.out' }, 4.9)
+      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 6.4);
+    // beat 3: the statement rises letter by letter, the pill photos rise and widen at their words
+    const st3 = 6.9, stag = 0.012;
     tl.to(leadSp.chars, { yPercent: 0, duration: 0.7, stagger: stag, ease: 'sine.inOut' }, st3);
     $$('.pill', lead).forEach((pill) => {
       const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
