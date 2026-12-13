@@ -617,13 +617,38 @@
     try {
       await Promise.all([submitEmail(), fly]);
       $('.done-email', follow).textContent = emailInput.value.trim();
-      formView.hidden = true;
-      doneView.hidden = false;
+      await swapToDone();
       $('.nl-title', doneView).focus({ preventScroll: true });
     } catch (err) {
       errorEl.textContent = 'Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu.';
       resetHold();
     }
+  }
+  // after the sticker peels off: the form's title leaves upward letter by letter (inside its line masks),
+  // then the thank-you rises in the same way the headlines on the page do
+  const SPLIT_CHARS = { type: 'lines,words,chars', mask: 'lines', tag: 'span', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch' };
+  async function swapToDone() {
+    const g = window.gsap, ST = window.SplitText;
+    if (!g || !ST || reduceMotion) { formView.hidden = true; doneView.hidden = false; return; }
+    const out = ST.create($('.nl-title', formView), SPLIT_CHARS);
+    padMasks(out.masks);
+    const rest = [$('.nl-lead', formView), form];
+    await new Promise((res) => {
+      g.timeline({ onComplete: res })
+        .to(out.chars, { yPercent: -135, duration: 0.5, stagger: 0.012, ease: 'power2.in' }, 0)
+        .to(rest, { autoAlpha: 0, y: -14, duration: 0.4, stagger: 0.06, ease: 'power2.in' }, 0);
+    });
+    out.revert(); g.set(rest, { clearProps: 'all' });
+    formView.hidden = true; doneView.hidden = false;
+    const title = ST.create($('.nl-title', doneView), SPLIT_CHARS);
+    const lead = ST.create($('.done-lead', doneView), { type: 'lines', mask: 'lines', tag: 'span', linesClass: 'sl' });
+    padMasks(title.masks); padMasks(lead.masks);
+    const foot = $('.done-foot', doneView);
+    g.set(title.chars, { yPercent: 135 }); g.set(lead.lines, { yPercent: 120 }); g.set(foot, { autoAlpha: 0 });
+    g.timeline({ onComplete: () => { title.revert(); lead.revert(); g.set(foot, { clearProps: 'all' }); } })
+      .to(title.chars, { yPercent: 0, duration: 0.8, stagger: 0.02, ease: 'power3.out' }, 0.05)
+      .to(lead.lines, { yPercent: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.45)
+      .to(foot, { autoAlpha: 1, duration: 0.5 }, 0.8);
   }
   function resetHold() {
     hold.done = false; hold.active = false; hold.prog = 0;
