@@ -284,7 +284,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 }
 
 /* pinned version: the stage sticks for the length of the section, beats sit on top of each other */
-.story.is-anim { height: 580vh; height: 580svh; padding: 0; }
+.story.is-anim { height: 1300vh; height: 1300svh; padding: 0; }   /* long: the story reads slowly even on a touchpad */
 .story.is-anim .story-stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   grid-template-rows: 1fr; align-items: center; padding-top: 60px;

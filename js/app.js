@@ -1552,32 +1552,33 @@
 
     const tl = g.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: story, start: 'top 70%', end: 'bottom bottom', scrub: 1 },   // starts while it comes up, so there is no empty screen
+      scrollTrigger: { trigger: story, start: 'top 70%', end: 'bottom bottom', scrub: 1.4 },   // starts while it comes up, so there is no empty screen
     });
+    // Timing is in scroll units: every move is slow enough for a touchpad, and each beat holds a long while.
     // beat 1
-    tl.to(hl, { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 0)
-      .to(num.chars, { yPercent: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 0.15)
-      .to(a.lines, { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, 0.55)
+    tl.to(hl, { scaleX: 1, duration: 1.2, ease: 'power2.inOut' }, 0)
+      .to(num.chars, { yPercent: 0, duration: 1.1, stagger: 0.14, ease: 'power3.out' }, 0.25)
+      .to(a.lines, { yPercent: 0, duration: 1, stagger: 0.18, ease: 'power2.out' }, 0.9)
     // beat 1 leaves upwards behind its masks: the year letter by letter, then its blue bar, the sentence line by line
-      .to(num.chars, { yPercent: -135, duration: 0.5, stagger: 0.06, ease: 'power3.in' }, 1.9)
-      .to(hl, { yPercent: -101, duration: 0.55, ease: 'power3.in' }, 2.05)
-      .to(a.lines, { yPercent: -120, duration: 0.45, stagger: 0.08, ease: 'power2.in' }, 1.9)
+      .to(num.chars, { yPercent: -135, duration: 0.9, stagger: 0.1, ease: 'power3.in' }, 3.6)
+      .to(hl, { yPercent: -101, duration: 1, ease: 'power3.in' }, 3.9)
+      .to(a.lines, { yPercent: -120, duration: 0.8, stagger: 0.14, ease: 'power2.in' }, 3.6)
     // beat 2: the same time, counted two ways (roughly: the exact opening date isn't known)
-      .to(units[0], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 2.6)
-      .to(bTxt.lines, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 2.8)
+      .to(units[0], { yPercent: 0, duration: 1, ease: 'power3.out' }, 5.1)
+      .to(bTxt.lines, { yPercent: 0, duration: 1, stagger: 0.15, ease: 'power2.out' }, 5.4)
     // each count holds for a long stretch of scroll, so a quick flick doesn't skip one
-      .to(units[0], { yPercent: -135, duration: 0.45, ease: 'power3.in' }, 4.4)
-      .to(units[1], { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 4.65)
-      .to(noteTxt.lines, { yPercent: 0, duration: 0.5, ease: 'power2.out' }, 4.9)
-      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 6.4);
+      .to(units[0], { yPercent: -135, duration: 0.9, ease: 'power3.in' }, 8.2)
+      .to(units[1], { yPercent: 0, duration: 1, ease: 'power3.out' }, 8.7)
+      .to(noteTxt.lines, { yPercent: 0, duration: 1, ease: 'power2.out' }, 9.1)
+      .to(b2, { yPercent: -30, autoAlpha: 0, duration: 1, ease: 'power2.in' }, 12.0);
     // beat 3: the statement rises letter by letter, the pill photos rise and widen at their words
-    const st3 = 6.9, stag = 0.012;
-    tl.to(leadSp.chars, { yPercent: 0, duration: 0.7, stagger: stag, ease: 'sine.inOut' }, st3);
+    const st3 = 13.0, stag = 0.02;
+    tl.to(leadSp.chars, { yPercent: 0, duration: 1.1, stagger: stag, ease: 'sine.inOut' }, st3);
     $$('.pill', lead).forEach((pill) => {
       const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 0.7);
+      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 1.1);
     });
-    tl.to({}, { duration: 0.8 });   // a short hold before the section scrolls on
+    tl.to({}, { duration: 1.5 });   // a hold before the section scrolls on
     window.ScrollTrigger.refresh();   // the section just got taller
   }
 
