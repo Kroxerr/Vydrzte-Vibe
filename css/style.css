@@ -524,22 +524,10 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .paper-form, .paper-done { min-height: 100%; display: flex; flex-direction: column; }
 .paper-done { animation: fade-in .5s both; }
 
-/* hierarchy: big title → one calm line → three little notes → the field → the button */
+/* airy: big title, one calm line, lots of room, then the field and the button */
 .nl-title { font-size: clamp(40px, 3.4vw + 14px, 76px); font-weight: 400; line-height: .95; letter-spacing: -.045em; outline: none; }
-.nl-lead { margin-top: clamp(14px, 1.6vh, 22px); max-width: 26em; font-size: var(--fs-body); line-height: 1.3; color: rgba(24, 26, 52, .72); }
-.nl-perks { list-style: none; margin: clamp(24px, 4vh, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
-.nl-perk {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
-  aspect-ratio: 1.25; padding: clamp(12px, 1.1vw, 18px);
-  border-radius: 16px; background: var(--c); color: var(--ink);
-}
-.nl-perk:nth-child(1) { rotate: -2deg; }
-.nl-perk:nth-child(2) { rotate: 1.2deg; translate: 0 6px; }
-.nl-perk:nth-child(3) { rotate: -.8deg; }
-.nl-perk-n { font-size: clamp(22px, 1.6vw, 30px); line-height: 1; letter-spacing: -.03em; }
-.nl-perk-t { font-size: clamp(16px, 1vw + 4px, 20px); font-weight: 500; line-height: 1.05; letter-spacing: -.02em; }
-
-.nl-form { flex: 1; display: flex; flex-direction: column; gap: 10px; margin-top: clamp(28px, 5vh, 56px); }
+.nl-lead { margin-top: clamp(16px, 2vh, 26px); max-width: 26em; font-size: var(--fs-body); line-height: 1.3; color: rgba(24, 26, 52, .72); }
+.nl-form { flex: 1; display: flex; flex-direction: column; gap: 10px; margin-top: clamp(48px, 13vh, 180px); }
 .field { display: grid; gap: 8px; }
 .field-label { font-size: var(--fs-body); font-weight: 500; letter-spacing: -.01em; }
 .field input {
@@ -564,38 +552,25 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .legal { font-size: 14px; line-height: 1.4; color: rgba(24, 26, 52, .55); max-width: 30em; }
 .legal a { color: inherit; }
 .hold-box { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.hold-hint { font-size: 14px; line-height: 1.3; color: rgba(24, 26, 52, .55); text-align: right; max-width: 18em; transition: color .25s; }
-.hold-hint.is-error { color: var(--red); font-weight: 500; }
+.hold-hint { font-size: 16px; line-height: 1.3; color: var(--red); font-weight: 500; text-align: right; max-width: 18em; }
+.hold-hint { order: -1; }   /* above the button, so the button itself never moves */
+.hold-hint:empty { display: none; }   /* only there when someone clicks instead of holding */
 .sticker--hold.is-holding { cursor: grabbing; }
 
-/* after subscribing: a green note sticks on with the address on it */
-.done-note {
-  align-self: flex-start; margin-top: clamp(28px, 5vh, 56px);
-  display: grid; gap: 4px; min-width: min(100%, 360px); max-width: 100%;
-  padding: clamp(18px, 1.6vw, 26px) clamp(20px, 1.8vw, 30px) clamp(20px, 1.8vw, 30px);
-  border-radius: 20px; background: var(--green); color: var(--ink);
-  rotate: -2deg;
-  animation: stick-on .5s var(--spring) .15s both;
-}
-.done-note-n { font-size: clamp(22px, 1.6vw, 30px); letter-spacing: -.03em; margin-bottom: clamp(28px, 4vh, 56px); }
-.done-note-t { font-size: 16px; font-weight: 500; opacity: .7; }
-.done-email { font-size: clamp(20px, 1.4vw + 6px, 30px); font-weight: 500; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.paper-done .nl-lead { margin-top: clamp(24px, 4vh, 40px); }
+.done-lead { margin-top: clamp(48px, 13vh, 180px); }
+.done-lead strong { font-weight: 500; color: var(--ink); }
 .done-foot { margin-top: auto; padding-top: 28px; display: grid; gap: 6px; justify-items: start; }
 .unsub-msg { font-weight: 500; }
 
 @media (max-width: 640px) {
   .paper { border-radius: 22px; }
   .paper-body { padding: 32px 18px 20px; }
-  .nl-perks { grid-template-columns: 1fr; gap: 8px; }
-  .nl-perk { aspect-ratio: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 12px 16px; rotate: 0deg !important; translate: none !important; }
   .hold-row { flex-direction: column-reverse; align-items: stretch; }
   .hold-box { align-items: flex-start; }
   .hold-hint { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper, .follow.is-closing .paper { transition-duration: .01s; }
-  .done-note { animation: none; }
 }
 
 /* ==========================================================================

@@ -313,12 +313,7 @@
       <div class="paper-body" data-lenis-prevent>
         <div class="paper-form">
           <h2 id="follow-title" class="nl-title">Dostaňte novinky<br>jako první.</h2>
-          <p class="nl-lead">Jednou za čas vám napíšeme, jak roste Vltavská filharmonie a&nbsp;jak se na ni připravit.</p>
-          <ul class="nl-perks" aria-label="Co vám pošleme">
-            <li class="nl-perk" style="--c: var(--blue)"><span class="nl-perk-n">01</span><span class="nl-perk-t">Novinky ze stavby</span></li>
-            <li class="nl-perk" style="--c: var(--peach)"><span class="nl-perk-n">02</span><span class="nl-perk-t">Pozvánky na akce</span></li>
-            <li class="nl-perk" style="--c: var(--pink)"><span class="nl-perk-n">03</span><span class="nl-perk-t">Tipy, jak vydržet</span></li>
-          </ul>
+          <p class="nl-lead">Občas vám napíšeme, jak roste Vltavská filharmonie.</p>
 
           <form class="nl-form" novalidate>
             <label class="field">
@@ -337,7 +332,8 @@
               <div class="hold-box">
                 <button class="sticker sticker--hold" type="button" data-hold data-label="Držte pro odběr"
                         aria-describedby="hold-desc"></button>
-                <p class="hold-hint" id="hold-desc" aria-live="polite">Podržte tlačítko, dokud se nálepka neodlepí.</p>
+                <p class="hold-hint" aria-live="polite"></p>
+                <span id="hold-desc" class="sr-only">Stiskněte a podržte tlačítko (myší, prstem nebo klávesou mezerník) přibližně dvě sekundy.</span>
               </div>
             </div>
           </form>
@@ -345,12 +341,7 @@
 
         <div class="paper-done" hidden>
           <h2 class="nl-title" tabindex="-1">Hotovo.<br>Teď už jen vydržet.</h2>
-          <div class="done-note">
-            <p class="done-note-n">Přihlášeno</p>
-            <p class="done-note-t">Novinky budou chodit na</p>
-            <p class="done-email"></p>
-          </div>
-          <p class="nl-lead">Do schránky vám právě letí potvrzovací e-mail. Kdyby nedorazil, mrkněte do spamu.</p>
+          <p class="nl-lead done-lead">Novinky vám budeme posílat na <strong class="done-email"></strong>. Do schránky vám právě letí potvrzovací e-mail.</p>
           <div class="done-foot">
             <p class="legal">Rozmysleli jste si to? Odhlásit se můžete kdykoli, odkazem v&nbsp;každém e-mailu nebo hned tady.</p>
             <button class="text-btn" type="button" data-action="unsubscribe">Odhlásit odběr</button>

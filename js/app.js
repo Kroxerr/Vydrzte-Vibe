@@ -543,11 +543,10 @@
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const hold = { active: false, prog: 0, last: 0, raf: 0, done: false, base: 0, t0: 0 };
   const holdHint = $('.hold-hint', follow);
-  const HINT = holdHint.textContent;
   // a plain click (or a too-short press) doesn't subscribe: say so, in red, right under the button
   function holdError(on) {
     holdHint.classList.toggle('is-error', on);
-    holdHint.textContent = on ? 'Tlačítko je potřeba podržet, dokud se nálepka neodlepí.' : HINT;
+    holdHint.textContent = on ? 'Tlačítko je potřeba podržet, dokud se nálepka neodlepí.' : '';
     if (on) { holdBtn.classList.remove('is-shake'); void holdBtn.offsetWidth; holdBtn.classList.add('is-shake'); }
   }
 
