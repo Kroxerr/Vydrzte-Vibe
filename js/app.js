@@ -1704,9 +1704,8 @@
   }
   // only the next spot to fill is drawn, so the order can't get mixed up
   function openSlots() {
-    const n = cards.filter((c) => c.stuck).length;
     const on = prep.classList.contains('is-inview');
-    slots.forEach((sl, j) => sl.classList.toggle('is-open', on && j <= n));
+    slots.forEach((sl, j) => sl.classList.toggle('is-open', on && j < pg.shown));
   }
   const cards = STEPS.map((step, i) => {
     const el = document.createElement('div');
@@ -1722,7 +1721,8 @@
     el.addEventListener('pointerleave', () => { if (!card.hold) { card.peel.target = 0; kick(card.peel); } });
     return card;
   });
-  const pg = { desktop: true, ss: 307, gap: 76, k: 1, slotPos: [], stackPos: { x: 0, y: 0 }, z: 10 };
+  // shown = how many spots the board has right now; the row is always centred, so it grows from the middle
+  const pg = { desktop: true, ss: 307, gap: 76, k: 1, slotPos: [], stackPos: { x: 0, y: 0 }, z: 10, shown: 1, touched: false };
 
   function applyCard(c, extra) {
     const st = c.el.style;
@@ -1748,8 +1748,10 @@
     stage.style.setProperty('--ss', pg.ss.toFixed(1) + 'px');
     stage.style.setProperty('--sr', (20 * pg.k).toFixed(1) + 'px');
     stage.style.height = (440 * pg.k + pg.ss).toFixed(1) + 'px';
+    const m = Math.max(1, Math.min(slots.length, pg.shown));
+    const left0 = (sw - (m * pg.ss + (m - 1) * pg.gap)) / 2;
     pg.slotPos = slots.map((s, j) => {
-      const p = { x: j * (pg.ss + pg.gap), y: 0 };
+      const p = { x: left0 + j * (pg.ss + pg.gap), y: 0 };
       Object.assign(s.style, { left: p.x + 'px', top: '0px', width: pg.ss + 'px', height: pg.ss + 'px' });
       sizeSlotRect(s, pg.ss, pg.ss, 20 * pg.k);
       return p;
@@ -1781,6 +1783,7 @@
     const cx = c.x + pg.ss / 2, cy = c.y + pg.ss / 2;
     let best = -1, bd = Infinity;
     const next = cards.filter((o) => o.stuck).length;   // only the open spot takes a sticker
+    if (next >= pg.shown) return -1;
     pg.slotPos.forEach((p, j) => {
       if (j !== next || cards.some((o) => o.slot === j)) return;
       const d = Math.hypot(p.x + pg.ss / 2 - cx, p.y + pg.ss / 2 - cy);
@@ -1818,30 +1821,58 @@
       : `<span class="yd is-roll" style="--k:${i}"><span aria-hidden="true">${a[i]}</span><span>${d}</span></span>`)).join('');
   }
   function warn() { /* no text: the sticker shaking and peeling back says enough */ }
-  function popYears(c) {
+  // the "+N roky" tag pops off the sticker and flies into the year panel at the bottom; the year changes when it lands
+  function popYears(c, done) {
     const n = YEARS[c.i % YEARS.length];
+    const r = c.el.getBoundingClientRect(), target = $('.prep-year', prep).getBoundingClientRect();
+    if (reduceMotion || !target.width) { done(); return; }
     const tag = document.createElement('span');
-    tag.className = 'prep-pop';
+    tag.className = 'prep-fly';
     tag.textContent = rokText(n);
-    const r = c.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-    tag.style.left = (r.left - sr.left + r.width / 2) + 'px';
-    tag.style.top = (r.top - sr.top + r.height * 0.2) + 'px';
-    stage.appendChild(tag);
-    setTimeout(() => tag.remove(), 1500);
+    document.body.appendChild(tag);
+    const x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.35;
+    const x1 = target.left + target.width / 2, y1 = target.top + target.height / 2;
+    const at = (x, y, sc, rot) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${sc}) rotate(${rot}deg)`;
+    const anim = tag.animate([
+      { transform: at(x0, y0 + 20, 0.5, -8), opacity: 0 },
+      { transform: at(x0, y0 - 30, 1.12, -4), opacity: 1, offset: 0.22 },
+      { transform: at(x0, y0 - 46, 1, -4), opacity: 1, offset: 0.42, easing: 'cubic-bezier(.65, 0, .35, 1)' },
+      { transform: at(x1, y1, 0.6, 0), opacity: 1, offset: 0.9 },
+      { transform: at(x1, y1, 0.45, 0), opacity: 0 },
+    ], { duration: 1500, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+    anim.onfinish = () => { tag.remove(); done(); };
   }
   function stuckCount() { return cards.filter((c) => c.stuck).length; }
   function onStuck(c) {
     c.stuck = true;
+    pg.touched = true; wobble();
     c.justStuck = true; setTimeout(() => { c.justStuck = false; }, 500);   // the click that ends the hold doesn't open the tip
     c.el.classList.add('is-stuck');
     c.el.setAttribute('aria-label', `${String(c.i + 1).padStart(2, '0')} ${c.step.title}, přilepeno. Otevřít tip.`);
-    popYears(c);
     const y = START_YEAR + cards.filter((o) => o.stuck).reduce((sum, o) => sum + YEARS[o.i % YEARS.length], 0);
-    setYear(Math.min(2034, y), true);
-    openSlots();
-    if (stuckCount() === cards.length) setTimeout(showEnd, reduceMotion ? 0 : 700);
+    const all = stuckCount() === cards.length;
+    popYears(c, () => {
+      setYear(Math.min(2034, y), true);
+      const meter = $('.prep-meter', prep);
+      meter.classList.remove('is-bump'); void meter.offsetWidth; meter.classList.add('is-bump');
+      // then the row makes room: everything stays centred, the next spot draws itself in
+      setTimeout(() => {
+        if (all) { showEnd(); return; }
+        pg.shown = Math.min(slots.length, stuckCount() + 1);
+        if (pg.desktop) layoutPrep();
+        openSlots();
+        wobble(); idleKick();
+      }, reduceMotion ? 0 : 450);
+    });
+  }
+  // before the first try, the first sticker sways gently on its own to show it can be picked up
+  function wobble() {
+    const first = !pg.touched ? (pg.desktop ? topCard() : cards.find((o) => !o.stuck)) : null;
+    cards.forEach((o) => o.el.classList.toggle('is-wobble', o === first && !reduceMotion));
   }
   function showEnd() {
+    pg.shown = slots.length;
+    if (pg.desktop) layoutPrep();
     prepEnd.hidden = false;
     prep.classList.add('is-ended');
     relayoutStickers();
@@ -1856,8 +1887,10 @@
       c.rot = (c.i % 2 ? 1 : -1) * (1 + c.i * 0.7);
     });
     setYear(START_YEAR, false);
+    pg.shown = 1; pg.touched = false;
     slots.forEach((sl) => sl.classList.remove('is-open'));
     layoutPrep();
+    wobble();
     setTimeout(openSlots, 300);
   }
 
@@ -1897,6 +1930,7 @@
     let drag = null;
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if (!pg.touched) { pg.touched = true; wobble(); }
       if (!pg.desktop) {
         // phone / tablet: press and hold the sticker itself
         if (c.stuck) return;
@@ -2014,6 +2048,7 @@
   }
   function nudge() {
     const c = pg.desktop ? topCard() : cards.find((o) => !o.stuck);
+    if (!pg.touched) { idleKick(); return; }
     if (!c || c.hold || c.el.classList.contains('is-dragging') || !prep.classList.contains('is-inview')) { idleKick(); return; }
     const x0 = c.x, y0 = c.y, r0 = c.rot;
     let dx = 0, dy = -14;
@@ -2280,6 +2315,7 @@
     initFeatCopy();
     initStory();
     initPlanReveal();
+    wobble();
     newsCycle(0, CONFIG.cubesHold);
     newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');

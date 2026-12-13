@@ -76,11 +76,16 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .wrap { width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 var(--gutter); }
 .h2 { font-size: clamp(40px, 5.2vw, 96px); line-height: .95; letter-spacing: -.035em; }
 .text-btn { position: relative; background: none; border: 0; padding: .5em .1em; cursor: pointer; text-decoration: none; font-size: var(--fs-small); color: inherit; }
-/* rounded underline (no sharp lines): a 2px pill that thickens on hover */
-.text-btn::after, .footer-nav a::after { content: ""; position: absolute; left: .1em; right: .1em; bottom: .3em; height: 2px; border-radius: 99px; background: currentColor; transition: height .25s var(--ease-out); }
-.text-btn:hover::after, .footer-nav a:hover::after { height: 4px; }
+/* text links (same system as the NFVF footer): a faint line sits under the text; on hover a full line
+   wipes in from the left, and on leave it runs out to the right. Rounded ends. */
+.text-btn::before, .text-btn::after, .footer-nav a::before, .footer-nav a::after {
+  content: ""; position: absolute; left: .1em; right: .1em; bottom: .3em; height: 1.5px; border-radius: 99px; background: currentColor;
+}
+.text-btn::before, .footer-nav a::before { opacity: .22; }
+.text-btn::after, .footer-nav a::after { transform: scaleX(0); transform-origin: right center; transition: transform .5s cubic-bezier(.7, 0, .2, 1); }
+.text-btn:hover::after, .text-btn:focus-visible::after, .footer-nav a:hover::after, .footer-nav a:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
 .footer-nav a { position: relative; display: inline-block; padding-bottom: .25em; text-decoration: none; color: inherit; }
-.footer-nav a::after { left: 0; right: 0; bottom: 0; }
+.footer-nav a::before, .footer-nav a::after { left: 0; right: 0; bottom: 0; }
 
 /* ==========================================================================
    STICKER BUTTON — flat sticker whose outline is a metaball:
@@ -389,7 +394,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .prep { padding: clamp(64px, 10vw, 194px) var(--frame-m) clamp(64px, 7.3vw, 140px); }
 .prep-stage { position: relative; width: min(100%, 1600px, 88vw); margin-inline: auto; }
 .prep.is-static .prep-stage { width: auto; }
-.prep-slot { position: absolute; border-radius: var(--sr, 20px); pointer-events: none; transition: background-color .3s; }
+.prep-slot { position: absolute; border-radius: var(--sr, 20px); pointer-events: none; transition: background-color .3s, left .7s cubic-bezier(.65, 0, .2, 1); }
 /* each spot's outline draws itself in (trim path) when it becomes the next one to fill */
 .prep-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .prep-slot rect { fill: none; stroke: rgba(24, 26, 52, .28); stroke-width: 1; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s cubic-bezier(.65, 0, .2, 1), stroke .3s; }
@@ -784,15 +789,24 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 .pcard.is-stuck .pcard-hold { display: none; }
 .prep-slot.is-target { background: color-mix(in srgb, var(--ink) calc(4% + var(--hp, 0) * 10%), transparent); }
 .pcard.is-shake .pcard-face { animation: shake .42s var(--ease-io); }
-.prep-pop {
-  position: absolute; z-index: 400; translate: -50% 0;
-  padding: .3em .7em .34em; border-radius: 12px;
-  background: var(--yellow); box-shadow: 0 0 0 3px #fff;
-  font-size: clamp(18px, 1.4vw, 26px); font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
-  pointer-events: none;
-  animation: prep-pop 1.4s var(--ease-out) both;
+.prep-fly {
+  position: fixed; left: 0; top: 0; z-index: 400;
+  padding: .28em .62em .32em; border-radius: 14px;
+  background: var(--yellow); color: var(--ink);
+  font-size: clamp(28px, 2.6vw, 48px); font-weight: 500; letter-spacing: -.03em; line-height: 1; white-space: nowrap;
+  pointer-events: none; will-change: transform;
 }
-@keyframes prep-pop { 0% { opacity: 0; transform: translateY(10px) scale(.8) rotate(-6deg); } 18% { opacity: 1; transform: translateY(-12px) scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) rotate(-4deg); } }
+/* the panel gives a small bump when a year lands in it */
+.prep-meter.is-bump { animation: meter-bump .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes meter-bump { 0% { scale: 1; } 35% { scale: 1.08; } 100% { scale: 1; } }
+/* the very first sticker sways gently until it is first touched */
+.pcard.is-wobble { animation: card-sway 3.2s ease-in-out infinite; }
+@keyframes card-sway {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  25% { rotate: -2.5deg; translate: -4px -10px; }
+  50% { rotate: 0deg; translate: 0 -4px; }
+  75% { rotate: 2.5deg; translate: 4px -10px; }
+}
 
 /* phones: stickers start loose (faded, corner up) until held */
 .prep.is-static .pcard:not(.is-stuck) .pcard-face { opacity: .55; transition: opacity .3s; }
@@ -809,7 +823,7 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
 .prep-end-text { max-width: 24em; font-size: clamp(17px, 1.15vw, 22px); line-height: 1.25; }
 .prep-end-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .prep.is-static .prep-end { position: relative; grid-column: 1 / -1; order: 99; padding-top: 24px; }
-@media (prefers-reduced-motion: reduce) { .prep-pop, .yd.is-roll > span { animation: none; } .yd.is-roll > span:first-child { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pcard.is-wobble, .prep-meter.is-bump, .yd.is-roll > span { animation: none; } .yd.is-roll > span:first-child { display: none; } }
 .prep.is-ended .prep-stack .prep-slot { opacity: 0; transition: opacity .4s; }
 
 /* scroll-scrubbed text (GSAP, js): hidden until the split is ready, so nothing flashes on load */

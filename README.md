@@ -131,3 +131,7 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - The year (2027 → 2034) is a small dark panel, sticky to the bottom of the screen but only within the section.
 - Ending: "Jste připraveni na rok 2034. Teď už víte, že to vydržíte. Sedm let uteče jak voda." + "Začít znovu".
 - Footer: links for Zásady ochrany osobních údajů, Nastavení cookies and Kontakt (placeholders, `data-todo`), plus a © line.
+- Sticker row stays centred: it starts with one spot in the middle and grows by one after each stick (`pg.shown`).
+- The first sticker sways gently until first touched (`is-wobble`); later ones get the idle nudge.
+- On a stick, the "+N roky" tag flies into the year panel; the year changes when it lands, then the next spot appears.
+- Text links (Začít znovu, Zavřít, footer links): faint line, full line wipes in from the left on hover and leaves to the right (NFVF footer system).
