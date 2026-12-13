@@ -1572,13 +1572,13 @@
       .to(noteTxt.lines, { yPercent: 0, duration: 1, ease: 'power2.out' }, 9.1)
       .to(b2, { yPercent: -30, autoAlpha: 0, duration: 1, ease: 'power2.in' }, 12.0);
     // beat 3: the statement rises letter by letter, the pill photos rise and widen at their words
-    const st3 = 13.0, stag = 0.02;
-    tl.to(leadSp.chars, { yPercent: 0, duration: 1.1, stagger: stag, ease: 'sine.inOut' }, st3);
+    const st3 = 13.0, stag = 0.009;   // the statement keeps its earlier, quicker pace
+    tl.to(leadSp.chars, { yPercent: 0, duration: 0.55, stagger: stag, ease: 'sine.inOut' }, st3);
     $$('.pill', lead).forEach((pill) => {
       const at = leadSp.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 1.1);
+      pillGrow(tl, pill, st3 + Math.max(0, at) * stag, 0.55);
     });
-    tl.to({}, { duration: 1.5 });   // a hold before the section scrolls on
+    tl.to({}, { duration: 0.6 });   // a short hold before the section scrolls on
     window.ScrollTrigger.refresh();   // the section just got taller
   }
 

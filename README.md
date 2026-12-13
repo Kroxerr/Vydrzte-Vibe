@@ -123,4 +123,4 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - Year: the campaign launches Feb 2027 and the official line is "sedm let", so the headline year is 2034 (first season), like NFVF.
   The timeline shows 2033 as the trial run and 2034 as the first season. The sticker counter runs 2027 → 2034. The story counts 7 let → 84 měsíců with a small "roughly" note (no day count, the exact date is unknown).
 - Feature notch now sits on the right edge, starting at the middle; each step it moves up by its own height (no corner, so its rounding stays clean).
-- Story section is much longer to scroll (1300svh): every move is slower and each beat holds longer, comfortable on a touchpad.
+- Story section is much longer to scroll (1120svh): the year and counts move slower and hold longer; the Medvecká sentence keeps its earlier pace, comfortable on a touchpad.
