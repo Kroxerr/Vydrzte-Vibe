@@ -70,7 +70,12 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
 .wrap { width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 var(--gutter); }
 .h2 { font-size: clamp(40px, 5.2vw, 96px); line-height: .95; letter-spacing: -.035em; }
-.text-btn { background: none; border: 0; padding: .5em .1em; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; font-size: var(--fs-small); color: inherit; }
+.text-btn { position: relative; background: none; border: 0; padding: .5em .1em; cursor: pointer; text-decoration: none; font-size: var(--fs-small); color: inherit; }
+/* rounded underline (no sharp lines): a 2px pill that thickens on hover */
+.text-btn::after, .footer-right a::after { content: ""; position: absolute; left: .1em; right: .1em; bottom: .3em; height: 2px; border-radius: 99px; background: currentColor; transition: height .25s var(--ease-out); }
+.text-btn:hover::after, .footer-right a:hover::after { height: 4px; }
+.footer-right a { position: relative; display: inline-block; padding-bottom: .25em; text-decoration: none; }
+.footer-right a::after { left: 0; right: 0; bottom: 0; }
 
 /* ==========================================================================
    STICKER BUTTON — flat sticker whose outline is a metaball:
@@ -233,19 +238,12 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 /* ==========================================================================
    Line-by-line reveal
    ========================================================================== */
-.ln { display: block; overflow: hidden; padding: .12em 0 .14em; margin: -.12em 0 -.14em; }
-.ln-in { display: inline-block; white-space: nowrap; transform: translateY(115%); transition: transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 95ms); }
-.is-in .ln-in { transform: none; }
-.no-anim .ln-in { transition: none !important; }
 
 /* ==========================================================================
    2. ABOUT — big text with small photos between the words
    ========================================================================== */
 /* split-text reveal: every word is a mask, its characters slide up from below.
    Used by the newsletter title and the about section. --step = delay per character. */
-.is-split .sc-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .14em .02em .2em; margin: -.14em -.02em -.2em; }
-.is-split .sc-c { display: inline-block; transform: translateY(125%); transition: transform 0s; }
-.is-split.is-in .sc-c { transform: none; transition: transform .9s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + var(--i) * var(--step, 32ms)); }
 
 .about { padding: clamp(110px, 13vw, 210px) 0 clamp(80px, 9vw, 150px); overflow-x: clip; }
 
@@ -266,6 +264,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   position: absolute; left: 0; top: 0; bottom: 0;
   width: 100%;                       /* js grows this to the right edge while scrolling */
   background: var(--blue);
+  border-radius: .08em;              /* mostly rounded, like the photo shapes */
   transform: scaleX(0); transform-origin: left center;
   transition: transform 1s cubic-bezier(.65, 0, .2, 1);
 }
@@ -279,15 +278,10 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .mise-side { width: min(14em, 33vw); margin-bottom: .45em; }
 }
 
-.about-lead.is-split { --step: 16ms; }
 /* pills: the photo slides in from a different side each time */
-.is-split .pill { position: relative; overflow: hidden; background: none; transform: translateZ(0); }
-.pill-img { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0s; }
-.pill--t .pill-img { transform: translateY(-101%); }
-.pill--l .pill-img { transform: translateX(-101%); }
-.pill--b .pill-img { transform: translateY(101%); }
-.pill--r .pill-img { transform: translateX(101%); }
-.is-split.is-in .pill-img { transform: none; transition: transform 1.15s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + var(--i) * var(--step, 32ms) + 120ms); }
+/* pill photo layer: slides in from a side as the sentence reveals (js) */
+.pill { position: relative; overflow: hidden; transform: translateZ(0); }
+.pill-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .about-lead {
   font-size: clamp(30px, 3.6vw, 66px);
   line-height: 1.04;
@@ -305,7 +299,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 }
 .pill--wide { width: 2.3em; }
 
-@media (prefers-reduced-motion: reduce) { .ln-in, .mise-hl { transform: none !important; opacity: 1 !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mise-hl { transform: none !important; opacity: 1 !important; transition: none !important; } }
 
 /* ==========================================================================
    3. FILM
@@ -374,7 +368,6 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .cta-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .cta-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 3.1vw, 58px); text-align: center; padding: 40px 24px; }
 .cta-title { font-size: clamp(40px, 4.17vw, 80px); line-height: 1; letter-spacing: -.03em; color: #000; }
-/* split-text reveal lives with the about section styles (.is-split) */
 @media (max-width: 899px) {
   .cta-box { aspect-ratio: auto; min-height: 0; }
   .cta-inner { padding: var(--cta-pad, 200px) 20px; }
@@ -587,14 +580,8 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   --t-h3: clamp(36px, 4.2vw, 80px);
   --t-lead: clamp(20px, 1.6vw, 30px);
   --t-body: clamp(16px, 1.05vw, 20px);
-  --t-kicker: clamp(13px, .85vw, 16px);
+  --t-label: clamp(15px, 1vw, 18px);
 }
-.kicker {
-  display: inline-flex; align-items: center; gap: .7em;
-  font-size: var(--t-kicker); font-weight: 500;
-  letter-spacing: .08em; text-transform: uppercase; line-height: 1;
-}
-.kicker::before { content: ""; width: .75em; height: .75em; border-radius: 30%; background: var(--ink); flex: none; }
 .plan-title, .feat-title, .prep-title { font-size: var(--t-h2); line-height: .9; letter-spacing: -.045em; font-weight: 400; }
 
 /* ==========================================================================
@@ -606,8 +593,6 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .plan-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 1.6vw, 28px); margin-bottom: 64px; }
 .plan-title { --step: 24ms; }
 .plan-intro { max-width: 17em; font-size: var(--t-lead); line-height: 1.15; letter-spacing: -.02em; }
-.plan-cue { display: none; font-size: var(--t-kicker); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.plan-cue span { display: inline-block; margin-left: .4em; }
 
 .plan-rail { position: relative; }
 .plan-track { position: absolute; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
@@ -643,7 +628,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 /* the year sits on a highlight bar in the stop's colour once the line reaches it (like 2033 below) */
 .plan-year::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--c);
+  background: var(--c); border-radius: .1em;
   transform: scaleX(0); transform-origin: left center;
   transition: transform .7s cubic-bezier(.65, 0, .2, 1);
 }
@@ -660,7 +645,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   border-radius: 12px;
   background: var(--yellow);
   box-shadow: 0 0 0 3px #fff;
-  font-size: var(--t-kicker); font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  font-size: var(--t-label); font-weight: 500; letter-spacing: -.01em;
   rotate: -4deg;
 }
 
@@ -673,7 +658,6 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
     will-change: transform;
   }
   .plan-head { flex: none; width: clamp(420px, 36vw, 700px); margin: 0; }
-  .plan-cue { display: block; margin-top: clamp(12px, 2vw, 36px); }
   .plan-rail { flex: none; }
   .plan-list { display: flex; gap: 0; padding-top: clamp(64px, 5vw, 92px); }
   .plan-item {
@@ -698,25 +682,17 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center;
   padding: clamp(40px, 5vw, 96px) var(--frame-m);
 }
-.feat-media {
-  position: relative; width: 100%; aspect-ratio: 4 / 5;
-  clip-path: inset(0 0 100% 0); transition: clip-path 1.15s cubic-bezier(.65, 0, .2, 1);
-}
-.feat-row.is-in .feat-media { clip-path: inset(-2px); }
+.feat-media { position: relative; width: 100%; aspect-ratio: 4 / 5; }
 .feat-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .feat-backdrop { fill: var(--ink); opacity: .2; }
 .feat-num { position: absolute; left: 0; top: 0; font-size: clamp(34px, 3.2vw, 60px); line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .feat-copy { display: flex; flex-direction: column; align-items: flex-start; }
-.feat-h { font-size: var(--t-h3); line-height: .95; letter-spacing: -.04em; max-width: 10em; margin: .45em 0 .5em; --step: 14ms; --d: 200ms; }
+.feat-h { font-size: var(--t-h3); line-height: .95; letter-spacing: -.04em; max-width: 10em; margin: 0 0 .5em; }
 .feat-text { font-size: var(--t-lead); line-height: 1.18; letter-spacing: -.02em; max-width: 20em; }
-.feat-copy .kicker, .feat-text { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease-out), transform .9s var(--ease-out); }
-.feat-row.is-in .feat-copy .kicker { opacity: 1; transform: none; transition-delay: .15s; }
-.feat-row.is-in .feat-text { opacity: 1; transform: none; transition-delay: .55s; }
 @media (min-width: 900px) {
   .feat-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 7vw, 150px); min-height: 92vh; min-height: 92svh; }
   .feat-media { width: min(100%, 68svh); }
 }
-@media (prefers-reduced-motion: reduce) { .feat-media, .feat-copy .kicker, .feat-text { clip-path: none; opacity: 1; transform: none; transition: none; } }
 
 /* ==========================================================================
    5b. STICKER GAME — hold to stick, count to 2033
@@ -732,7 +708,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   font-variant-numeric: tabular-nums;
   isolation: isolate;
 }
-.prep-year-hl { position: absolute; inset: 0; z-index: -1; background: var(--yellow); transition: background-color .6s var(--ease-io); }
+.prep-year-hl { position: absolute; inset: 0; z-index: -1; border-radius: .1em; background: var(--yellow); transition: background-color .6s var(--ease-io); }
 .prep-year.is-done .prep-year-hl { background: var(--green); }
 .prep-year-n { display: inline-flex; }
 .yd { display: inline-block; }
@@ -789,3 +765,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .prep.is-static .prep-end { position: relative; grid-column: 1 / -1; order: 99; padding-top: 24px; }
 @media (prefers-reduced-motion: reduce) { .prep-pop, .yd.is-roll > span { animation: none; } .yd.is-roll > span:first-child { display: none; } }
 .prep.is-ended .prep-stack .prep-slot { opacity: 0; transition: opacity .4s; }
+
+/* scroll-scrubbed text (GSAP, js): hidden until the split is ready, so nothing flashes on load */
+html:not(.reveal-ready) [data-reveal] { visibility: hidden; }
+.sl { display: block; }

@@ -102,8 +102,16 @@
   let lenis = null;
   if (window.Lenis && !reduceMotion) {
     lenis = new window.Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true });
-    const lenisRaf = (t) => { lenis.raf(t); requestAnimationFrame(lenisRaf); };
-    requestAnimationFrame(lenisRaf);
+    if (window.gsap && window.ScrollTrigger) {
+      // GSAP's ticker drives Lenis, so the scroll-scrubbed text stays in sync with the smooth scroll
+      window.gsap.registerPlugin(window.ScrollTrigger, window.SplitText);
+      lenis.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const lenisRaf = (t) => { lenis.raf(t); requestAnimationFrame(lenisRaf); };
+      requestAnimationFrame(lenisRaf);
+    }
   }
   function scrollToY(y) {
     if (lenis) lenis.scrollTo(y, { duration: 1.1 });
@@ -1263,83 +1271,102 @@
   }
   new IntersectionObserver((es) => { news.visible = es[0].isIntersecting; }, { rootMargin: '80px' }).observe(ctaBox);
 
-  /* split text: characters rise one by one out of a word mask (GSAP-style).
-     Pills (.pill) stay in the flow; their photo slides in from a side (top / left / bottom / right in turn). */
-  const PILL_SIDES = ['t', 'l', 'b', 'r'];
-  function splitChars(el) {
-    const label = el.textContent.replace(/\s+/g, ' ').trim();
-    const inner = document.createElement('span');
-    inner.className = 'sc';
-    inner.setAttribute('aria-hidden', 'true');
-    let i = 0, pills = 0;
-    Array.from(el.childNodes).forEach((n) => {
-      if (n.nodeName === 'BR') { inner.appendChild(document.createElement('br')); return; }
-      if (n.nodeType === 1 && n.classList.contains('pill')) {
-        const pill = n.cloneNode(false);
-        const img = document.createElement('span');
-        img.className = 'pill-img';
-        img.style.backgroundImage = n.style.backgroundImage;
-        pill.style.backgroundImage = '';
-        pill.classList.add('pill--' + PILL_SIDES[pills++ % PILL_SIDES.length]);
-        pill.style.setProperty('--i', i);
-        pill.appendChild(img);
-        inner.appendChild(pill);
-        i += 3;                       // a short beat around each photo
-        return;
-      }
-      const words = n.textContent.replace(/[ \t\n\r\f]+/g, ' ').split(' ');   // not \s: that would eat &nbsp;
-      words.forEach((w, wi) => {
-        if (w) {
-          // keep "a&nbsp;to" together: split on regular spaces only, nbsp stays inside the word
-          const ws = document.createElement('span');
-          ws.className = 'sc-w';
-          Array.from(w).forEach((ch) => {
-            const c = document.createElement('span');
-            c.className = 'sc-c'; c.textContent = ch; c.style.setProperty('--i', i++);
-            ws.appendChild(c);
-          });
-          inner.appendChild(ws);
-        }
-        if (wi < words.length - 1) inner.appendChild(document.createTextNode(' '));
-      });
+  /* ================================================================== */
+  /* TEXT ON SCROLL (GSAP + ScrollTrigger + SplitText) — one system for  */
+  /* the whole site, tied to the scroll position (scrubbed):             */
+  /*  data-reveal="chars"  headlines: characters rise one after another  */
+  /*                       out of a padded line mask                     */
+  /*  data-reveal="text"   smaller text: whole lines rise out of the mask */
+  /*  .pill inside a headline: its photo slides in from a side           */
+  /*  data-reveal="img"    a photo opens from its middle (timed, once)    */
+  /* ================================================================== */
+  const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, SplitText = window.SplitText;
+  const MASK_PAD = '0.22em';   // room for accents (Č, Ž) above and descenders (j, y) below
+  const PILL_FROM = [{ yPercent: -101 }, { xPercent: -101 }, { yPercent: 101 }, { xPercent: 101 }];
+  function padMasks(masks) {
+    // padding gives accents/descenders room; negative margins keep the CSS line-height exact
+    masks.forEach((m, i) => {
+      const st = m.style;
+      st.paddingTop = st.paddingBottom = MASK_PAD;
+      st.marginTop = i === 0 ? `-${MASK_PAD}` : `calc(-2 * ${MASK_PAD})`;
+      st.marginBottom = i === masks.length - 1 ? `-${MASK_PAD}` : '0px';
     });
-    el.textContent = '';
-    const sr = document.createElement('span');
-    sr.className = 'sr-only'; sr.textContent = label;
-    el.appendChild(sr);
-    el.appendChild(inner);
-    el.classList.add('is-split');
   }
-  const ctaTitle = $('.cta-title');
-  if (ctaTitle && !reduceMotion) {
-    splitChars(ctaTitle);
-    const titleIO = new IntersectionObserver((es) => {
-      es.forEach((en) => {
-        if (en.intersectionRatio >= 0.6) { ctaTitle.classList.add('is-in'); titleIO.disconnect(); }   // plays only once
-      });
-    }, { threshold: [0, 0.6] });
-    titleIO.observe(ctaTitle);
+  // fewer characters = a bit more stagger, so short headlines still read as a slope
+  const slope = (n) => (n <= 24 ? 0.06 : n <= 90 ? 0.03 : 0.015);
+  function charsReveal(el) {
+    // pills get an inner photo layer that can slide inside the pill
+    $$('.pill', el).forEach((pill, k) => {
+      if ($('.pill-img', pill)) return;
+      const img = document.createElement('span');
+      img.className = 'pill-img';
+      img.style.backgroundImage = pill.style.backgroundImage;
+      pill.style.backgroundImage = 'none';
+      pill.dataset.from = k % PILL_FROM.length;
+      pill.appendChild(img);
+    });
+    SplitText.create(el, {
+      type: 'lines,words,chars', mask: 'lines', linesClass: 'sl', wordsClass: 'sw', charsClass: 'sch', autoSplit: true,
+      onSplit(self) {
+        padMasks(self.masks);
+        const n = self.chars.length;
+        const trig = { trigger: el, start: el.dataset.revealStart || 'clamp(top 95%)', end: el.dataset.revealEnd || 'clamp(center 62%)', scrub: 1 };
+        const tl = gsap.timeline({ scrollTrigger: trig });
+        gsap.set(self.chars, { yPercent: 135 });
+        tl.to(self.chars, { yPercent: 0, duration: 1, stagger: el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n), ease: 'sine.inOut' }, 0);
+        // pill photos come in from different sides, at their place in the sentence
+        $$('.pill', el).forEach((pill) => {
+          const img = $('.pill-img', pill);
+          const at = self.chars.findIndex((c) => pill.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+          gsap.set(img, PILL_FROM[+pill.dataset.from]);
+          tl.to(img, { xPercent: 0, yPercent: 0, duration: 1.2, ease: 'power2.out' }, Math.max(0, at) * (el.dataset.slope ? parseFloat(el.dataset.slope) : slope(n)));
+        });
+        return tl;
+      },
+    });
+  }
+  function textReveal(el) {
+    SplitText.create(el, {
+      type: 'lines', mask: 'lines', linesClass: 'sl', autoSplit: true,
+      onSplit(self) {
+        padMasks(self.masks);
+        gsap.set(self.lines, { yPercent: 120 });
+        return gsap.to(self.lines, {
+          yPercent: 0, duration: 1, stagger: 0.12, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'clamp(top 95%)', end: 'clamp(top 70%)', scrub: 0.4 },
+        });
+      },
+    });
+  }
+  function imgReveal(el) {
+    const inner = el.firstElementChild;
+    gsap.set(el, { clipPath: 'inset(22% 22% 22% 22%)' });
+    if (inner) gsap.set(inner, { scale: 1.15, transformOrigin: '50% 50%' });
+    const tl = gsap.timeline({ paused: true });
+    tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut' });
+    if (inner) tl.to(inner, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0);
+    tl.eventCallback('onComplete', () => gsap.set(el, { clearProps: 'clipPath' }));
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => tl.play() });
+  }
+  function initReveal() {
+    if (!gsap || !ScrollTrigger || !SplitText || reduceMotion) { root.classList.add('reveal-ready'); return; }
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+    $$('[data-reveal]').forEach((el) => {
+      const t = el.dataset.reveal;
+      if (t === 'chars') charsReveal(el);
+      else if (t === 'text') textReveal(el);
+      else if (t === 'img') imgReveal(el);
+    });
+    root.classList.add('reveal-ready');
   }
 
-  /* about section: split texts + the 2033 bar */
+  /* the 2033 row: the bar draws in when the row arrives */
   const mise = $('.mise');
   const miseHl = $('.mise-hl', mise);
-  const splitEls = $$('[data-split]');
   if (!reduceMotion) {
-    splitEls.forEach(splitChars);
-    const splitIO = new IntersectionObserver((es) => {
-      es.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('is-in');
-        splitIO.unobserve(en.target);
-      });
-    }, { threshold: 0.3 });
-    splitEls.filter((el) => !mise.contains(el)).forEach((el) => splitIO.observe(el));
-    // the 2033 row reveals as one (bar draws in, digits rise, side text follows)
     const miseIO = new IntersectionObserver((es) => {
       if (!es[0].isIntersecting) return;
       mise.classList.add('is-in');
-      $$('[data-split]', mise).forEach((el) => el.classList.add('is-in'));
       miseIO.disconnect();
     }, { threshold: 0.4 });
     miseIO.observe(mise);
@@ -1961,10 +1988,12 @@
     layoutLogo();
     relayoutStickers();
     if (!follow.hidden) drawHighlights();
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
   function boot() {
     layoutAll(true);
     heroStage.show();
+    initReveal();
     newsCycle(0, CONFIG.cubesHold);
     newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');

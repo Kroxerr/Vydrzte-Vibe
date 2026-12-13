@@ -75,3 +75,8 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
   (`YEARS` = 1, 2, 1, 2, 1): the counter goes 2026 → 2033, then the ending offers "Sledujte projekt".
   On phones/tablets: press and hold a sticker. Keyboard: Enter sticks it straight away.
 - Type scale at the "TYPE SCALE" block in `css/style.css` (`--t-h2`, `--t-h3`, `--t-lead`, `--t-body`, `--t-kicker`). No pulsing animations.
+- Text on scroll uses GSAP (ScrollTrigger + SplitText, local copies in `js/vendor/`), the same style as the NFVF
+  site, applied the same way everywhere: `data-reveal="chars"` on headlines (characters rise out of padded line
+  masks, scrubbed with the scroll), `data-reveal="text"` on smaller text (whole lines rise),
+  `data-reveal="img"` on photos (open from the middle). Lenis is driven by GSAP's ticker.
+- No eyebrow labels or all-caps labels. Highlight bars and underlines are rounded.
