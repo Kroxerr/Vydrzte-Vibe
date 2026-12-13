@@ -122,3 +122,4 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - Photo pills in text rise inside the line mask as a thin sliver with the letters, then widen to the right.
 - Year: the campaign launches Feb 2027 and the official line is "sedm let", so the headline year is 2034 (first season), like NFVF.
   The timeline shows 2033 as the trial run and 2034 as the first season. The sticker counter runs 2027 → 2034. The story counts 7 let → 84 měsíců with a small "roughly" note (no day count, the exact date is unknown).
+- Feature notch now sits on the right edge, starting at the middle; each step it moves up by its own height (no corner, so its rounding stays clean).

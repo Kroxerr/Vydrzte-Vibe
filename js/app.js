@@ -1057,9 +1057,11 @@
   const featNums = $$('.feat-num', featPin);
   const featCopies = $$('.feat-copy', featPin);
   const FEAT_BG = featCopies.map((c) => c.dataset.bg);
-  const feat = { cur: 0, W: 0, H: 0, R: 20, hole: { w: 0, h: 0 }, x: 0, anim: 0, splits: [] };
-  function featHole(x) {
-    return { x: x - (x > 0 ? 0 : 6), y: -6, w: feat.hole.w + (x > 0 ? 0 : 6), h: feat.hole.h + 6 };
+  const feat = { cur: 0, W: 0, H: 0, R: 20, hole: { w: 0, h: 0 }, x: 0, y0: 0, anim: 0, splits: [] };
+  // the notch sits on the right edge, starting at the middle; each step moves it up by its own height.
+  // Away from the corners, so its rounding never has to change shape.
+  function featHole(off) {
+    return { x: feat.W - feat.hole.w, y: feat.y0 - off, w: feat.hole.w + 6, h: feat.hole.h };
   }
   function drawFeat() {
     featPath.setAttribute('d', Shape.regionPath({ x: 0, y: 0, w: feat.W, h: feat.H }, [featHole(feat.x)], feat.R));
@@ -1074,8 +1076,10 @@
     feat.hole = { w: n0.offsetWidth + feat.R * 1.6, h: n0.offsetHeight + feat.R * 0.9 };
     featMedia.style.setProperty('--hole-w', feat.hole.w.toFixed(1) + 'px');
     featMedia.style.setProperty('--hole-h', feat.hole.h.toFixed(1) + 'px');
+    feat.y0 = Math.round((H - feat.hole.h) / 2);
+    featMedia.style.setProperty('--hole-y', feat.y0 + 'px');
     featImgs.forEach((im) => { im.setAttribute('x', -2); im.setAttribute('y', -2); im.setAttribute('width', W + 4); im.setAttribute('height', H + 4); });
-    feat.x = feat.cur * feat.hole.w;
+    feat.x = feat.cur * feat.hole.h;
     drawFeat();
   }
   function featGo(n) {
@@ -1086,8 +1090,8 @@
     featNums.forEach((el, k) => { el.classList.toggle('is-active', k === n); el.classList.toggle('is-past', k < n); });
     featNum(from, n);
     if (activeSection === featPin) setBg(FEAT_BG[n]);
-    // the notch slides one notch-width per step
-    const x0 = feat.x, x1 = n * feat.hole.w, t0 = performance.now(), D = reduceMotion ? 1 : 720;
+    // the notch slides up one notch-height per step
+    const x0 = feat.x, x1 = n * feat.hole.h, t0 = performance.now(), D = reduceMotion ? 1 : 720;
     cancelAnimationFrame(feat.anim);
     const step = (now) => {
       const t = clamp((now - t0) / D, 0, 1);

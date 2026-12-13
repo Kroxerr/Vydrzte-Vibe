@@ -710,7 +710,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 /* the numbers sit under the photo: only the notch shows them */
 .feat-nums { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .feat-num {
-  position: absolute; top: 0; left: calc(var(--i) * var(--hole-w, 90px));
+  position: absolute; right: 0; top: calc(var(--hole-y, 40%) - var(--i) * var(--hole-h, 60px));
   width: var(--hole-w, 90px); height: var(--hole-h, 60px);
   display: grid; place-items: center;
   overflow: clip;
