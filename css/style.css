@@ -78,14 +78,14 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .text-btn { position: relative; background: none; border: 0; padding: .5em .1em; cursor: pointer; text-decoration: none; font-size: var(--fs-small); color: inherit; }
 /* text links (same system as the NFVF footer): a faint line sits under the text; on hover a full line
    wipes in from the left, and on leave it runs out to the right. Rounded ends. */
-.text-btn::before, .text-btn::after, .footer-links a::before, .footer-links a::after, .footer-up a::before, .footer-up a::after {
+.text-btn::before, .text-btn::after, .footer-links a::before, .footer-links a::after {
   content: ""; position: absolute; left: .1em; right: .1em; bottom: .3em; height: 1.5px; border-radius: 99px; background: currentColor;
 }
-.text-btn::before, .footer-links a::before, .footer-up a::before { opacity: .22; }
-.text-btn::after, .footer-links a::after, .footer-up a::after { transform: scaleX(0); transform-origin: right center; transition: transform .5s cubic-bezier(.7, 0, .2, 1); }
-.text-btn:hover::after, .text-btn:focus-visible::after, .footer-links a:hover::after, .footer-links a:focus-visible::after, .footer-up a:hover::after, .footer-up a:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
-.footer-links a, .footer-up a { position: relative; display: inline-block; padding-bottom: .25em; text-decoration: none; color: inherit; }
-.footer-links a::before, .footer-links a::after, .footer-up a::before, .footer-up a::after { left: 0; right: 0; bottom: 0; }
+.text-btn::before, .footer-links a::before { opacity: .22; }
+.text-btn::after, .footer-links a::after { transform: scaleX(0); transform-origin: right center; transition: transform .5s cubic-bezier(.7, 0, .2, 1); }
+.text-btn:hover::after, .text-btn:focus-visible::after, .footer-links a:hover::after, .footer-links a:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+.footer-links a { position: relative; display: inline-block; padding-bottom: .25em; text-decoration: none; color: inherit; }
+.footer-links a::before, .footer-links a::after { left: 0; right: 0; bottom: 0; }
 
 /* ==========================================================================
    STICKER BUTTON — flat sticker whose outline is a metaball:
@@ -472,27 +472,17 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   row-gap: clamp(48px, 5.2vw, 100px); margin-top: clamp(40px, 4.2vw, 80px);
   font-size: clamp(16px, 1.05vw, 20px); font-weight: 500; letter-spacing: -.015em; line-height: 1.3;
 }
-.footer-claim { grid-column: 1 / span 5; font-size: clamp(28px, 2.6vw, 50px); line-height: 1.08; letter-spacing: -.025em; color: var(--peach); }
-.footer-col--page { grid-column: 7 / span 3; }
-.footer-col--info { grid-column: 10 / span 3; }
-.footer-head { margin-bottom: .9em; opacity: .5; }
+.footer-claim { grid-column: 1 / span 6; font-size: clamp(28px, 2.6vw, 50px); line-height: 1.08; letter-spacing: -.025em; color: var(--peach); }
+.footer-col--info { grid-column: 10 / span 3; align-self: start; padding-top: .35em; }
 .footer-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; justify-items: start; }
-.footer-legal, .footer-up { font-size: clamp(14px, .85vw, 16px); }
-.footer-legal { grid-column: 1 / span 6; align-self: end; padding-bottom: .25em; opacity: .5; }
-.footer-up { align-self: end; }
-.footer-up { grid-column: 10 / span 3; }
+.footer-legal { grid-column: 1 / -1; font-size: clamp(14px, .85vw, 16px); opacity: .5; }
 @media (max-width: 899.98px) {
-  .footer-claim { grid-column: 1 / -1; }
-  .footer-col--page { grid-column: 1 / span 4; }
-  .footer-col--info { grid-column: 5 / span 4; }
-  .footer-legal { grid-column: 1 / span 4; }
-  .footer-up { grid-column: 5 / span 4; }
+  .footer-claim { grid-column: 1 / span 5; }
+  .footer-col--info { grid-column: 6 / span 3; }
 }
 @media (max-width: 599.98px) {
   .footer-grid { row-gap: 40px; }
-  .footer-col--page, .footer-col--info { grid-column: 1 / -1; }
-  .footer-legal { grid-column: 1 / -1; order: 1; }
-  .footer-up { grid-column: 1 / -1; }
+  .footer-claim, .footer-col--info { grid-column: 1 / -1; padding-top: 0; }
 }
 @media (max-width: 759px) { .footer-word { cursor: auto; } }
 }

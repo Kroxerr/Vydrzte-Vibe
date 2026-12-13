@@ -674,16 +674,6 @@
   /* ================================================================== */
   /* Global click → actions                                             */
   /* ================================================================== */
-  // footer page links: smooth scroll to the section (Lenis) instead of the native jump
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('.footer-links a[href^="#"]');
-    const id = a && a.getAttribute('href').slice(1);
-    const target = id && document.getElementById(id);
-    if (!target) return;
-    e.preventDefault();
-    scrollToY(target.getBoundingClientRect().top + window.scrollY);
-  });
-
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el || el.hasAttribute('data-hold')) return;

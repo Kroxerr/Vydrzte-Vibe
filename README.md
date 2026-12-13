@@ -136,4 +136,4 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
 - On a stick, the "+N roky" tag flies into the year panel; the year changes when it lands, then the next spot appears.
 - Text links (Začít znovu, Zavřít, footer links): faint line, full line wipes in from the left on hover and leaves to the right (NFVF footer system).
 - First sticker: quick springy hops straight up toward its spot (`card-hop`). At the end, all stickers lift their corners in a wave every few seconds (`peelWave`) to show they can be opened.
-- Footer: under the big "Vydržte." everything now sits on the 12-column grid (8 on tablets): the claim takes the left columns, with two link columns on the right ("Na této stránce" smooth-scrolls to the sections, "Informace" holds the legal pages). A legal line and "Zpět nahoru" sit along the bottom. Phones stack everything.
+- Footer: under the big "Vydržte." everything sits on the 12-column grid (8 on tablets). The claim takes columns 1–6 and the legal links columns 10–12, with the © line along the bottom. Phones stack everything.
