@@ -14,40 +14,78 @@
     newsletterEndpoint: '',
     // Volitelný endpoint pro odhlášení (POST email). Prázdné = demo režim.
     unsubscribeEndpoint: '',
+    // Odkaz na magazín (poslední nálepka)
+    magazineUrl: '#',
     heroHold: 5200,     // jak dlouho drží jedna kompozice v hero (ms)
     heroMorph: 1500,    // délka proměny (ms)
     holdMs: 1800,       // jak dlouho držet „Držte pro odběr“ (ms)
-    cubesHold: 1800,    // kostky v newsletteru: pauza (ms)
-    cubesMove: 950,     // kostky v newsletteru: přesun (ms)
+    cubesHold: 2000,    // kostky v newsletteru: pauza (ms)
+    cubesMove: 1700,    // kostky v newsletteru: přesun (ms)
+    peelFly: 820,       // odlepení tlačítka + odlet nahoru (ms)
+    filmGrow: 1150,     // video: proměna tvaru + zvětšení na celou obrazovku (ms)
   };
 
+  /* Hero layouts — taken 1:1 from Figma (page "Vydržte MCP", 1920×1080).
+     lines: [text, left, top, paddingLeft, paddingRight]  (left may be {cx} = centre)
+     m:     phone/tablet-portrait version: [text, position 0 = left … 1 = right]          */
   const HERO = [
-    { tab: 'Jazz', bg: '#A4D2B3', img: 'assets/img/hero-jazz.jpg', top: 0.55,
-      lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0], ['i na jazz', 1]],
-      sub: 'Těšíme se na nové kulturní a společenské srdce Prahy. Už jen sedm let.' },
-    { tab: 'Tanec', bg: '#FF9E9E', img: 'assets/img/hero-tanec.jpg', top: 0.18,
-      lines: [['Do', 1], ['Vltavské', 1], ['filharmonie', 0.62], ['i na tanec', 0.08]],
-      sub: 'Těšíme se na nové kulturní a společenské srdce Prahy. Už jen sedm let.' },
-    { tab: 'Čtení', bg: '#ADD8E6', img: 'assets/img/hero-cteni.jpg', top: 0.35,
-      lines: [['Do', 0], ['Vltavské', 0.12], ['filharmonie', 0.26], ['za dobrým', 0.74], ['čtením', 1]],
-      sub: 'Těšíme se na nové kulturní a společenské srdce Prahy. Už jen sedm let.' },
-    { tab: 'Káva', bg: '#F9E795', img: 'assets/img/hero-kava.jpg', top: 0.7,
-      lines: [['Do', 0.55], ['Vltavské', 0.4], ['filharmonie', 0.2], ['na dobrou', 0], ['kávu', 0]],
-      sub: 'Těšíme se na nové kulturní a společenské srdce Prahy. Už jen sedm let.' },
-    { tab: '2033', bg: '#E3C986', img: 'assets/img/hero-voda.jpg', top: 0.62,
-      lines: [['Sedm', 0], ['let uteče', 0.42], ['jak voda', 0.84]],
-      sub: 'V roce 2033 otevřeme Vltavskou filharmonii.' },
+    { tab: '2033', bg: '#F0B429', img: 'assets/img/hero-voda.jpg', imgY: 'bottom', fs: 160,
+      lines: [['Sedm', 40, 333, 0, 24], ['let uteče', { cx: 598 }, 493, 24, 24], ['jak voda', 738, 653, 24, 24]],   // raised 100 px so 'jak voda' clears the scroll cue
+      m: { top: 0.62, lines: [['Sedm', 0], ['let uteče', 0.5], ['jak voda', 1]] },
+      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+    { tab: 'Jazz', bg: '#45CF7E', img: 'assets/img/hero-jazz.jpg', imgY: 'mid', fs: 160,
+      lines: [['Do', 40, 223, 0, 24], ['Vltavské', 40, 383, 0, 24], ['filharmonie', 40, 543, 0, 24], ['i na jazz', 1330, 703, 24, 0]],
+      m: { top: 0.55, lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0], ['i na jazz', 1]] },
+      sub: 'Srdcem Vltavské filharmonie bude pět hudebních sálů pro různé typy koncertů.' },
+    { tab: 'Tanec', bg: '#FF6E6E', img: 'assets/img/hero-tanec.jpg', imgY: 'mid', fs: 160,
+      lines: [['Do', 40, 128, 24, 24], ['Vltavské filharmonie', 249, 288, 24, 24], ['i na tanec', 40, 608, 0, 24]],
+      m: { top: 0.12, lines: [['Do', 0], ['Vltavské', 1], ['filharmonie', 1], ['i na tanec', 0]] },
+      sub: 'Vznikne velký prostor pro veřejnost, který bude podporovat různé aktivity.' },
+    { tab: 'Knihovna', bg: '#55BFEF', img: 'assets/img/hero-cteni.jpg', imgY: 'mid', fs: 128,
+      lines: [['Do Vltavské', 40, 223, 0, 24], ['filharmonie', 505, 383, 24, 24], ['za dobrým', 738, 543, 24, 24], ['čtením', 1366, 703, 24, 0]],
+      m: { top: 0.3, lines: [['Do', 0], ['Vltavské', 0], ['filharmonie', 0.3], ['za dobrým', 0.65], ['čtením', 1]] },
+      sub: 'Kreativní hub, kde můžete studovat, tvořit a sbírat své hudební zkušenosti.' },
+    { tab: 'Káva', bg: '#FFD93B', img: 'assets/img/hero-kava.jpg', imgY: 'bottom', fs: 128,
+      lines: [['Do', 743, 182, 24, 24], ['Vltavské', 431, 310, 24, 24], ['filharmonie', 40, 438, 0, 24], ['na dobrou', 40, 566, 0, 24], ['kávu', 40, 694, 0, 24]],
+      m: { top: 0.5, lines: [['Do', 1], ['Vltavské', 0.75], ['filharmonie', 0], ['na dobrou', 0], ['kávu', 0]] },
+      sub: 'Kavárny, barvy, City view bistro s výhledem na Prahu i elegant dinning.' },
   ];
 
-  // background → [left sticker, right sticker] so the header stickers always contrast
-  const NOTE_PAIRS = {
-    '#A4D2B3': ['#F9E795', '#F9E795'],
-    '#FF9E9E': ['#F9E795', '#ADD8E6'],
-    '#ADD8E6': ['#F9E795', '#FF9E9E'],
-    '#F9E795': ['#FF9E9E', '#A4D2B3'],
-    '#E3C986': ['#F9E795', '#ADD8E6'],
-    '#FFDAC1': ['#F9E795', '#A4D2B3'],
-    '#F3EFEF': ['#F9E795', '#FF9E9E'],
+  /* Newsletter banner compositions (Figma newsletter_1…3, 1840×720) + two mirrored variants */
+  const NEWS = [
+    { l: [[46, 182, 98, 98], [33, 651, 98, 98], [46, 230, 129, 130], [207, 423, 78, 113], [161, 501, 78, 148], [111, 360, 64, 379], [-38, 360, 93, 89], [-48, -18, 130, 134], [46, 56, 159, 153]],
+      r: [[1492, 526, 98, 59], [1684, 111, 142, 71], [1563, 90, 140, 230], [1629, 254, 135, 289], [1715, 423, 151, 165], [1570, 382, 92, 259], [1615, 615, 94, 134], [1612, 18, 93, 89], [1666, -45, 93, 89]] },
+    { l: [[-49, -18, 130, 117], [146, 485, 90, 68], [49, 264, 64, 130], [251, -18, 89, 227], [190, 471, 53, 148], [103, 360, 155, 141], [-38, 360, 93, 89], [202, 155, 97, 232], [188, -18, 121, 93]],
+      r: [[1475, 577, 67, 194], [1576, 280, 178, 71], [1650, 93, 68, 208], [1632, 254, 77, 289], [1614, 64, 70, 57], [1696, 394, 92, 259], [1535, 609, 171, 134], [1419, 518, 93, 89], [1692, 595, 93, 89]] },
+    { l: [[-49, -18, 130, 117], [-18, 655, 176, 83], [276, 623, 64, 130], [175, 348, 69, 227], [237, 280, 53, 148], [-49, 548, 155, 141], [214, 564, 93, 89], [49, 64, 97, 232], [254, -18, 55, 187]],
+      r: [[1622, 359, 67, 194], [1634, 209, 66, 96], [1654, -20, 134, 147], [1493, 27, 77, 216], [1550, -18, 42, 139], [1774, 314, 92, 259], [1592, 619, 171, 134], [1643, 514, 93, 89], [1709, 536, 93, 89]] },
+  ];
+  // two extra compositions: the first two, mirrored top ↔ bottom
+  [0, 1].forEach((i) => {
+    const flip = (r) => [r[0], 720 - r[1] - r[3], r[2], r[3]];
+    NEWS.push({ l: NEWS[i].l.map(flip), r: NEWS[i].r.map(flip) });
+  });
+
+  /* Sticker board — how to prepare like paní Medvecká. Each sticker has its own palette colour. */
+  const CARD_COLORS = ['var(--pink)', 'var(--blue)', 'var(--yellow)', 'var(--green)', 'var(--peach)'];
+  const STEPS = [
+    { title: 'Otužování', text: 'Paní Medvecká začíná den v ledové vaně. Vy můžete začít zvolna: na konci sprchy pár vteřin studené vody, každý den o trochu déle. Posílíte imunitu i náladu.' },
+    { title: 'Zdravá výživa', text: 'Zelené smoothie možná nechutná skvěle, ale vydrží s vámi až do roku 2033. Víc zeleniny a ovoce, dost vody a méně cukru.' },
+    { title: 'Sport a pohyb', text: 'Veslování po Vltavě, švihadlo, schody po dvou. Stačí pár minut denně, hlavně pravidelně a s chutí.' },
+    { title: 'Trénujte i ucho', text: 'Poslouchejte hudbu a choďte na koncerty už teď. Až se Vltavská filharmonie otevře, budete připraveni na každý tón.' },
+    { title: 'Přečtěte si náš magazín', text: 'Novinky ze stavby, rozhovory a další tipy, jak vydržet až do roku 2033.', link: true },
+  ];
+
+  // page colour → [header sticker colour, logo colour]
+  const NOTE = {
+    '#45CF7E': ['#FFD93B', '#181A34'],
+    '#FF6E6E': ['#FFD93B', '#181A34'],
+    '#55BFEF': ['#FFD93B', '#181A34'],
+    '#FFD93B': ['#FF6E6E', '#181A34'],
+    '#F0B429': ['#FFD93B', '#181A34'],
+    '#FFA66B': ['#FFD93B', '#181A34'],
+    '#F3EFEF': ['#FFD93B', '#181A34'],
+    '#181A34': ['#FFD93B', '#F3EFEF'],
   };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -55,16 +93,31 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const root = document.documentElement;
   const metaTheme = $('meta[name="theme-color"]');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------------- smooth scroll (Lenis, vendored in js/vendor) ---------------- */
+  let lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true });
+    const lenisRaf = (t) => { lenis.raf(t); requestAnimationFrame(lenisRaf); };
+    requestAnimationFrame(lenisRaf);
+  }
+  function scrollToY(y) {
+    if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+    else window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
 
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
   function raf2(fn) { requestAnimationFrame(() => requestAnimationFrame(fn)); }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ------------------------------------------------------------------ */
-  /* Background colour                                                   */
+  /* Page colour                                                         */
   /* ------------------------------------------------------------------ */
   let currentBg = '';
   function setBg(hex) {
@@ -72,9 +125,9 @@
     if (hex === currentBg) return;
     currentBg = hex;
     root.style.setProperty('--bg', hex);
-    const pair = NOTE_PAIRS[hex] || ['#F9E795', '#FF9E9E'];
-    root.style.setProperty('--note-a', pair[0]);
-    root.style.setProperty('--note-b', pair[1]);
+    const n = NOTE[hex] || ['#FFD93B', '#181A34'];
+    root.style.setProperty('--note', n[0]);
+    root.style.setProperty('--logo-c', n[1]);
     if (metaTheme) metaTheme.setAttribute('content', hex);
   }
 
@@ -104,11 +157,13 @@
     }
     return out;
   }
-  /** p = how far (px, measured along both edges) the corner is folded */
-  function peelPolys(W, H, r, p, corner) {
+  /** p = how far (px, along both edges) the corner is folded.
+      pad > 0 keeps everything outside the box too (for the metaball bump). */
+  function peelPolys(W, H, r, p, corner, pad) {
     const rr = rrPoly(W, H, r, 6);
-    const f = (q) => q[0] + (H - q[1]) - p;           // ≥0 → stays stuck
-    let keep = clipHalf(rr, f);
+    const f = (q) => q[0] + (H - q[1]) - p;            // ≥0 → stays stuck
+    const keepSrc = pad ? [[-pad, -pad], [W + pad, -pad], [W + pad, H + pad], [-pad, H + pad]] : rr;
+    let keep = clipHalf(keepSrc, f);
     const cut = clipHalf(rr, (q) => -f(q));
     let flap = cut.map(([x, y]) => [y - (H - p), x + (H - p)]); // mirror over the fold line
     if (corner === 'br') { keep = keep.map(([x, y]) => [W - x, y]); flap = flap.map(([x, y]) => [W - x, y]); }
@@ -117,7 +172,7 @@
   const polyCss = (pts, ox = 0, oy = 0) => 'polygon(' + pts.map(([x, y]) => `${(x + ox).toFixed(1)}px ${(y + oy).toFixed(1)}px`).join(',') + ')';
 
   function makePeel(face, flap, opts) {
-    return { face, flap, p: 0, v: 0, target: 0, driven: false, corner: opts.corner || 'bl', r: opts.r || 14, W: 0, H: 0 };
+    return { face, flap, p: 0, v: 0, target: 0, driven: false, corner: opts.corner || 'bl', r: opts.r || 14, pad: opts.pad || 0 };
   }
   function renderPeel(pc) {
     if (pc.p < 0.4) {
@@ -127,7 +182,14 @@
     }
     const W = pc.face.offsetWidth, H = pc.face.offsetHeight;
     if (!W || !H) return;
-    const { keep, flap } = peelPolys(W, H, pc.r, pc.p, pc.corner);
+    const { keep, flap } = peelPolys(W, H, pc.r, pc.p, pc.corner, typeof pc.pad === 'function' ? pc.pad() : pc.pad);
+    // a polygon with < 3 points is invalid CSS → the browser drops the clip and paints the whole
+    // (huge) flap for a frame. That was the flicker. Only show the fold once both shapes are real.
+    if (keep.length < 3 || flap.length < 3) {
+      pc.face.style.clipPath = '';
+      pc.flap.style.display = 'none';
+      return;
+    }
     pc.face.style.clipPath = polyCss(keep);
     const K = Math.ceil(W + H);
     const fs = pc.flap.style;
@@ -152,75 +214,213 @@
   }
 
   /* ================================================================== */
-  /* STICKER BUTTONS                                                    */
+  /* METABALL STICKERS                                                  */
+  /* The sticker outline is drawn in SVG through a "goo" filter, so a   */
+  /* small rounded square that follows the cursor melts into it.         */
   /* ================================================================== */
-  function stickerInner(label, icon) {
+  let uid = 0;
+  const stickers = [];
+  function labelHTML(label, icon) {
     const parts = label.split('|');
-    const ic = icon === 'play' ? '<span class="play-ico"></span>' : '';
+    const ic = icon === 'play' ? '<svg class="play-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19.4 12 7 19.4Z"/></svg>' : '';
     if (parts.length === 1) return `<span class="seg seg--c">${ic}${parts[0]}</span>`;
     return `<span class="seg seg--ink">${parts[0]}</span><span class="seg seg--c">${parts[1]}</span>`;
   }
+  /* Two masks from the same metaball (base rect + cursor square):
+     outer = the shape grown by OUTLINE px → painted white (the outline)
+     inner = the shape itself             → painted in the sticker colours
+     Both come from one blurred alpha, thresholded at two levels, so the outline
+     follows the blob too. */
+  const OUTLINE = 3;
+  function faceHTML(label, icon) {
+    const id = 'st' + (++uid);
+    const blur = 5.5;
+    // threshold for the outer edge: OUTLINE px further out on a straight edge (Gaussian edge profile)
+    const k = 24, tIn = 11 / k;
+    const zIn = probit(tIn), tOut = Phi(zIn - OUTLINE / blur);
+    return `<span class="st-face"><svg class="st-svg" aria-hidden="true" focusable="false">` +
+      `<defs>` +
+      `<filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
+      `<feGaussianBlur stdDeviation="${blur}"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${k} -11"/></filter>` +
+      `<filter id="${id}o" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
+      `<feGaussianBlur stdDeviation="${blur}"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${k} ${(-k * tOut).toFixed(3)}"/></filter>` +
+      `<g id="${id}s" fill="#fff"><rect class="st-base"/><rect class="st-cur" width="0" height="0"/></g>` +
+      `<mask id="${id}mo" maskUnits="userSpaceOnUse"><use href="#${id}s" filter="url(#${id}o)"/></mask>` +
+      `<mask id="${id}m" maskUnits="userSpaceOnUse"><use href="#${id}s" filter="url(#${id}g)"/></mask>` +
+      `</defs>` +
+      `<rect class="st-outline" mask="url(#${id}mo)"/>` +
+      `<g mask="url(#${id}m)"><rect class="st-fill"/><rect class="st-ink" width="0"/></g></svg>` +
+      `<span class="st-label">${labelHTML(label, icon)}</span></span>`;
+  }
+  // standard normal CDF and its inverse (for the outline threshold)
+  function Phi(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const pr = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - pr : pr; }
+  function probit(p) { let lo = -6, hi = 6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  function layoutFace(face, r) {
+    const lab = $('.st-label', face);
+    const W = lab.offsetWidth, H = lab.offsetHeight;
+    if (!W || !H) return null;
+    const P = Math.ceil(H * 1.9);   // room around the sticker for the (big) cursor blob
+    const svg = $('.st-svg', face);
+    Object.assign(svg.style, { left: -P + 'px', top: -P + 'px', width: W + 2 * P + 'px', height: H + 2 * P + 'px' });
+    svg.setAttribute('viewBox', `0 0 ${W + 2 * P} ${H + 2 * P}`);
+    const set = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
+    set($('.st-base', face), { x: P, y: P, width: W, height: H, rx: r, ry: r });
+    set($('.st-fill', face), { x: 0, y: 0, width: W + 2 * P, height: H + 2 * P });
+    set($('.st-outline', face), { x: 0, y: 0, width: W + 2 * P, height: H + 2 * P });
+    const ink = $('.seg--ink', face);
+    set($('.st-ink', face), { x: 0, y: 0, width: ink ? P + ink.offsetWidth : 0, height: H + 2 * P });
+    return { W, H, P };
+  }
   function enhanceSticker(btn) {
-    if (btn._peel) return;
+    if (btn._st) return;
     const label = btn.dataset.label || btn.textContent.trim();
-    const inner = stickerInner(label, btn.dataset.icon);
-    btn.setAttribute('aria-label', label.replace('|', ' '));
+    btn.setAttribute('aria-label', label.replace('|', ' ').trim());
     btn.innerHTML =
-      `<span class="st-new" aria-hidden="true"><span class="st-face">${inner}</span></span>` +
-      `<span class="st-sheet" aria-hidden="true"><span class="st-face">${inner}</span><span class="st-flap"></span></span>`;
-    btn._sheet = $('.st-sheet', btn);
-    btn._new = $('.st-new', btn);
-    const face = $('.st-face', btn._sheet);
-    btn._peel = makePeel(face, $('.st-flap', btn._sheet), { r: parseFloat(getComputedStyle(btn).getPropertyValue('--r')) || 14, corner: 'bl' });
-    const hoverP = () => Math.min(22, face.offsetHeight * 0.42);
-    const lift = () => { if (!btn._busy && !btn._holding) { btn._peel.target = hoverP(); kick(btn._peel); } };
-    const drop = () => { if (!btn._busy && !btn._holding) { btn._peel.target = 0; kick(btn._peel); } };
+      `<span class="st-new" aria-hidden="true">${faceHTML(label, btn.dataset.icon)}</span>` +
+      `<span class="st-sheet" aria-hidden="true">${faceHTML(label, btn.dataset.icon)}<span class="st-flap"></span></span>`;
+    const sheet = $('.st-sheet', btn);
+    const st = {
+      btn, sheet, neu: $('.st-new', btn),
+      face: $('.st-face', sheet), cur: $('.st-cur', sheet), svg: $('.st-svg', sheet),
+      r: parseFloat(getComputedStyle(btn).getPropertyValue('--r')) || 16,
+      W: 0, H: 0, P: 0, S: 0,
+      cx: 0, cy: 0, cs: 0, frozen: false, label,
+    };
+    st.peel = makePeel(st.face, $('.st-flap', sheet), { r: st.r, corner: 'bl', pad: () => st.P });
+    btn._st = st;
+    btn._peel = st.peel; btn._sheet = sheet;
+    stickers.push(st);
+    layoutSticker(st);
+    const lift = () => { if (!btn._busy && !btn._holding) { st.peel.target = liftSize(st); kick(st.peel); } };
+    const drop = () => { if (!btn._busy && !btn._holding) { st.peel.target = 0; kick(st.peel); } };
     btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') lift(); });
     btn.addEventListener('pointerleave', drop);
     btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) lift(); });
     btn.addEventListener('blur', drop);
   }
+  const liftSize = (st) => Math.min(44, st.H * 0.85);   // hover peel size
+  function layoutSticker(st) {
+    const a = layoutFace(st.face, st.r);
+    layoutFace($('.st-face', st.neu), st.r);
+    if (!a) return;
+    st.W = a.W; st.H = a.H; st.P = a.P;
+    st.S = clamp(a.H * 0.85, 22, 64);   // cursor blob size
+  }
   function setStickerLabel(btn, label) {
-    const inner = stickerInner(label, btn.dataset.icon);
+    const st = btn._st;
     btn.setAttribute('aria-label', label.replace('|', ' '));
-    $('.st-face', btn._new).innerHTML = inner;
-    $('.st-face', btn._sheet).innerHTML = inner;
+    $$('.st-label', btn).forEach((l) => { l.innerHTML = labelHTML(label, btn.dataset.icon); });
+    layoutSticker(st);
   }
 
-  /** Peel the whole sticker off; a fresh one (optionally with a new label) sticks on in its place. */
-  function peelOff(btn, newLabel) {
-    if (btn._busy) return Promise.resolve();
-    btn._busy = true;
-    const pc = btn._peel, sheet = btn._sheet, neu = btn._new;
-    if (newLabel) { $('.st-face', neu).innerHTML = stickerInner(newLabel, btn.dataset.icon); btn.setAttribute('aria-label', newLabel.replace('|', ' ')); }
+  /* cursor square — follows the mouse and melts into nearby stickers */
+  const ptr = { x: -1e4, y: -1e4 };
+  let curRaf = 0;
+  function kickCursor() { if (!curRaf) curRaf = requestAnimationFrame(cursorLoop); }
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    kickCursor();
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { ptr.x = ptr.y = -1e4; kickCursor(); });
+  window.addEventListener('scroll', kickCursor, { passive: true });
+  function cursorLoop() {
+    curRaf = 0;
+    let busy = false;
+    for (const st of stickers) {
+      if (st.frozen || !st.W) continue;
+      const m = st.svg.getScreenCTM();
+      let tx = st.cx, ty = st.cy, ts = 0;
+      if (m && ptr.x > -1e3) {
+        const r = st.btn.getBoundingClientRect();
+        const reachPx = st.S * 3;
+        if (r.bottom > -reachPx && r.top < innerHeight + reachPx &&
+            ptr.x > r.left - reachPx && ptr.x < r.right + reachPx && ptr.y > r.top - reachPx && ptr.y < r.bottom + reachPx) {
+          const p = new DOMPoint(ptr.x, ptr.y).matrixTransform(m.inverse());
+          const x0 = st.P, y0 = st.P, x1 = st.P + st.W, y1 = st.P + st.H;
+          const d = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1));
+          const reach = st.S * 1.5;
+          tx = p.x; ty = p.y;
+          ts = st.S * clamp((reach - d) / (reach * 0.55), 0, 1);
+        }
+      }
+      if (st.cs < 0.3 && ts > 0) { st.cx = tx; st.cy = ty; }
+      st.cx += (tx - st.cx) * 0.35;
+      st.cy += (ty - st.cy) * 0.35;
+      st.cs += (ts - st.cs) * 0.22;
+      if (Math.abs(tx - st.cx) > 0.3 || Math.abs(ty - st.cy) > 0.3 || Math.abs(ts - st.cs) > 0.2) busy = true;
+      const s = st.cs < 0.4 ? 0 : st.cs;
+      st.cur.setAttribute('x', (st.cx - s / 2).toFixed(1));
+      st.cur.setAttribute('y', (st.cy - s / 2).toFixed(1));
+      st.cur.setAttribute('width', s.toFixed(1));
+      st.cur.setAttribute('height', s.toFixed(1));
+      st.cur.setAttribute('rx', (s * 0.32).toFixed(1));
+    }
+    if (busy) kickCursor();
+  }
+
+  /** The sheet peels further AND lifts away at the same time.
+      The lift starts very slowly and speeds up towards the end (ease-in). */
+  function flyOff(sheet, pc, opts = {}) {
+    const W = pc.face.offsetWidth, H = pc.face.offsetHeight;
+    const from = pc.p, to = Math.max(from, (W + H) * 0.62);
+    const y0 = opts.y0 || 0, r0 = opts.r0 || 0;
+    const D = CONFIG.peelFly;
+    pc.driven = true;
+    sheet.classList.add('no-tr');
     return new Promise((resolve) => {
-      const finish = () => {
-        sheet.classList.add('no-tr');
-        sheet.classList.remove('is-off');
-        pc.driven = false; pc.p = 0; pc.v = 0; pc.target = 0; renderPeel(pc);
-        if (newLabel) $('.st-face', sheet).innerHTML = stickerInner(newLabel, btn.dataset.icon);
-        raf2(() => { sheet.classList.remove('no-tr'); neu.classList.remove('is-on'); btn._busy = false; resolve(); });
-      };
-      if (reduceMotion) { neu.classList.add('is-on'); finish(); return; }
-      const W = pc.face.offsetWidth, H = pc.face.offsetHeight;
-      const from = pc.p, to = Math.max(from, (W + H) * 0.42);
-      pc.driven = true;
-      const t0 = performance.now(), D = 230;
+      if (reduceMotion) { sheet.style.opacity = '0'; opts.onLand && opts.onLand(); resolve(); return; }
+      const t0 = performance.now();
+      let landed = false;
       const step = (now) => {
         const t = clamp((now - t0) / D, 0, 1);
-        pc.p = lerp(from, to, t * t);
+        pc.p = lerp(from, to, Math.pow(t, 1.3));
         renderPeel(pc);
-        if (t < 1) requestAnimationFrame(step);
-        else {
-          sheet.classList.add('is-off');
-          setTimeout(() => neu.classList.add('is-on'), 120);
-          setTimeout(finish, 460);
-        }
+        const e = Math.pow(t, 3.2);                 // really slow at first, fast at the end
+        const rise = H * 1.7 + 48;
+        sheet.style.transform =
+          `translate(${(-0.08 * W * e).toFixed(1)}px, ${(y0 - rise * e).toFixed(1)}px) rotate(${(r0 - 13 * Math.pow(t, 2.4)).toFixed(2)}deg)`;
+        sheet.style.opacity = (1 - clamp((t - 0.74) / 0.26, 0, 1)).toFixed(3);
+        if (!landed && t >= 0.68) { landed = true; opts.onLand && opts.onLand(); }
+        if (t < 1) requestAnimationFrame(step); else resolve();
       };
       requestAnimationFrame(step);
     });
   }
+
+  /** Peel the whole sticker off — it keeps its shape (including the melted square) —
+      and a fresh one (optionally with a new label) sticks on in its place. */
+  function peelOff(btn, newLabel) {
+    const st = btn._st;
+    if (btn._busy) {
+      // a peel is already running: remember the label and peel again right after
+      if (newLabel) { btn._queued = newLabel; }
+      return Promise.resolve();
+    }
+    btn._busy = true;
+    st.frozen = true;
+    const pc = st.peel, sheet = st.sheet, neu = st.neu;
+    if (newLabel) { $('.st-label', neu).innerHTML = labelHTML(newLabel, btn.dataset.icon); layoutFace($('.st-face', neu), st.r); btn.setAttribute('aria-label', newLabel.replace('|', ' ')); }
+    return new Promise((resolve) => {
+      const finish = () => {
+        sheet.classList.add('no-tr');
+        sheet.classList.remove('is-off');
+        sheet.style.transform = ''; sheet.style.opacity = '';
+        pc.driven = false; pc.p = 0; pc.v = 0; pc.target = 0; renderPeel(pc);
+        if (newLabel) { $('.st-label', sheet).innerHTML = labelHTML(newLabel, btn.dataset.icon); layoutSticker(st); st.label = newLabel; }
+        st.cs = 0; st.cur.setAttribute('width', 0); st.cur.setAttribute('height', 0);
+        raf2(() => {
+          sheet.classList.remove('no-tr'); neu.classList.remove('is-on'); btn._busy = false; st.frozen = false; kickCursor(); resolve();
+          if (btn._queued) { const q = btn._queued; btn._queued = null; if (q !== (newLabel || st.label)) peelOff(btn, q); }
+        });
+      };
+      if (reduceMotion) { neu.classList.add('is-on'); finish(); return; }
+      flyOff(sheet, pc, { onLand: () => neu.classList.add('is-on') }).then(() => setTimeout(finish, 60));
+    });
+  }
   $$('.sticker').forEach(enhanceSticker);
+  function relayoutStickers() { stickers.forEach(layoutSticker); }
+
 
   /* ================================================================== */
   /* OVERLAY — Sledovat projekt (paper)                                  */
@@ -240,32 +440,46 @@
     $('.stripe-track', follow).textContent = t.repeat(16);
   })();
 
+  const locks = new Set();
+  function lockScroll(key) {
+    if (!locks.size) {
+      const sbw = window.innerWidth - root.clientWidth;
+      document.body.style.paddingRight = sbw ? sbw + 'px' : '';
+      toggleBtn.style.right = sbw ? `calc(var(--frame-m) + ${sbw}px)` : '';
+      document.body.classList.add('is-locked');
+      if (lenis) lenis.stop();
+    }
+    locks.add(key);
+  }
+  function unlockScroll(key) {
+    if (!locks.delete(key) || locks.size) return;
+    document.body.classList.remove('is-locked');
+    if (lenis) lenis.start();
+    document.body.style.paddingRight = '';
+    toggleBtn.style.right = '';
+  }
+
   function openFollow() {
     if (!follow.hidden && !follow.classList.contains('is-closing')) return;
     lastFocus = document.activeElement;
     follow.hidden = false;
     follow.classList.remove('is-closing');
-    const sbw = window.innerWidth - root.clientWidth;
-    document.body.style.paddingRight = sbw ? sbw + 'px' : '';
-    $('.topbar').style.paddingRight = sbw ? `calc(var(--frame-mr) + ${sbw}px)` : '';
-    document.body.classList.add('is-locked');
+    lockScroll('follow');
     toggleBtn.setAttribute('aria-expanded', 'true');
     peelOff(toggleBtn, 'Zavřít');
-    raf2(() => { follow.classList.add('is-open'); drawHighlights(); });
-    setTimeout(() => { drawHighlights(); (emailInput.offsetParent ? emailInput : paper).focus({ preventScroll: true }); }, 650);
+    raf2(() => { follow.classList.add('is-open'); drawHighlights(); layoutSticker(holdBtn._st); });
+    setTimeout(() => { drawHighlights(); layoutSticker(holdBtn._st); (emailInput.offsetParent ? emailInput : paper).focus({ preventScroll: true }); }, 650);
   }
   function closeFollow() {
     if (follow.hidden || follow.classList.contains('is-closing')) return;
     follow.classList.remove('is-open');
     follow.classList.add('is-closing');
     toggleBtn.setAttribute('aria-expanded', 'false');
-    peelOff(toggleBtn, 'Sledovat|projekt');
+    peelOff(toggleBtn, 'Sledujte projekt');
     setTimeout(() => {
       follow.hidden = true;
       follow.classList.remove('is-closing');
-      document.body.classList.remove('is-locked');
-      document.body.style.paddingRight = '';
-      $('.topbar').style.paddingRight = '';
+      unlockScroll('follow');
       if (!doneView.hidden) resetForm();
     }, reduceMotion ? 10 : 520);
     if (lastFocus && lastFocus.focus && lastFocus !== document.body) lastFocus.focus({ preventScroll: true });
@@ -282,7 +496,7 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (follow.hidden) return;
+    if (follow.hidden) { if (e.key === 'Escape' && filmOpen) { e.preventDefault(); filmReset(); } return; }
     if (e.key === 'Escape') { e.preventDefault(); closeFollow(); return; }
     if (e.key === 'Tab') {
       const items = [toggleBtn, ...$$('a[href], button:not([disabled]), input:not([tabindex="-1"]), [tabindex="0"]', paper)]
@@ -325,7 +539,7 @@
   const holdBtn = $('[data-hold]', follow);
   const holdRow = $('.hold-row', follow);
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const hold = { active: false, prog: 0, last: 0, raf: 0, done: false };
+  const hold = { active: false, prog: 0, last: 0, raf: 0, done: false, base: 0 };
 
   function validEmail() {
     const ok = EMAIL_RE.test(emailInput.value.trim());
@@ -348,7 +562,10 @@
     holdBtn._holding = true;
     holdBtn.classList.add('is-holding');
     holdRow.classList.add('is-holding');
+    // continue from wherever the hover peel is right now (not from a flat sticker)
+    if (hold.prog <= 0) hold.base = holdBtn._peel.p;
     holdBtn._peel.driven = true;
+    holdBtn._st.frozen = true;
     hold.last = performance.now();
     if (!hold.raf) hold.raf = requestAnimationFrame(holdTick);
   }
@@ -366,21 +583,27 @@
     const pc = holdBtn._peel;
     const W = pc.face.offsetWidth, H = pc.face.offsetHeight;
     const e = hold.prog;
-    pc.p = (e * e * 0.7 + e * 0.3) * (W + H) * 0.68;
+    const full = (W + H) * 0.68;
+    pc.p = hold.base + (full - hold.base) * (e * e * 0.7 + e * 0.3);
     renderPeel(pc);
     holdBtn._sheet.style.transform = `translateY(${(-6 * e).toFixed(2)}px) rotate(${(-3.5 * e * e).toFixed(2)}deg)`;
     if (hold.prog >= 1) { holdComplete(); return; }
     if (hold.active || hold.prog > 0) hold.raf = requestAnimationFrame(holdTick);
-    else { pc.driven = false; holdBtn._holding = false; holdBtn._sheet.style.transform = ''; }
+    else {
+      // released early: hand the peel back to the hover spring (stays lifted if still hovered)
+      pc.driven = false; holdBtn._holding = false; holdBtn._st.frozen = false; holdBtn._sheet.style.transform = '';
+      pc.v = 0; pc.target = holdBtn.matches(':hover') ? liftSize(holdBtn._st) : 0; kick(pc);
+    }
   }
   async function holdComplete() {
     hold.done = true; hold.active = false;
     holdBtn.classList.remove('is-holding'); holdRow.classList.remove('is-holding');
     const sheet = holdBtn._sheet;
-    sheet.style.transform = '';
-    sheet.classList.add('is-off');
+    holdBtn._st.frozen = true;
+    const e = hold.prog;
+    const fly = flyOff(sheet, holdBtn._peel, { y0: -6 * e, r0: -3.5 * e * e }).then(() => sheet.classList.add('is-off'));
     try {
-      await Promise.all([submitEmail(), wait(520)]);
+      await Promise.all([submitEmail(), fly]);
       $('.done-email', follow).textContent = emailInput.value.trim();
       formView.hidden = true;
       doneView.hidden = false;
@@ -394,9 +617,10 @@
   function resetHold() {
     hold.done = false; hold.active = false; hold.prog = 0;
     const sheet = holdBtn._sheet, pc = holdBtn._peel;
-    sheet.classList.add('no-tr'); sheet.classList.remove('is-off'); sheet.style.transform = '';
+    sheet.classList.add('no-tr'); sheet.classList.remove('is-off'); sheet.style.transform = ''; sheet.style.opacity = '';
     pc.driven = false; pc.p = 0; pc.v = 0; pc.target = 0; renderPeel(pc);
     holdBtn._holding = false;
+    holdBtn._st.frozen = false;
     raf2(() => sheet.classList.remove('no-tr'));
   }
   async function submitEmail() {
@@ -440,6 +664,7 @@
 
   $$('[data-todo="privacy"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
 
+
   /* ================================================================== */
   /* Global click → actions                                             */
   /* ================================================================== */
@@ -450,21 +675,24 @@
     const isSticker = el.classList.contains('sticker');
     switch (action) {
       case 'top':
-        if (isSticker) peelOff(el);
+        e.preventDefault();
         if (!follow.hidden) closeFollow();
-        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        scrollToY(0);
         break;
       case 'toggle-follow':
         if (follow.hidden || follow.classList.contains('is-closing')) openFollow(); else closeFollow();
         break;
       case 'open-follow':
         if (isSticker) peelOff(el);
+        if (!prepInfo.hidden) closeInfo();
         setTimeout(openFollow, reduceMotion ? 0 : 260);
         break;
       case 'close-follow': closeFollow(); break;
       case 'play': peelOff(el); filmPlay(); break;
-      case 'film-reset': filmReset(); break;
+      case 'film-reset': if (isSticker) peelOff(el); filmReset(); break;
       case 'unsubscribe': unsubscribe(el); break;
+      case 'close-info': closeInfo(); break;
+      case 'magazine': if (isSticker) peelOff(el); setTimeout(() => { if (CONFIG.magazineUrl && CONFIG.magazineUrl !== '#') window.open(CONFIG.magazineUrl, '_blank', 'noopener'); }, 300); break;
     }
   });
 
@@ -485,7 +713,6 @@
     for (const r of rects) { x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
     return { x: x0 - p.left, y: y0 - p.top, w: x1 - x0, h: y1 - y0 };
   }
-  const dilate = (b, gx, gy = gx) => ({ x: b.x - gx, y: b.y - gy, w: b.w + 2 * gx, h: b.h + 2 * gy });
   function snapToFrame(h, fr, snap) {
     if (!h) return h;
     let x0 = h.x, y0 = h.y, x1 = h.x + h.w, y1 = h.y + h.h;
@@ -501,9 +728,11 @@
     if (!b) b = { x: a.x + a.w / 2, y: a.y + a.h / 2, w: 0, h: 0 };
     return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
   }
+  const lerpRect = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
 
   /* ================================================================== */
-  /* 1. HERO — morphing "frame minus text" shape                        */
+  /* 1. HERO — the photo is one morphing shape; the switches are part   */
+  /*    of it (the active one is a tab of the photo)                     */
   /* ================================================================== */
   const hero = $('.hero');
   const heroSvg = $('.hero-svg', hero);
@@ -511,162 +740,202 @@
   const heroImgs = $('.hero-imgs', hero);
   const heroText = $('.hero-text', hero);
   const heroTabs = $('.hero-tabs', hero);
-  const SVGNS = 'http://www.w3.org/2000/svg';
-  const MAXL = Math.max(...HERO.map((p) => p.lines.length));
+  const scrollCue = $('.scroll-cue', hero);
+  const MAXL = 5;
 
   const sets = HERO.map((p, i) => {
     const set = document.createElement('div');
     set.className = 'hero-set';
-    set.innerHTML =
-      p.lines.map(([t], k) => `<div class="hl" style="--d:${(k * 0.06).toFixed(2)}s"><span>${t}</span></div>`).join('') +
-      `<p class="hero-sub">${p.sub}</p>`;
     heroText.appendChild(set);
     const img = document.createElementNS(SVGNS, 'image');
     img.setAttribute('class', 'hero-img');
     img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     if (i === 0) img.setAttribute('href', p.img);
     heroImgs.appendChild(img);
-    return { el: set, lines: $$('.hl', set), sub: $('.hero-sub', set), img };
+    return { el: set, lines: [], sub: null, img, mode: '' };
   });
   window.addEventListener('load', () => sets.forEach((s, i) => s.img.setAttribute('href', HERO[i].img)));
 
-  // bookmark tabs
+  function buildSet(i, mode) {
+    const s = sets[i], p = HERO[i];
+    if (s.mode === mode) return;
+    s.mode = mode;
+    const lines = mode === 'm' ? p.m.lines : p.lines;
+    const wasIn = s.el.classList.contains('is-in');
+    s.el.innerHTML =
+      lines.map((l, k) => `<div class="hl" style="--d:${(k * 0.06).toFixed(2)}s"><span>${l[0]}</span></div>`).join('') +
+      `<p class="hero-sub">${p.sub}</p>`;
+    s.lines = $$('.hl', s.el);
+    s.sub = $('.hero-sub', s.el);
+    if (wasIn) s.el.classList.add('is-in');
+  }
+
   const tabs = HERO.map((p, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hero-tab';
-    b.style.setProperty('--c', p.bg);
+    b.textContent = p.tab;
     b.setAttribute('aria-label', `Kompozice ${i + 1}: ${p.tab}`);
-    b.innerHTML = `<span>${p.tab}</span>`;
     b.addEventListener('click', () => goTo(i));
     heroTabs.appendChild(b);
     return b;
   });
 
-  const probe = document.createElement('div');
-  probe.className = 'hl';
-  probe.style.cssText = 'visibility:hidden;--hs:100px';
-  probe.innerHTML = '<span style="transform:none">Hxg<i style="display:inline-block;width:0;height:0"></i></span>';
-  heroText.appendChild(probe);
-
-  let metrics = null;
-  function measureMetrics() {
-    const fam = getComputedStyle(probe).fontFamily;
-    const c = document.createElement('canvas').getContext('2d');
-    c.font = `400 100px ${fam}`;
-    const ma = c.measureText('ÉŠĎklbdhÁ'), md = c.measureText('gjpqy');
-    const asc = (ma.actualBoundingBoxAscent || 78) / 100;
-    const desc = (md.actualBoundingBoxDescent || 20) / 100;
-    const base = $('i', probe).offsetTop / 100;
-    const ratios = sets.map((s) => {
-      s.el.style.setProperty('--hs', '100px');
-      return s.lines.map((l) => l.offsetWidth / 100);
-    });
-    metrics = { asc, desc, base, ratios };
-  }
-
   let layouts = [];
-  let headerHoles = [];
-  let frame = { x: 0, y: 0, w: 0, h: 0 };
+  let outer = { x: 0, y: 0, w: 0, h: 0 };
   let cur = 0;
   let morph = null;
+  let heroMode = '';
 
   function computeLayouts() {
     const W = hero.clientWidth, H = hero.clientHeight;
     heroSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const mode = (W < 900 || W / H < 1.05) ? 'm' : 'd';
+    heroMode = mode;
+    const s = W / 1920;
     const m = parseFloat(getComputedStyle(root).getPropertyValue('--frame-m')) || 16;
-    const tabsOn = W >= 900;
-    const mR = tabsOn ? m + 58 : m;
-    root.style.setProperty('--frame-mr', mR + 'px');
-    frame = { x: m, y: m, w: W - m - mR, h: H - 2 * m };
-    heroTabs.style.left = (frame.x + frame.w) + 'px';
-    const narrow = frame.w < 700;
 
-    sets.forEach((s) => {
-      s.img.setAttribute('x', -30); s.img.setAttribute('y', -30);
-      s.img.setAttribute('width', W + 60); s.img.setAttribute('height', H + 60);
-    });
+    // header + switches
+    root.style.setProperty('--logo-fs', (mode === 'm' ? 22 : clamp(34 * s, 24, 34)) + 'px');
+    root.style.setProperty('--logo-top', (mode === 'm' ? 12 : clamp(14 * s, 8, 14)) + 'px');
+    root.style.setProperty('--btn-top', (mode === 'm' ? 10 : clamp(33 * s, 12, 33)) + 'px');
+    const tk = mode === 'm' ? 0.75 : clamp(s, 0.75, 1);
+    heroTabs.style.setProperty('--tab-fs', (mode === 'm' ? 16 : clamp(18 * s, 16, 18)) + 'px');
+    heroTabs.style.setProperty('--tab-px', (10 * tk).toFixed(1) + 'px');
+    heroTabs.style.setProperty('--tab-py', (6 * tk).toFixed(1) + 'px');
+    heroTabs.style.setProperty('--tab-gap', (mode === 'm' ? 2 : 8 * tk).toFixed(1) + 'px');
+    relayoutStickers();
+    // logo on the left, vertically centred with the header button on the right
+    {
+      const btn = $('.topbar .sticker'), lg = $('.logo');
+      const btnTop = mode === 'm' ? 10 : clamp(33 * s, 12, 33);
+      root.style.setProperty('--logo-top', (btnTop + (btn.offsetHeight - lg.offsetHeight) / 2).toFixed(1) + 'px');
+    }
+    const headBottom = Math.max($('.logo').getBoundingClientRect().bottom, $('.topbar .sticker').getBoundingClientRect().bottom);
+    const tabsTop = mode === 'm' ? headBottom + 10 : Math.max(94 * s, headBottom + 4);
+    const tabW = heroTabs.offsetWidth, tabH = heroTabs.offsetHeight;
+    const tabsLeft = (W - tabW) / 2;
+    heroTabs.style.left = tabsLeft + 'px';
+    heroTabs.style.top = tabsTop + 'px';
+    const mb = mode === 'm' ? m : Math.max(m, 57 * s);
+    const F = { x: m, y: tabsTop + tabH, w: W - 2 * m, h: H - tabsTop - tabH - mb };
+    outer = { x: F.x, y: tabsTop, w: F.w, h: F.h + tabH };
+    const k = mode === 'm' ? 1 : Math.min(F.w / 1840, F.h / 895);
+    const R = mode === 'm' ? 18 : clamp(32 * k, 16, 32);
+    const tabRects = tabs.map((t) => ({ x: tabsLeft + t.offsetLeft, w: t.offsetWidth }));
 
-    const heroRect = hero.getBoundingClientRect();
-    const heroDocTop = heroRect.top + window.scrollY;
-    let headerBottom = frame.y;
-    headerHoles = $$('.topbar .sticker').map((b) => {
-      const r = b.getBoundingClientRect();
-      const box = { x: r.left - heroRect.left, y: r.top - heroDocTop, w: r.width, h: r.height };
-      headerBottom = Math.max(headerBottom, box.y + box.h);
-      return box;
-    });
+    // scroll cue (desktop + mouse only)
+    const cueOn = mode === 'd' && W >= 1024 && finePointer.matches;
+    scrollCue.hidden = !cueOn;
+    let cueHole = null;
+    if (cueOn) {
+      const sc = clamp(k, 0.7, 1);
+      const cueH = 73 * sc;
+      scrollCue.style.transform = `translate(${(W / 2 - 13 * sc).toFixed(1)}px, ${(F.y + F.h - cueH).toFixed(1)}px) scale(${sc})`;
+      scrollCue.style.transformOrigin = '0 0';
+      cueHole = { x: W / 2 - 47 * sc, y: F.y + F.h - cueH - 16 * sc, w: 94 * sc, h: cueH + 16 * sc + 10 };
+    }
 
     layouts = HERO.map((p, i) => {
-      const s = sets[i];
-      const n = p.lines.length;
-      const maxRatio = Math.max(...metrics.ratios[i]);
+      buildSet(i, mode);
+      const set = sets[i];
+      // measure line widths at 100px
+      set.el.style.setProperty('--hs', '100px');
+      const ratios = set.lines.map((l) => l.offsetWidth / 100);
 
-      s.sub.style.maxWidth = narrow ? Math.min(frame.w * 0.92, 520) + 'px' : '';
-      const subW = s.sub.offsetWidth, subH = s.sub.offsetHeight;
-      const subFs = parseFloat(getComputedStyle(s.sub).fontSize);
-      const subGap = subFs * 0.85;
+      // sub text
+      const subFs = mode === 'm' ? 16 : clamp(22 * k, 16, 22);
+      const subW = mode === 'm' ? Math.min(F.w * 0.8, 320) : 410 * subFs / 22;
+      set.sub.style.setProperty('--sub-fs', subFs + 'px');
+      set.sub.style.setProperty('--sub-w', subW + 'px');
+      const subH = set.sub.offsetHeight;
+      const subPad = mode === 'm' ? 14 : 24 * Math.max(k, 0.6);
+      const subX = F.x, subY = F.y + F.h - subH;
+      const subHole = { x: F.x - 6, y: subY - subPad, w: subW + subPad + 6, h: subH + subPad + 10 };
 
-      let size = Math.min((frame.w * 0.985) / (maxRatio + 0.3), narrow ? 999 : W * 0.118, 230);
-      let R = clamp(size * 0.3, 14, 46);
-      const bottomStack = subH + subGap * 2;
-      const blockEm = (n - 1) * 1.0 + metrics.asc + metrics.desc + 0.14;
-      const availTop0 = Math.max(headerBottom + 14, frame.y) + R * 1.3;
-      const availBottom0 = frame.y + frame.h - bottomStack - R * 1.2;
-      size = Math.max(36, Math.min(size, (availBottom0 - availTop0) / blockEm));
-      R = clamp(size * 0.3, 14, 46);
-      const gx = size * 0.13, gy = size * 0.065;
-      const pad = Math.max(2, size * 0.02);
-
-      const availTop = Math.max(headerBottom + 14, frame.y) + R * 1.3;
-      const availBottom = frame.y + frame.h - bottomStack - R * 1.2;
-      const blockH = blockEm * size;
-      const top = availTop + clamp(p.top, 0, 1) * Math.max(0, availBottom - availTop - blockH);
-
-      const lines = [], lineHoles = [];
-      for (let k = 0; k < n; k++) {
-        const w = metrics.ratios[i][k] * size;
-        const x = frame.x + pad + p.lines[k][1] * Math.max(0, frame.w - 2 * pad - w);
-        const baseline = top + (metrics.asc + 0.07) * size + k * size;
-        lines.push({ x, y: baseline - metrics.base * size, w });
-        lineHoles.push({ x: x - gx, y: baseline - metrics.asc * size - gy, w: w + 2 * gx, h: (metrics.asc + metrics.desc) * size + 2 * gy });
+      let fs, boxes;
+      if (mode === 'd') {
+        fs = p.fs * k;
+        const firstT = Math.min(...p.lines.map((l) => l[2]));
+        const lastB = Math.max(...p.lines.map((l) => l[2])) + p.fs + 20;
+        const blockHd = lastB - firstT;
+        const topFrac = clamp((firstT - 128) / Math.max(1, 895 - blockHd), 0, 1);
+        const y0 = F.y + topFrac * (F.h - blockHd * k);
+        boxes = p.lines.map((l, j) => {
+          const [, L, T, pl, pr] = l;
+          const wD = ratios[j] * p.fs + pl + pr;
+          const Ld = typeof L === 'object' ? L.cx - wD / 2 : L;
+          const col = clamp((Ld - 40) / Math.max(1, 1840 - wD), 0, 1);
+          const w = ratios[j] * fs + (pl + pr) * k;
+          const x = F.x + col * (F.w - w);
+          return { x, y: y0 + (T - firstT) * k, w, h: (p.fs + 20) * k, tx: x + pl * k };
+        });
+      } else {
+        const ml = p.m.lines, n = ml.length;
+        const maxR = Math.max(...ratios);
+        const stack = subH + subPad + R * 1.4;
+        const fsW = F.w / (maxR + 0.3);
+        const fsH = (F.h - stack - R) / (n + 0.14);
+        fs = Math.max(30, Math.min(fsW, fsH, 130));
+        const pad = fs * 0.14;
+        const blockH = n * fs + pad;
+        const y0 = F.y + clamp(p.m.top, 0, 1) * Math.max(0, F.h - stack - blockH);
+        boxes = ml.map(([, col], j) => {
+          const pl = col > 0 ? pad : 0, pr = col < 1 ? pad : 0;
+          const w = ratios[j] * fs + pl + pr;
+          const x = F.x + col * (F.w - w);
+          return { x, y: y0 + j * fs, w, h: fs + pad, tx: x + pl };
+        });
       }
-      const stepT = R * 0.9;
-      for (let k = 0; k < n - 1; k++) {
-        const a = lineHoles[k], b = lineHoles[k + 1];
-        const ar = a.x + a.w, br = b.x + b.w;
-        if (Math.abs(ar - br) < stepT) { const mx = Math.max(ar, br); a.w = mx - a.x; b.w = mx - b.x; }
-        if (Math.abs(a.x - b.x) < stepT) { const mn = Math.min(a.x, b.x); a.w += a.x - mn; a.x = mn; b.w += b.x - mn; b.x = mn; }
+      // holes for the lines: close thin gaps between neighbouring lines
+      const holes = boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+      const order = holes.map((h, j) => j).sort((a, b) => holes[a].y - holes[b].y);
+      for (let q = 0; q < order.length - 1; q++) {
+        const a = holes[order[q]], b = holes[order[q + 1]];
+        const gap = b.y - (a.y + a.h);
+        const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        if (gap > 0 && gap < R * 1.6 && overlapX > 0) a.h += gap + 1;
+        // tidy tiny steps
+        if (Math.abs((a.x + a.w) - (b.x + b.w)) < R * 0.8) { const mx = Math.max(a.x + a.w, b.x + b.w); a.w = mx - a.x; b.w = mx - b.x; }
+        if (Math.abs(a.x - b.x) < R * 0.8) { const mn = Math.min(a.x, b.x); a.w += a.x - mn; a.x = mn; b.w += b.x - mn; b.x = mn; }
       }
-
-      const subX = frame.x + pad;
-      const subY = frame.y + frame.h - subGap - subH;
-      const subHole = dilate({ x: subX, y: subY, w: subW, h: subH }, subGap);
-      const snap = R * 1.5;
-      const holes = [snapToFrame(subHole, frame, snap)];
-      for (let k = 0; k < MAXL; k++) holes.push(k < n ? snapToFrame(lineHoles[k], frame, snap) : null);
-      return { size, R, lines, sub: { x: subX, y: subY }, holes };
+      const snap = R * 1.4;
+      const lineHoles = holes.map((h) => snapToFrame(h, F, snap));
+      // the active switch is a tab of the photo: cut away the rest of the tab row
+      const t = tabRects[i];
+      const tabL = { x: outer.x - 6, y: outer.y - 6, w: t.x - outer.x + 6, h: tabH + 6 };
+      const tabR = { x: t.x + t.w, y: outer.y - 6, w: outer.x + outer.w + 6 - (t.x + t.w), h: tabH + 6 };
+      const all = [snapToFrame(subHole, F, snap), cueHole, tabL, tabR];
+      for (let j = 0; j < MAXL; j++) all.push(lineHoles[j] || null);
+      return { fs, R, boxes, sub: { x: subX, y: subY }, holes: all };
     });
 
-    headerHoles = headerHoles.map((b) => snapToFrame(dilate(b, 12), frame, 40));
+    // images: cover the hero, anchored like in Figma
+    HERO.forEach((p, i) => {
+      const iw = Math.max(W, H * 1.4146), ih = iw / 1.4146;
+      const y = p.imgY === 'bottom' ? (F.y + F.h) - ih : (H - ih) / 2;
+      const img = sets[i].img;
+      img.setAttribute('x', ((W - iw) / 2).toFixed(1)); img.setAttribute('y', y.toFixed(1));
+      img.setAttribute('width', iw.toFixed(1)); img.setAttribute('height', ih.toFixed(1));
+    });
   }
 
   function placeText() {
     layouts.forEach((L, i) => {
       const s = sets[i];
-      s.el.style.setProperty('--hs', L.size.toFixed(2) + 'px');
-      s.lines.forEach((el, k) => { el.style.left = L.lines[k].x + 'px'; el.style.top = L.lines[k].y + 'px'; });
+      s.el.style.setProperty('--hs', L.fs.toFixed(2) + 'px');
+      s.lines.forEach((el, k) => { el.style.left = L.boxes[k].tx + 'px'; el.style.top = L.boxes[k].y + 'px'; });
       s.sub.style.left = L.sub.x + 'px'; s.sub.style.top = L.sub.y + 'px';
     });
   }
   function renderHero(holes, R) {
-    heroPath.setAttribute('d', Shape.regionPath(frame, holes.concat(headerHoles), R));
+    heroPath.setAttribute('d', Shape.regionPath(outer, holes, R));
   }
   function setActive(i) {
     sets.forEach((s, k) => s.img.classList.toggle('is-active', k === i));
-    tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false'));
     if (activeSection === hero) setBg(HERO[i].bg);
   }
+  function setTab(i) { tabs.forEach((t, k) => t.setAttribute('aria-current', k === i ? 'true' : 'false')); }
 
   function goTo(n) {
     if (n === cur) return;
@@ -674,26 +943,24 @@
     clearTimeout(cycleTimer);
     const from = cur, A = layouts[from], B = layouts[n];
     const outSet = sets[from], inSet = sets[n];
-    const sameSub = HERO[from].sub === HERO[n].sub && Math.abs(A.sub.y - B.sub.y) < 1;
-    outSet.sub.classList.toggle('keep', sameSub);
-    inSet.sub.classList.toggle('keep', sameSub);
     outSet.el.classList.remove('is-in'); outSet.el.classList.add('is-out');
     cur = n;
     setActive(n);
 
     const D = reduceMotion ? 1 : CONFIG.heroMorph;
     const t0 = performance.now();
-    let entered = false;
+    let entered = false, tabbed = false;
     const nH = A.holes.length;
     morph = { outSet, inSet, raf: 0 };
     const step = (now) => {
       const t = clamp((now - t0) / D, 0, 1);
       const holes = [];
       for (let k = 0; k < nH; k++) {
-        const tk = easeIO(clamp((t - 0.04 * k) / (1 - 0.04 * (nH - 1)), 0, 1));
+        const tk = easeIO(clamp((t - 0.03 * k) / (1 - 0.03 * (nH - 1)), 0, 1));
         holes.push(lerpBox(A.holes[k], B.holes[k], tk));
       }
       renderHero(holes, lerp(A.R, B.R, easeIO(t)));
+      if (!tabbed && t > 0.35) { tabbed = true; setTab(n); }
       if (!entered && t > 0.5) { entered = true; inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in'); }
       if (t < 1) morph.raf = requestAnimationFrame(step);
       else finishMorph();
@@ -706,18 +973,13 @@
     const { outSet, inSet } = morph;
     morph = null;
     inSet.el.classList.remove('is-out'); inSet.el.classList.add('is-in');
+    setTab(cur);
     renderHero(layouts[cur].holes, layouts[cur].R);
-    if (outSet.sub.classList.contains('keep')) {
-      outSet.sub.style.transition = 'none';
-      outSet.sub.classList.remove('keep');
-      raf2(() => { outSet.sub.style.transition = ''; });
-    }
-    inSet.sub.classList.remove('keep');
     setTimeout(() => {
       if (outSet === sets[cur]) return;
-      outSet.el.querySelectorAll('.hl > span').forEach((sp) => { sp.style.transition = 'none'; });
+      outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = 'none'; });
       outSet.el.classList.remove('is-out');
-      raf2(() => outSet.el.querySelectorAll('.hl > span').forEach((sp) => { sp.style.transition = ''; }));
+      raf2(() => outSet.el.querySelectorAll('.hl > span, .hero-sub').forEach((sp) => { sp.style.transition = ''; }));
     }, 650);
   }
 
@@ -726,40 +988,31 @@
     clearTimeout(cycleTimer);
     if (reduceMotion) return;
     cycleTimer = setTimeout(() => {
-      if (heroVisible && !document.hidden) goTo((cur + 1) % HERO.length);
+      if (heroVisible && !document.hidden && follow.hidden) goTo((cur + 1) % HERO.length);
       else scheduleNext();
     }, CONFIG.heroHold + CONFIG.heroMorph);
   }
   function layoutHero() {
-    if (!metrics) return;
     computeLayouts();
     placeText();
+    setTab(cur);
     if (!morph) renderHero(layouts[cur].holes, layouts[cur].R);
   }
-
-  hero.addEventListener('pointermove', (e) => {
-    if (reduceMotion || e.pointerType !== 'mouse') return;
-    const r = hero.getBoundingClientRect();
-    const dx = ((e.clientX - r.left) / r.width - 0.5) * -26;
-    const dy = ((e.clientY - r.top) / r.height - 0.5) * -18;
-    heroImgs.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-  });
-  hero.addEventListener('pointerleave', () => { heroImgs.style.transform = ''; });
   new IntersectionObserver((es) => { heroVisible = es[0].isIntersecting; }, { threshold: 0.15 }).observe(hero);
 
   /* ================================================================== */
-  /* Section background colours                                         */
+  /* Page colour follows the section in the middle of the screen        */
   /* ================================================================== */
   let activeSection = hero;
   const bgObserver = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       activeSection = e.target;
-      const v = e.target.dataset.bg;
+      const v = e.target.dataset.color;
       setBg(v === 'hero' ? HERO[cur].bg : v);
     });
   }, { rootMargin: '-48% 0px -52% 0px' });
-  $$('[data-bg]').forEach((s) => bgObserver.observe(s));
+  $$('[data-color]').forEach((sec) => bgObserver.observe(sec));
   setBg(HERO[0].bg);
 
   /* ================================================================== */
@@ -797,9 +1050,7 @@
     es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); } });
   }, { threshold: 0.25 });
   lineEls.forEach((it) => revealIO.observe(it.el));
-  const facts = $('.facts');
-  $$('li', facts).forEach((li, i) => li.style.setProperty('--i', i));
-  revealIO.observe(facts);
+
 
   /* ================================================================== */
   /* 3. FILM — notch shape that opens into the player                   */
@@ -807,32 +1058,46 @@
   const film = $('.film-frame');
   const filmSvg = $('.film-svg', film);
   const filmPath = $('.film-path', film);
-  const filmTab = $('.film-tab', film);
-  const filmTag = $('.film-tag', film);
+  const filmTitle = $('.film-title', film);
   const filmMedia = $('.film-media', film);
   const filmSoon = $('.film-soon', film);
-  let filmHoles = [], filmFrame = null, filmR = 30, filmOpen = false, filmAnim = 0;
+  let filmHole = null, filmFrame = null, filmR = 20, filmOpen = false, filmAnim = 0;
+
+  let filmPh = null, filmFrom = null, filmT = 0;   // placeholder, start rect, 0 = in page … 1 = fullscreen
+  const filmView = () => ({ x: 0, y: 0, w: root.clientWidth, h: root.clientHeight });
 
   function layoutFilm() {
+    if (filmPh) { renderFilm(filmT); return; }   // fullscreen: just follow the viewport
+    const W0 = film.clientWidth;
+    film.style.setProperty('--fk', (W0 / 910).toFixed(4));
     const W = film.clientWidth, H = film.clientHeight;
+    const fk = W / 910;
     filmSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     filmFrame = { x: 0, y: 0, w: W, h: H };
-    filmR = clamp(W * 0.026, 18, 42);
-    const g = clamp(W * 0.018, 14, 28);
-    filmHoles = [
-      snapToFrame(dilate(tightBox(filmTab, film), g), filmFrame, filmR * 1.5),
-      snapToFrame(dilate(tightBox(filmTag, film), g * 0.8), filmFrame, filmR * 1.5),
-    ];
+    filmR = clamp(20 * fk, 12, 28);
+    const tb = tightBox(filmTitle, film);
+    // Figma: title 386×96 sits in a 410×116 notch
+    filmHole = { x: -6, y: -6, w: tb.x + tb.w + 24 * fk + 6, h: tb.y + tb.h + 20 * fk + 6 };
     if (!filmAnim) renderFilm(filmOpen ? 1 : 0);
   }
+  /** t: 0 = notch + in the page, 1 = no notch, square corners, whole viewport */
   function renderFilm(t) {
-    const [a, b] = filmHoles;
-    const c = [{ x: a.x, y: a.y, w: 0, h: 0 }, { x: b.x + b.w, y: b.y + b.h, w: 0, h: 0 }];
-    filmPath.setAttribute('d', Shape.regionPath(filmFrame, filmHoles.map((h, k) => lerpBox(h, c[k], t)), filmR));
+    filmT = t;
+    let R = filmR;
+    if (filmPh) {
+      const r = lerpBox(filmFrom, filmView(), t);
+      const fs = film.style;
+      fs.left = r.x + 'px'; fs.top = r.y + 'px'; fs.width = r.w + 'px'; fs.height = r.h + 'px';
+      filmSvg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`);
+      filmFrame = { x: 0, y: 0, w: r.w, h: r.h };
+      R = lerp(filmR, 0, t);
+    }
+    const c = { x: filmHole.x, y: filmHole.y, w: 0, h: 0 };
+    filmPath.setAttribute('d', Shape.regionPath(filmFrame, [lerpBox(filmHole, c, t)], R));
   }
   function animateFilm(from, to, done) {
     cancelAnimationFrame(filmAnim);
-    const D = reduceMotion ? 1 : 950, t0 = performance.now();
+    const D = reduceMotion ? 1 : CONFIG.filmGrow, t0 = performance.now();
     const step = (now) => {
       const t = clamp((now - t0) / D, 0, 1);
       renderFilm(lerp(from, to, easeIO(t)));
@@ -840,365 +1105,478 @@
     };
     filmAnim = requestAnimationFrame(step);
   }
+  function filmGoFull() {
+    const r = film.getBoundingClientRect();
+    filmPh = document.createElement('div');
+    filmPh.className = 'film-ph';
+    filmPh.style.width = r.width + 'px'; filmPh.style.height = r.height + 'px';
+    film.before(filmPh);
+    lockScroll('film');
+    filmFrom = { x: r.left, y: r.top, w: r.width, h: r.height };
+    film.classList.add('is-full');
+    renderFilm(0);
+  }
   function filmPlay() {
     if (filmOpen) return;
     filmOpen = true;
     film.dataset.state = 'open';
+    filmGoFull();
+    // the headline fades out, then the notch closes while the shape grows to fullscreen
     setTimeout(() => animateFilm(0, 1, () => {
+      film.classList.add('is-grown');
+      layoutSticker($('.film-close', film)._st);
       if (CONFIG.youtubeId) {
         filmMedia.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(CONFIG.youtubeId)}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Vydržte. – TV spot" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
         filmMedia.hidden = false;
       } else {
         filmSoon.hidden = false;
+        $$('.sticker', filmSoon).forEach((b) => layoutSticker(b._st));
       }
-    }), 250);
+    }), reduceMotion ? 0 : 140);
   }
   function filmReset() {
+    if (!filmOpen || film.dataset.state === 'closing') return;
     filmMedia.hidden = true; filmMedia.innerHTML = '';
     filmSoon.hidden = true;
-    filmOpen = false;
-    film.dataset.state = 'idle';
-    animateFilm(1, 0);
-    setTimeout(() => $('.sticker--play', film).focus({ preventScroll: true }), 50);
+    film.classList.remove('is-grown');
+    film.dataset.state = 'closing';
+    // shrink back to wherever the placeholder is now (the window may have been resized)
+    if (filmPh) {
+      layoutFilmBase();
+      const r = filmPh.getBoundingClientRect();
+      filmFrom = { x: r.left, y: r.top, w: r.width, h: r.height };
+    }
+    animateFilm(filmT, 0, () => {
+      film.classList.remove('is-full');
+      film.style.left = film.style.top = film.style.width = film.style.height = '';
+      if (filmPh) { filmPh.remove(); filmPh = null; }
+      unlockScroll('film');
+      filmOpen = false;
+      film.dataset.state = 'idle';
+      layoutFilm();
+      setTimeout(() => $('.sticker--play', film).focus({ preventScroll: true }), 50);
+    });
+  }
+  /* page-size metrics (radius + notch) measured from the placeholder while fullscreen */
+  function layoutFilmBase() {
+    const W = filmPh.offsetWidth, fk = W / 910;
+    filmR = clamp(20 * fk, 12, 28);
   }
 
   /* ================================================================== */
-  /* 4. STICKY-NOTE WALL                                                */
-  /* ================================================================== */
-  const PILES = [
-    { label: 'TV spot', c: '#FF9E9E' },
-    { label: 'Rádio', c: '#F9E795' },
-    { label: 'Ulice', c: '#A4D2B3' },
-  ];
-  const IDEAS = [
-    { p: 0, c: '#FF9E9E', art: 'ice', title: 'Ledová koupel', text: 'Spot začíná ve vaně plné ledu. Z vody se vynoří paní Medvecká i Smetanova Vltava.' },
-    { p: 0, c: '#F9E795', art: 'glass', title: 'Zelené smoothie', text: 'Špenát, kapusta a kdovíco ještě. Zhluboka se nadechnout a vypít.' },
-    { p: 0, c: '#ADD8E6', art: 'row', title: 'Veslování po Vltavě', text: 'Každé ráno pár temp. Kondice na sedm let dopředu.' },
-    { p: 0, c: '#FFDAC1', art: 'stairs', title: 'Schody po dvou', text: 'Z náplavky až k Vltavské. Tam, kde v roce 2033 otevřeme.' },
-    { p: 0, c: '#A4D2B3', art: 'building', title: 'Vydechnout úžasem', text: 'Na konci spotu se na okamžik zjeví budova Vltavské filharmonie.' },
-    { p: 1, c: '#F9E795', art: 'rope', title: 'Babička se švihadlem', text: '„Babi, co děláš?“ „Chci být ve formě.“ „Ty máš rande?“ „Za sedm let.“' },
-    { p: 1, c: '#FFDAC1', art: 'music', title: 'Smetana, nebo Dvořák?', text: '„A jak se jmenuje?“ Rozhlasový spot, který vás doběhne v kuchyni i v autě.' },
-    { p: 2, c: '#A4D2B3', art: 'poster', title: 'I na jazz, i na tanec', text: 'Plakáty po celé Praze ukazují, co všechno v nové budově zažijete.' },
-    { p: 2, c: '#ADD8E6', art: 'cup', title: 'Na dobrou kávu', text: 'Nejen koncerty. Kavárna, knihovna, terasy i zelená střecha pro každého.' },
-    { p: 2, c: '#E3C986', art: 'wave', title: 'Sedm let uteče jak voda', text: 'Odpočet do roku 2033 začíná teď. Vydržte.' },
-  ];
-  const S = 'stroke="#181A34" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"';
-  const B = 'fill="#181A34"';
-  const ART = {
-    ice: `<path ${S} d="M8 50h104v6a28 28 0 0 1-28 28H36A28 28 0 0 1 8 56z"/><rect ${S} x="30" y="28" width="20" height="20" rx="6" transform="rotate(-14 40 38)"/><rect ${S} x="58" y="18" width="17" height="17" rx="5" transform="rotate(12 66 26)"/><rect ${S} x="82" y="30" width="15" height="15" rx="5"/><circle ${B} cx="64" cy="50" r="8"/>`,
-    glass: `<path ${S} d="M36 22l8 66h32l8-66z"/><path ${S} d="M70 4l-8 52"/><path ${S} d="M40 44h40" stroke-dasharray="2 7"/><circle ${B} cx="58" cy="70" r="7"/><circle ${S} cx="96" cy="30" r="5"/><circle ${S} cx="22" cy="52" r="4"/>`,
-    row: `<path ${S} d="M4 74q12-10 24 0t24 0t24 0t24 0t24 0"/><path ${S} d="M14 62h92"/><path ${S} d="M26 30l66 50"/><circle ${B} cx="62" cy="44" r="8"/><path ${S} d="M62 54v8"/>`,
-    stairs: `<path ${S} d="M6 92h22V74h22V56h22V38h22V20h20"/><path ${S} d="M16 64Q34 18 58 44" stroke-dasharray="3 8"/><circle ${B} cx="84" cy="12" r="8"/>`,
-    building: `<path ${S} d="M6 86h108M16 70h90M28 54h70M42 38h44"/><path ${S} d="M24 86V70M44 86V54M64 86V38M84 86V54M100 86V70"/><circle ${B} cx="96" cy="18" r="8"/><path ${S} d="M20 18h6M23 15v6"/>`,
-    rope: `<path ${S} d="M18 26Q60 128 102 26"/><path ${S} d="M12 18l8 12M108 18l-8 12"/><circle ${B} cx="60" cy="30" r="9"/><path ${S} d="M60 40v20M48 52h24"/>`,
-    music: `<circle ${B} cx="38" cy="76" r="10"/><circle ${B} cx="84" cy="66" r="10"/><path ${S} d="M47 76V22l46-8v52"/><path ${S} d="M47 34l46-8"/><path ${S} d="M14 30q6-8 12 0t12 0" />`,
-    poster: `<rect ${S} x="28" y="6" width="64" height="88" rx="10"/><path ${S} d="M28 40h22a6 6 0 0 0 6-6v-6a6 6 0 0 1 6-6h30"/><path ${S} d="M38 58h30M38 66h22"/><circle ${B} cx="78" cy="78" r="6"/>`,
-    cup: `<path ${S} d="M26 42h62v22a22 22 0 0 1-22 22H48a22 22 0 0 1-22-22z"/><path ${S} d="M88 50h6a10 10 0 0 1 0 20h-6"/><path ${S} d="M46 30q-6-8 0-14t0-14M62 30q-6-8 0-14"/><circle ${B} cx="57" cy="60" r="7"/>`,
-    wave: `<path ${S} d="M4 70q14-12 28 0t28 0t28 0t28 0M4 86q14-12 28 0t28 0t28 0t28 0"/><circle ${S} cx="60" cy="30" r="20"/><path ${S} d="M60 18v12l8 6"/><circle ${B} cx="96" cy="16" r="6"/>`,
-  };
-
-  const board = $('.board');
-  const notes = IDEAS.map((idea, i) => {
-    const el = document.createElement('div');
-    el.className = 'note';
-    el.tabIndex = 0;
-    el.setAttribute('role', 'listitem');
-    el.setAttribute('aria-label', `${idea.title}. ${idea.text}`);
-    el.style.setProperty('--c', idea.c);
-    el.innerHTML =
-      `<div class="note-face">` +
-      `<div class="note-top"><span>${String(i + 1).padStart(2, '0')}</span><span>${PILES[idea.p].label}</span></div>` +
-      `<div class="note-art"><svg viewBox="0 0 120 100" aria-hidden="true">${ART[idea.art]}</svg></div>` +
-      `<p class="note-title">${idea.title}</p><p class="note-text">${idea.text}</p>` +
-      `</div><span class="st-flap"></span>`;
-    board.appendChild(el);
-    const peel = makePeel($('.note-face', el), $('.st-flap', el), { r: 26, corner: 'br' });
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !el.classList.contains('is-dragging')) { peel.target = 34; kick(peel); } });
-    el.addEventListener('pointerleave', () => { peel.target = 0; kick(peel); });
-    return { el, idea, peel, x: 0, y: 0, rot: 0, z: 0, fx: null, fy: null, moved: false };
-  });
-  const pileEls = PILES.map((p, pi) => {
-    const slot = document.createElement('div'); slot.className = 'pile-slot';
-    const lab = document.createElement('div'); lab.className = 'pile-label';
-    lab.innerHTML = `<span class="chip-dot" style="--c:${p.c}"></span>${p.label}<span class="count">${IDEAS.filter((d) => d.p === pi).length}</span>`;
-    board.prepend(slot); board.prepend(lab);
-    return { slot, lab };
-  });
-  let zTop = 100, boardW = 0, boardH = 0, noteW = 300, pileBase = [];
-
-  function applyNote(n, extra) {
-    const el = n.el;
-    el.style.setProperty('--x', n.x.toFixed(1) + 'px');
-    el.style.setProperty('--y', n.y.toFixed(1) + 'px');
-    el.style.setProperty('--rot', n.rot.toFixed(2) + 'deg');
-    el.style.setProperty('--s', extra && extra.s ? extra.s : 1);
-    el.style.zIndex = n.z;
-  }
-  function layoutBoard() {
-    boardW = board.clientWidth;
-    const cols = boardW >= 900 ? 3 : boardW >= 600 ? 2 : 1;
-    noteW = Math.round(clamp(boardW / cols * 0.78, 250, 320));
-    if (cols === 1) noteW = Math.round(Math.min(boardW * 0.86, 320));
-    notes.forEach((n) => n.el.style.setProperty('--nw', noteW + 'px'));
-    const labelH = 44, rowH = noteW + labelH + 90;
-    const rows = Math.ceil(PILES.length / cols);
-    if (cols < 3) { boardH = rows * rowH + 20; board.style.height = boardH + 'px'; }
-    else { board.style.height = ''; boardH = board.clientHeight; }
-    const colW = boardW / cols;
-    pileBase = PILES.map((_, pi) => {
-      const c = pi % cols, r = Math.floor(pi / cols);
-      const cx = c * colW + colW / 2;
-      const yTop = cols < 3 ? r * rowH : Math.max(0, (boardH - (noteW + labelH + 40)) / 2) + (pi === 1 ? 50 : pi === 2 ? -10 : 20);
-      const x = cx - noteW / 2, y = yTop + labelH;
-      pileEls[pi].lab.style.left = x + 'px'; pileEls[pi].lab.style.top = yTop + 'px';
-      Object.assign(pileEls[pi].slot.style, { left: x + 'px', top: y + 'px', width: noteW + 'px', height: noteW + 'px' });
-      return { x, y };
-    });
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const counters = [0, 0, 0];
-    notes.forEach((n) => {
-      const pi = n.idea.p, k = counters[pi]++;
-      if (n.moved && n.fx !== null) {
-        n.x = clamp(n.fx * boardW, -noteW * 0.25, boardW - noteW * 0.75);
-        n.y = clamp(n.fy * boardH, -20, boardH - noteW * 0.6);
-      } else {
-        n.x = pileBase[pi].x + k * 7 - 6;
-        n.y = pileBase[pi].y + k * 6 - 4;
-        n.rot = (rnd() - 0.5) * 7;
-      }
-      if (!n.z) n.z = 50 - k;
-      applyNote(n);
-    });
-  }
-  function nearestPile(n) {
-    let best = 0, bd = Infinity;
-    pileBase.forEach((p, i) => { const d = Math.hypot(p.x - n.x, p.y - n.y); if (d < bd) { bd = d; best = i; } });
-    return best;
-  }
-  function sendToBack(n) {
-    const pi = nearestPile(n);
-    const minZ = Math.min(...notes.map((m) => m.z));
-    n.el.classList.add('is-flying');
-    n.x += noteW * 0.35; n.y -= noteW * 0.2; n.rot += 14;
-    applyNote(n, { s: 1.04 });
-    setTimeout(() => {
-      n.z = minZ - 1;
-      const k = notes.filter((m) => nearestPile(m) === pi && m !== n).length;
-      n.x = pileBase[pi].x + Math.min(k, 5) * 7 - 6;
-      n.y = pileBase[pi].y + Math.min(k, 5) * 6 - 4;
-      n.rot = (Math.random() - 0.5) * 7;
-      n.fx = n.x / boardW; n.fy = n.y / boardH; n.moved = true;
-      applyNote(n);
-      setTimeout(() => n.el.classList.remove('is-flying'), 600);
-    }, reduceMotion ? 0 : 280);
-  }
-  notes.forEach((n) => {
-    const el = n.el;
-    let drag = null;
-    el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false, lx: e.clientX, vx: 0 };
-      try { el.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-      if (!drag.moved && Math.hypot(dx, dy) > 6) {
-        drag.moved = true;
-        el.classList.add('is-dragging');
-        n.peel.target = 0; kick(n.peel);
-        n.z = ++zTop;
-      }
-      if (!drag.moved) return;
-      e.preventDefault();
-      drag.vx = drag.vx * 0.7 + (e.clientX - drag.lx) * 0.3;
-      drag.lx = e.clientX;
-      n.x = clamp(drag.ox + dx, -noteW * 0.3, boardW - noteW * 0.7);
-      n.y = clamp(drag.oy + dy, -noteW * 0.3, boardH - noteW * 0.5);
-      n.rot = clamp(drag.vx * 0.9, -16, 16);
-      applyNote(n, { s: 1.04 });
-    });
-    const end = (e, cancelled) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const wasMoved = drag.moved;
-      drag = null;
-      el.classList.remove('is-dragging');
-      if (wasMoved) {
-        n.rot = (Math.random() - 0.5) * 8;
-        n.moved = true; n.fx = n.x / boardW; n.fy = n.y / boardH;
-        applyNote(n);
-      } else if (!cancelled) sendToBack(n);
-    };
-    el.addEventListener('pointerup', (e) => end(e, false));
-    el.addEventListener('pointercancel', (e) => end(e, true));
-    el.addEventListener('keydown', (e) => {
-      const stepPx = e.shiftKey ? 60 : 20;
-      const map = { ArrowLeft: [-stepPx, 0], ArrowRight: [stepPx, 0], ArrowUp: [0, -stepPx], ArrowDown: [0, stepPx] };
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sendToBack(n); return; }
-      if (map[e.key]) {
-        e.preventDefault();
-        n.z = ++zTop;
-        n.x = clamp(n.x + map[e.key][0], -noteW * 0.3, boardW - noteW * 0.7);
-        n.y = clamp(n.y + map[e.key][1], -noteW * 0.3, boardH - noteW * 0.5);
-        n.moved = true; n.fx = n.x / boardW; n.fy = n.y / boardH;
-        applyNote(n);
-      }
-    });
-  });
-
-  /* ================================================================== */
-  /* 5. NEWSLETTER CTA — rigid cube compositions that hold, then jump   */
+  /* 4. NEWSLETTER BANNER — Figma compositions that hold, then jump     */
   /* ================================================================== */
   const ctaBox = $('.cta-box');
   const ctaSvg = $('.cta-svg', ctaBox);
   const ctaPaths = $$('.cta-path', ctaBox);
   const ctaImgs = $$('.cta-img', ctaBox);
   const ctaInner = $('.cta-inner', ctaBox);
-  const CUBES_N = 10;
-  const cubes = { W: 0, H: 0, u: 60, zones: [], cur: [[], []], anim: [0, 0], timers: [0, 0], visible: false, big: null };
+  const news = { W: 0, H: 0, mode: 'd', k: 1, comp: [0, 0], cur: [NEWS[0].l, NEWS[0].r], anim: [0, 0], timers: [0, 0], visible: false };
 
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const half = (v) => Math.round(v * 2) / 2;
-  /** blocks in zone units: a = across (0 = outer box edge), s = along, w = across size, h = along size */
-  function compose(A, L) {
-    const out = [];
-    let guard = 0;
-    while (out.length < CUBES_N && guard++ < 50) {
-      let w = pick([1, 1, 1.5, 2]), h = pick([1, 1.5, 2]);
-      let a = half(Math.random() * (A - w + 0.5) - 0.5);
-      let s = out.length === 0 ? half(-0.5 - Math.random()) : half(Math.random() * (L + 0.5) - 1);
-      const len = 1 + Math.floor(Math.random() * 5);
-      for (let k = 0; k < len && out.length < CUBES_N; k++) {
-        out.push({ a, s, w, h });
-        const nw = pick([1, 1, 1.5, 2]), nh = pick([1, 1.5, 2, 2.5]);
-        s = s + h - pick([0, 0.5]);
-        const lo = a - nw + 0.5, hi = a + w - 0.5;
-        a = clamp(half(lo + Math.random() * (hi - lo)), -0.5, A - nw);
-        w = nw; h = nh;
-        if (s > L + 0.5) break;
+  function newsRects(side, rects) {
+    const { W, H, k, mode } = news;
+    return rects.map(([x, y, w, h]) => {
+      if (mode === 'd') {
+        return side === 0 ? { x: x * k, y: y * k, w: w * k, h: h * k } : { x: W - (1840 - x) * k, y: y * k, w: w * k, h: h * k };
       }
-    }
-    while (out.length < CUBES_N) out.push({ a: -1, s: half(Math.random() * L), w: 0, h: 0 });
-    return out.sort((p, q) => p.s - q.s);
-  }
-  function blockPx(z, b) {
-    const u = cubes.u;
-    if (z.axis === 'v') {
-      const x = z.outer === 'start' ? z.x + b.a * u : z.x + z.w - (b.a + b.w) * u;
-      return { x, y: z.y + b.s * u, w: b.w * u, h: b.h * u };
-    }
-    const y = z.outer === 'start' ? z.y + b.a * u : z.y + z.h - (b.a + b.w) * u;
-    return { x: z.x + b.s * u, y, w: b.h * u, h: b.w * u };
-  }
-  function renderZone(i, blocks) {
-    const z = cubes.zones[i];
-    const rects = blocks.filter((b) => b.w > 0.01 && b.h > 0.01).map((b) => blockPx(z, b));
-    ctaPaths[i].setAttribute('d', Shape.regionPath(cubes.big, rects, cubes.u * 0.26, true));
-  }
-  function layoutCubes() {
-    const W = ctaBox.clientWidth, H = ctaBox.clientHeight;
-    if (W === cubes.W && H === cubes.H) return;
-    cubes.W = W; cubes.H = H;
-    ctaSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const mobile = W < 900;
-    let A;
-    if (!mobile) {
-      cubes.u = clamp(H / 9, 44, 84);
-      A = Math.max(3, Math.round((W * 0.2) / cubes.u));
-      const zw = A * cubes.u;
-      cubes.zones = [
-        { x: 0, y: 0, w: zw, h: H, axis: 'v', outer: 'start', A, L: H / cubes.u },
-        { x: W - zw, y: 0, w: zw, h: H, axis: 'v', outer: 'end', A, L: H / cubes.u },
-      ];
-      ctaInner.style.removeProperty('--cta-pad');
-    } else {
-      cubes.u = clamp(W / 7, 40, 70);
-      A = 3;
-      const zh = A * cubes.u;
-      cubes.zones = [
-        { x: 0, y: 0, w: W, h: zh, axis: 'h', outer: 'start', A, L: W / cubes.u },
-        { x: 0, y: H - zh, w: W, h: zh, axis: 'h', outer: 'end', A, L: W / cubes.u },
-      ];
-      ctaInner.style.setProperty('--cta-pad', (zh + 32) + 'px');
-    }
-    cubes.big = { x: -4 * cubes.u, y: -4 * cubes.u, w: W + 8 * cubes.u, h: H + 8 * cubes.u };
-    cubes.zones.forEach((z, i) => {
-      const img = ctaImgs[i];
-      img.setAttribute('x', z.x - cubes.u); img.setAttribute('y', z.y - cubes.u);
-      img.setAttribute('width', z.w + 2 * cubes.u); img.setAttribute('height', z.h + 2 * cubes.u);
-      cancelAnimationFrame(cubes.anim[i]); cubes.anim[i] = 0;
-      cubes.cur[i] = compose(z.A, z.L);
-      renderZone(i, cubes.cur[i]);
+      // phone: the side compositions are turned into top / bottom strips
+      return side === 0 ? { x: y * k, y: x * k, w: h * k, h: w * k } : { x: y * k, y: H - (1840 - x) * k, w: h * k, h: w * k };
     });
   }
-  function moveZone(i) {
-    const z = cubes.zones[i];
-    if (!z) return;
-    const from = cubes.cur[i], to = compose(z.A, z.L);
+  function renderNews(side, rects) {
+    const big = { x: -400, y: -400, w: news.W + 800, h: news.H + 800 };
+    ctaPaths[side].setAttribute('d', Shape.regionPath(big, newsRects(side, rects), 20 * news.k, true));
+  }
+  function layoutNews() {
+    const mode = window.innerWidth < 900 ? 'm' : 'd';
+    news.mode = mode;
+    if (mode === 'm') {
+      const W = ctaBox.clientWidth;
+      const k = W / 720;
+      const depthL = Math.max(...NEWS.flatMap((c) => c.l.map((r) => r[0] + r[2]))) * k;
+      const depthR = Math.max(...NEWS.flatMap((c) => c.r.map((r) => 1840 - r[0]))) * k;
+      ctaInner.style.setProperty('--cta-pad', '0px');
+      ctaInner.style.paddingTop = (depthL + 24) + 'px';
+      ctaInner.style.paddingBottom = (depthR + 24) + 'px';
+      news.k = k;
+    } else {
+      ctaInner.style.paddingTop = ctaInner.style.paddingBottom = '';
+    }
+    const W = ctaBox.clientWidth, H = ctaBox.clientHeight;
+    news.W = W; news.H = H;
+    if (mode === 'd') news.k = H / 720;
+    ctaSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const zoneW = mode === 'd' ? 480 * news.k : W, zoneH = mode === 'd' ? H : 480 * news.k;
+    ctaImgs.forEach((img, i) => {
+      const zx = mode === 'd' ? (i === 0 ? 0 : W - zoneW) : 0;
+      const zy = mode === 'd' ? 0 : (i === 0 ? 0 : H - zoneH);
+      img.setAttribute('x', zx); img.setAttribute('y', zy);
+      img.setAttribute('width', zoneW); img.setAttribute('height', zoneH);
+    });
+    [0, 1].forEach((side) => { cancelAnimationFrame(news.anim[side]); news.anim[side] = 0; renderNews(side, news.cur[side]); });
+  }
+  function moveNews(side) {
+    let next = Math.floor(Math.random() * NEWS.length);
+    if (next === news.comp[side]) next = (next + 1) % NEWS.length;
+    news.comp[side] = next;
+    const from = news.cur[side], to = side === 0 ? NEWS[next].l : NEWS[next].r;
     const t0 = performance.now(), D = CONFIG.cubesMove, n = from.length;
     const step = (now) => {
       const t = clamp((now - t0) / D, 0, 1);
-      const blocks = from.map((b, k) => {
-        const tk = easeIO(clamp((t - 0.035 * k) / (1 - 0.035 * (n - 1)), 0, 1));
-        const c = to[k];
-        return { a: lerp(b.a, c.a, tk), s: lerp(b.s, c.s, tk), w: lerp(b.w, c.w, tk), h: lerp(b.h, c.h, tk) };
-      });
-      renderZone(i, blocks);
-      if (t < 1) cubes.anim[i] = requestAnimationFrame(step);
-      else { cubes.anim[i] = 0; cubes.cur[i] = to; }
+      const lag = 0.045;   // each cube starts a little later; soft sine ease → no snapping
+      const rects = from.map((r, j) => lerpRect(r, to[j], easeSine(clamp((t - lag * j) / (1 - lag * (n - 1)), 0, 1))));
+      renderNews(side, rects);
+      if (t < 1) news.anim[side] = requestAnimationFrame(step);
+      else { news.anim[side] = 0; news.cur[side] = to; }
     };
-    cubes.anim[i] = requestAnimationFrame(step);
+    news.anim[side] = requestAnimationFrame(step);
   }
-  function cubesCycle(i, delay) {
-    clearTimeout(cubes.timers[i]);
+  function newsCycle(side, delay) {
+    clearTimeout(news.timers[side]);
     if (reduceMotion) return;
-    cubes.timers[i] = setTimeout(() => {
-      if (cubes.visible && !document.hidden && !cubes.anim[i]) moveZone(i);
-      cubesCycle(i, CONFIG.cubesHold + CONFIG.cubesMove);
+    news.timers[side] = setTimeout(() => {
+      if (news.visible && !document.hidden && !news.anim[side]) moveNews(side);
+      newsCycle(side, CONFIG.cubesHold + CONFIG.cubesMove);
     }, delay);
   }
-  new IntersectionObserver((es) => { cubes.visible = es[0].isIntersecting; }, { rootMargin: '80px' }).observe(ctaBox);
+  new IntersectionObserver((es) => { news.visible = es[0].isIntersecting; }, { rootMargin: '80px' }).observe(ctaBox);
+
+  /* split text: characters rise one by one out of a word mask (GSAP-style).
+     Pills (.pill) stay in the flow; their photo slides in from a side (top / left / bottom / right in turn). */
+  const PILL_SIDES = ['t', 'l', 'b', 'r'];
+  function splitChars(el) {
+    const label = el.textContent.replace(/\s+/g, ' ').trim();
+    const inner = document.createElement('span');
+    inner.className = 'sc';
+    inner.setAttribute('aria-hidden', 'true');
+    let i = 0, pills = 0;
+    Array.from(el.childNodes).forEach((n) => {
+      if (n.nodeName === 'BR') { inner.appendChild(document.createElement('br')); return; }
+      if (n.nodeType === 1 && n.classList.contains('pill')) {
+        const pill = n.cloneNode(false);
+        const img = document.createElement('span');
+        img.className = 'pill-img';
+        img.style.backgroundImage = n.style.backgroundImage;
+        pill.style.backgroundImage = '';
+        pill.classList.add('pill--' + PILL_SIDES[pills++ % PILL_SIDES.length]);
+        pill.style.setProperty('--i', i);
+        pill.appendChild(img);
+        inner.appendChild(pill);
+        i += 3;                       // a short beat around each photo
+        return;
+      }
+      const words = n.textContent.replace(/[ \t\n\r\f]+/g, ' ').split(' ');   // not \s: that would eat &nbsp;
+      words.forEach((w, wi) => {
+        if (w) {
+          // keep "a&nbsp;to" together: split on regular spaces only, nbsp stays inside the word
+          const ws = document.createElement('span');
+          ws.className = 'sc-w';
+          Array.from(w).forEach((ch) => {
+            const c = document.createElement('span');
+            c.className = 'sc-c'; c.textContent = ch; c.style.setProperty('--i', i++);
+            ws.appendChild(c);
+          });
+          inner.appendChild(ws);
+        }
+        if (wi < words.length - 1) inner.appendChild(document.createTextNode(' '));
+      });
+    });
+    el.textContent = '';
+    const sr = document.createElement('span');
+    sr.className = 'sr-only'; sr.textContent = label;
+    el.appendChild(sr);
+    el.appendChild(inner);
+    el.classList.add('is-split');
+  }
+  const ctaTitle = $('.cta-title');
+  if (ctaTitle && !reduceMotion) {
+    splitChars(ctaTitle);
+    const titleIO = new IntersectionObserver((es) => {
+      es.forEach((en) => {
+        if (en.intersectionRatio >= 0.6) { ctaTitle.classList.add('is-in'); titleIO.disconnect(); }   // plays only once
+      });
+    }, { threshold: [0, 0.6] });
+    titleIO.observe(ctaTitle);
+  }
+
+  /* about section: split texts + the 2033 bar */
+  const mise = $('.mise');
+  const miseHl = $('.mise-hl', mise);
+  const splitEls = $$('[data-split]');
+  if (!reduceMotion) {
+    splitEls.forEach(splitChars);
+    const splitIO = new IntersectionObserver((es) => {
+      es.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        splitIO.unobserve(en.target);
+      });
+    }, { threshold: 0.3 });
+    splitEls.filter((el) => !mise.contains(el)).forEach((el) => splitIO.observe(el));
+    // the 2033 row reveals as one (bar draws in, digits rise, side text follows)
+    const miseIO = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      mise.classList.add('is-in');
+      $$('[data-split]', mise).forEach((el) => el.classList.add('is-in'));
+      miseIO.disconnect();
+    }, { threshold: 0.4 });
+    miseIO.observe(mise);
+  }
+
+  /* the bar keeps growing with scroll until it reaches the right side of the screen */
+  const miseYear = $('.mise-year', mise);
+  let miseRaf = 0;
+  function miseBar() {
+    miseRaf = 0;
+    const r = miseYear.getBoundingClientRect();
+    const vh = window.innerHeight, vw = root.clientWidth;
+    if (r.bottom < -200 || r.top > vh + 200) return;
+    const base = r.width;
+    const margin = clamp(vw * 0.0208, 16, 40);              // = --frame-m
+    const max = Math.max(base, vw - margin - r.left);       // grow all the way to the right side of the screen
+    // 0 once the row has entered (lower third of the screen) … 1 when it reaches the top
+    const p = clamp((vh * 0.7 - r.top) / (vh * 0.7), 0, 1);
+    miseHl.style.width = (base + (max - base) * p).toFixed(1) + 'px';
+  }
+  const kickMise = () => { if (!miseRaf) miseRaf = requestAnimationFrame(miseBar); };
+  window.addEventListener('scroll', kickMise, { passive: true });
+  window.addEventListener('resize', kickMise);
+  kickMise();
 
   /* ================================================================== */
-  /* 6. FOOTER — letters that move away from the cursor                 */
+  /* 5. STICKER BOARD — drag the stickers from the stack onto the board */
   /* ================================================================== */
-  const fw = $('.footer-word');
-  const text = fw.textContent.trim();
-  fw.textContent = '';
-  const letters = Array.from(text).map((ch) => {
-    const s = document.createElement('span');
-    s.textContent = ch; s.setAttribute('aria-hidden', 'true');
-    fw.appendChild(s);
-    return { el: s, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, cx: 0, cy: 0 };
+  const prep = $('.prep');
+  const stage = $('.prep-stage', prep);
+  const board = $('.prep-board', prep);
+  const stackEl = $('.prep-stack', prep);
+  const prepInfo = $('.prep-info', prep);
+  const slots = STEPS.map(() => { const d = document.createElement('div'); d.className = 'prep-slot'; board.appendChild(d); return d; });
+  const stackSlot = document.createElement('div'); stackSlot.className = 'prep-slot'; stackEl.appendChild(stackSlot);
+  const cards = STEPS.map((step, i) => {
+    const el = document.createElement('div');
+    el.className = 'pcard';
+    el.style.setProperty('--c', CARD_COLORS[i % CARD_COLORS.length]);
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${String(i + 1).padStart(2, '0')} ${step.title}`);
+    el.innerHTML = `<div class="pcard-face"><p class="pcard-num">${String(i + 1).padStart(2, '0')}</p><p class="pcard-title">${step.title}</p></div><span class="st-flap"></span>`;
+    stage.appendChild(el);
+    const card = { el, i, step, slot: -1, x: 0, y: 0, rot: (i % 2 ? 1 : -1) * (1 + i * 0.7), peel: makePeel($('.pcard-face', el), $('.st-flap', el), { r: 20, corner: 'br' }) };
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !el.classList.contains('is-dragging')) { card.peel.target = 30; kick(card.peel); } });
+    el.addEventListener('pointerleave', () => { card.peel.target = 0; kick(card.peel); });
+    return card;
   });
-  const fm = { x: -1e4, y: -1e4, active: false };
-  let fwRaf = 0, fwVisible = false, fwFont = 100;
+  const pg = { desktop: true, ss: 307, gap: 76, k: 1, slotPos: [], stackPos: { x: 0, y: 0 }, z: 10 };
 
-  function fitFooter() {
-    fw.style.fontSize = '100px';
-    letters.forEach((l) => { l.el.style.transform = ''; });
-    const natural = letters.reduce((a, l) => a + l.el.offsetWidth, 0);
-    const cs = getComputedStyle(fw);
-    const avail = fw.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    fwFont = 100 * (avail / natural) * 0.995;
-    fw.style.fontSize = fwFont.toFixed(2) + 'px';
-    const r = fw.getBoundingClientRect();
-    letters.forEach((l) => {
-      const b = l.el.getBoundingClientRect();
-      l.cx = b.left - r.left + b.width / 2; l.cy = b.top - r.top + b.height * 0.55;
+  function applyCard(c, extra) {
+    const st = c.el.style;
+    st.setProperty('--x', c.x.toFixed(1) + 'px');
+    st.setProperty('--y', c.y.toFixed(1) + 'px');
+    st.setProperty('--rot', c.rot.toFixed(2) + 'deg');
+    st.setProperty('--s', extra && extra.s ? extra.s : 1);
+  }
+  function topCard() { return cards.find((c) => c.slot < 0); }
+  function layoutPrep() {
+    pg.desktop = window.innerWidth >= 1024 && finePointer.matches;
+    prep.classList.toggle('is-static', !pg.desktop);
+    cards.forEach((c) => { c.peel.r = 20 * (pg.desktop ? pg.k : 1); });
+    if (!pg.desktop) {
+      stage.style.height = '';
+      cards.forEach((c) => { c.el.classList.remove('is-top'); c.el.classList.add('is-placed'); c.el.style.zIndex = ''; c.el.style.setProperty('--rot', c.rot * 0.5 + 'deg'); });
+      return;
+    }
+    const sw = stage.clientWidth;
+    pg.k = sw / 1840;
+    pg.gap = 76 * pg.k;
+    pg.ss = (sw - 4 * pg.gap) / 5;
+    stage.style.setProperty('--ss', pg.ss.toFixed(1) + 'px');
+    stage.style.setProperty('--sr', (20 * pg.k).toFixed(1) + 'px');
+    stage.style.height = (440 * pg.k + pg.ss).toFixed(1) + 'px';
+    pg.slotPos = slots.map((s, j) => {
+      const p = { x: j * (pg.ss + pg.gap), y: 0 };
+      Object.assign(s.style, { left: p.x + 'px', top: '0px', width: pg.ss + 'px', height: pg.ss + 'px' });
+      return p;
+    });
+    pg.stackPos = { x: 2 * (pg.ss + pg.gap), y: 440 * pg.k };
+    Object.assign(stackSlot.style, { left: pg.stackPos.x + 'px', top: pg.stackPos.y + 'px', width: pg.ss + 'px', height: pg.ss + 'px' });
+    placeCards();
+  }
+  function placeCards() {
+    let depth = 0;
+    const top = topCard();
+    cards.forEach((c) => {
+      c.el.classList.toggle('is-top', c === top);
+      c.el.classList.toggle('is-placed', c.slot >= 0);
+      if (c.slot >= 0) {
+        c.x = pg.slotPos[c.slot].x; c.y = pg.slotPos[c.slot].y;
+      } else {
+        // stack: first unplaced on top, the rest peek out underneath
+        c.x = pg.stackPos.x + depth * 5 * pg.k; c.y = pg.stackPos.y + depth * 6 * pg.k;
+        c.el.style.zIndex = 50 - depth;
+        depth++;
+      }
+      applyCard(c);
     });
   }
-  function footerStep() {
+  function nearestFreeSlot(c) {
+    const cx = c.x + pg.ss / 2, cy = c.y + pg.ss / 2;
+    let best = -1, bd = Infinity;
+    pg.slotPos.forEach((p, j) => {
+      if (cards.some((o) => o.slot === j)) return;
+      const d = Math.hypot(p.x + pg.ss / 2 - cx, p.y + pg.ss / 2 - cy);
+      if (d < bd) { bd = d; best = j; }
+    });
+    return bd < pg.ss * 0.75 ? best : -1;
+  }
+  function stick(c, j) {
+    c.slot = j;
+    c.rot = (Math.random() - 0.5) * 8;
+    c.el.style.zIndex = ++pg.z;
+    c.x = pg.slotPos[j].x; c.y = pg.slotPos[j].y;
+    applyCard(c, { s: 1.05 });
+    setTimeout(() => applyCard(c), 160);
+    placeCards();
+  }
+  cards.forEach((c) => {
+    const el = c.el;
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !pg.desktop) return;
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false, lx: e.clientX, vx: 0 };
+      try { el.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id || c !== topCard()) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.hypot(dx, dy) > 6) {
+        drag.moved = true;
+        el.classList.add('is-dragging');
+        el.style.zIndex = ++pg.z + 100;
+        c.peel.target = 0; kick(c.peel);
+      }
+      if (!drag.moved) return;
+      drag.vx = drag.vx * 0.7 + (e.clientX - drag.lx) * 0.3; drag.lx = e.clientX;
+      c.x = drag.ox + dx; c.y = drag.oy + dy;
+      c.rot = clamp(drag.vx * 0.9, -14, 14);
+      applyCard(c, { s: 1.04 });
+      const j = nearestFreeSlot(c);
+      slots.forEach((s, q) => s.classList.toggle('is-target', q === j));
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      el.classList.remove('is-dragging');
+      slots.forEach((s) => s.classList.remove('is-target'));
+      if (moved) {
+        const j = nearestFreeSlot(c);
+        if (j >= 0) stick(c, j);
+        else { c.rot = (Math.random() - 0.5) * 4; placeCards(); }
+      } else if (c.slot >= 0) {
+        openInfo(c);
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', () => { if (!pg.desktop) openInfo(c); });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!pg.desktop || c.slot >= 0) { openInfo(c); return; }
+      if (c === topCard()) { const j = pg.slotPos.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (j >= 0) stick(c, j); }
+    });
+  });
+
+  let infoCard = null;
+  function openInfo(c) {
+    infoCard = c;
+    const s = c.step;
+    prepInfo.innerHTML =
+      `<div class="prep-info-backdrop" data-action="close-info"></div>` +
+      `<div class="pinfo" role="dialog" aria-modal="true" aria-label="${s.title}" tabindex="-1" style="--c:${CARD_COLORS[c.i % CARD_COLORS.length]}">` +
+      `<button class="text-btn pinfo-close" type="button" data-action="close-info">Zavřít</button>` +
+      `<p class="pinfo-num">${String(c.i + 1).padStart(2, '0')}</p>` +
+      `<p class="pinfo-title">${s.title}</p><p class="pinfo-text">${s.text}</p>` +
+      (s.link ? `<button class="sticker sticker--c" type="button" data-action="magazine" data-label="Číst magazín"></button>` : '') +
+      `</div>`;
+    prepInfo.hidden = false;
+    $$('.sticker', prepInfo).forEach(enhanceSticker);
+    const box = $('.pinfo', prepInfo);
+    // grow out of the sticker
+    const a = c.el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.style.transition = 'none';
+    box.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}) rotate(${c.rot}deg)`;
+    c.el.style.visibility = 'hidden';
+    if (lenis) lenis.stop();
+    raf2(() => { box.style.transition = ''; box.style.transform = ''; prepInfo.classList.add('is-open'); });
+    setTimeout(() => box.focus({ preventScroll: true }), 300);
+  }
+  function closeInfo() {
+    if (prepInfo.hidden || !infoCard) return;
+    const c = infoCard; infoCard = null;
+    const box = $('.pinfo', prepInfo);
+    const a = c.el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}) rotate(${c.rot}deg)`;
+    prepInfo.classList.remove('is-open');
+    setTimeout(() => {
+      prepInfo.hidden = true; prepInfo.innerHTML = '';
+      c.el.style.visibility = '';
+      if (lenis) lenis.start();
+      c.el.focus({ preventScroll: true });
+    }, reduceMotion ? 10 : 480);
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !prepInfo.hidden) closeInfo(); });
+
+  /* ================================================================== */
+  /* 6. FOOTER — the wordmark is a metaball; a rounded square follows    */
+  /*    the cursor and melts into the letters                            */
+  /* ================================================================== */
+  const footWord = $('.footer-word');
+  const footSvg = $('.footer-svg');
+  const footText = $('.footer-text');
+  const footCur = $('.footer-cursor');
+  const fc = { x: 0, y: 0, s: 0, tx: 0, ty: 0, ts: 0, visible: false, raf: 0 };
+  const FOOT_S = 150;          // cursor blob size (in wordmark units; the letters are 650 high)
+  const FOOT_R = 650 * 0.8;    // how far from the cursor the letters react
+  const FOOT_PUSH = 650 * 0.16; // how far they move away
+  const footGoo = $('.footer-goo');
+  const fm = { x: 0, y: 0, active: false };
+  let letters = [];
+  function layoutFooter() {
+    footText.style.display = '';
+    const bb = footText.getBBox();
+    const fsz = 650;
+    const padX = 30;
+    const top = -0.86 * fsz, bottom = 0.24 * fsz;
+    footSvg.setAttribute('viewBox', `${(bb.x - padX).toFixed(1)} ${top.toFixed(1)} ${(bb.width + 2 * padX).toFixed(1)} ${(bottom - top).toFixed(1)}`);
+    // split the wordmark into letters (positions measured from the whole word, so kerning stays)
+    letters.forEach((l) => l.el.remove());
+    const chars = Array.from(footText.textContent);
+    letters = chars.map((ch, i) => {
+      const t = document.createElementNS(SVGNS, 'text');
+      t.setAttribute('class', 'footer-text');
+      const sp = footText.getStartPositionOfChar(i);
+      const ex = footText.getExtentOfChar(i);
+      t.setAttribute('x', sp.x.toFixed(1)); t.setAttribute('y', sp.y.toFixed(1));
+      t.style.letterSpacing = '0';
+      t.textContent = ch;
+      footGoo.insertBefore(t, footCur);
+      return { el: t, cx: ex.x + ex.width / 2, cy: ex.y + ex.height * 0.55, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 };
+    });
+    footText.style.display = 'none';
+  }
+  function footLoop() {
+    fc.raf = 0;
     let moving = false;
-    const R = fwFont * 0.8, push = fwFont * 0.16;
+    // letters move away from the cursor (springy, like the first version)
     letters.forEach((l) => {
       let tx = 0, ty = 0, tr = 0;
       if (fm.active) {
         const dx = l.cx - fm.x, dy = l.cy - fm.y;
         const d = Math.hypot(dx, dy) || 1;
-        if (d < R) {
-          const f = Math.pow(1 - d / R, 1.6) * push;
+        if (d < FOOT_R) {
+          const f = Math.pow(1 - d / FOOT_R, 1.6) * FOOT_PUSH;
           tx = (dx / d) * f; ty = (dy / d) * f; tr = (dx / d) * f * 0.09;
         }
       }
@@ -1206,21 +1584,114 @@
       l.vy = (l.vy + (ty - l.y) * 0.09) * 0.8;
       l.vr = (l.vr + (tr - l.r) * 0.09) * 0.8;
       l.x += l.vx; l.y += l.vy; l.r += l.vr;
-      if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.x) + Math.abs(l.y) > 0.05) moving = true;
-      l.el.style.transform = `translate(${l.x.toFixed(2)}px, ${l.y.toFixed(2)}px) rotate(${l.r.toFixed(2)}deg)`;
+      if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.vr) + Math.abs(l.x - tx) + Math.abs(l.y - ty) > 0.05) moving = true;
+      l.el.setAttribute('transform', `translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(2)} ${l.cx.toFixed(1)} ${l.cy.toFixed(1)})`);
     });
-    if ((moving || fm.active) && fwVisible) fwRaf = requestAnimationFrame(footerStep); else fwRaf = 0;
+    // the blob under the cursor
+    if (fc.s < 0.5 && fc.ts > 0) { fc.x = fc.tx; fc.y = fc.ty; }
+    fc.x += (fc.tx - fc.x) * 0.3; fc.y += (fc.ty - fc.y) * 0.3; fc.s += (fc.ts - fc.s) * 0.2;
+    const s = fc.s < 1 ? 0 : fc.s;
+    footCur.setAttribute('x', (fc.x - s / 2).toFixed(1)); footCur.setAttribute('y', (fc.y - s / 2).toFixed(1));
+    footCur.setAttribute('width', s.toFixed(1)); footCur.setAttribute('height', s.toFixed(1));
+    footCur.setAttribute('rx', (s * 0.3).toFixed(1));
+    if (Math.abs(fc.tx - fc.x) > 0.3 || Math.abs(fc.ty - fc.y) > 0.3 || Math.abs(fc.ts - fc.s) > 0.3) moving = true;
+    if (moving && fc.visible) fc.raf = requestAnimationFrame(footLoop);
   }
-  function footerPointer(e) {
-    if (reduceMotion) return;
-    const r = fw.getBoundingClientRect();
-    fm.x = e.clientX - r.left; fm.y = e.clientY - r.top; fm.active = true;
-    if (!fwRaf) fwRaf = requestAnimationFrame(footerStep);
+  function kickFoot() { if (!fc.raf) fc.raf = requestAnimationFrame(footLoop); }
+  new IntersectionObserver((es) => { fc.visible = es[0].isIntersecting; if (fc.visible) kickFoot(); }).observe(footWord);
+  const footer = $('.footer');
+  footer.addEventListener('pointermove', (e) => {
+    if (reduceMotion || e.pointerType !== 'mouse') return;
+    const m = footSvg.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    fm.x = p.x; fm.y = p.y; fm.active = true;
+    // blob only over the wordmark itself
+    const r = footWord.getBoundingClientRect();
+    const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    fc.tx = p.x; fc.ty = p.y; fc.ts = over ? FOOT_S : 0;
+    kickFoot();
+  });
+  footer.addEventListener('pointerleave', () => { fm.active = false; fc.ts = 0; kickFoot(); });
+
+  /* ================================================================== */
+  /* NAV LOGO — same goo wordmark as the footer, at header size: a blob  */
+  /*    follows the cursor over the logo and the letters lean away       */
+  /* ================================================================== */
+  const logo = $('.logo');
+  const logoSvg = $('.logo-svg', logo);
+  const logoText = $('.logo-text', logo);
+  const logoCur = $('.logo-cursor', logo);
+  const logoGoo = $('.logo-goo', logo);
+  const LOGO_S = 340;            // blob size (wordmark units, letters are 650 high)
+  const LOGO_R = 650 * 0.9;      // reach of the letter push
+  const LOGO_PUSH = 650 * 0.14;
+  const lg = { x: 0, y: 0, s: 0, tx: 0, ty: 0, ts: 0, mx: 0, my: 0, active: false, raf: 0, letters: [] };
+  function layoutLogo() {
+    logoText.style.display = '';
+    const bb = logoText.getBBox();
+    if (!bb.width) return;
+    const fsz = 650, padX = 30, top = -0.86 * fsz, bottom = 0.24 * fsz;
+    const vw = bb.width + 2 * padX, vh = bottom - top;
+    logoSvg.setAttribute('viewBox', `${(bb.x - padX).toFixed(1)} ${top.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+    logoSvg.style.width = (vw / vh * 1.1).toFixed(4) + 'em';
+    lg.letters.forEach((l) => l.el.remove());
+    lg.letters = Array.from(logoText.textContent).map((ch, i) => {
+      const t = document.createElementNS(SVGNS, 'text');
+      t.setAttribute('class', 'logo-text');
+      const sp = logoText.getStartPositionOfChar(i), ex = logoText.getExtentOfChar(i);
+      t.setAttribute('x', sp.x.toFixed(1)); t.setAttribute('y', sp.y.toFixed(1));
+      t.style.letterSpacing = '0';
+      t.textContent = ch;
+      logoGoo.insertBefore(t, logoCur);
+      return { el: t, cx: ex.x + ex.width / 2, cy: ex.y + ex.height * 0.55, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 };
+    });
+    logoText.style.display = 'none';
   }
-  $('.footer').addEventListener('pointermove', footerPointer);
-  $('.footer').addEventListener('pointerdown', footerPointer);
-  $('.footer').addEventListener('pointerleave', () => { fm.active = false; if (!fwRaf) fwRaf = requestAnimationFrame(footerStep); });
-  new IntersectionObserver((es) => { fwVisible = es[0].isIntersecting; }).observe(fw);
+  function logoLoop() {
+    lg.raf = 0;
+    let moving = false;
+    lg.letters.forEach((l) => {
+      let tx = 0, ty = 0, tr = 0;
+      if (lg.active) {
+        const dx = l.cx - lg.mx, dy = l.cy - lg.my, d = Math.hypot(dx, dy) || 1;
+        if (d < LOGO_R) {
+          const f = Math.pow(1 - d / LOGO_R, 1.6) * LOGO_PUSH;
+          tx = (dx / d) * f; ty = (dy / d) * f; tr = (dx / d) * f * 0.09;
+        }
+      }
+      l.vx = (l.vx + (tx - l.x) * 0.09) * 0.8;
+      l.vy = (l.vy + (ty - l.y) * 0.09) * 0.8;
+      l.vr = (l.vr + (tr - l.r) * 0.09) * 0.8;
+      l.x += l.vx; l.y += l.vy; l.r += l.vr;
+      if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(l.vr) + Math.abs(l.x - tx) + Math.abs(l.y - ty) > 0.05) moving = true;
+      l.el.setAttribute('transform', `translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(2)} ${l.cx.toFixed(1)} ${l.cy.toFixed(1)})`);
+    });
+    if (lg.s < 0.5 && lg.ts > 0) { lg.x = lg.tx; lg.y = lg.ty; }
+    lg.x += (lg.tx - lg.x) * 0.3; lg.y += (lg.ty - lg.y) * 0.3; lg.s += (lg.ts - lg.s) * 0.2;
+    const s = lg.s < 1 ? 0 : lg.s;
+    logoCur.setAttribute('x', (lg.x - s / 2).toFixed(1)); logoCur.setAttribute('y', (lg.y - s / 2).toFixed(1));
+    logoCur.setAttribute('width', s.toFixed(1)); logoCur.setAttribute('height', s.toFixed(1));
+    logoCur.setAttribute('rx', (s * 0.3).toFixed(1));
+    if (Math.abs(lg.tx - lg.x) > 0.3 || Math.abs(lg.ty - lg.y) > 0.3 || Math.abs(lg.ts - lg.s) > 0.3) moving = true;
+    if (moving) lg.raf = requestAnimationFrame(logoLoop);
+  }
+  const kickLogo = () => { if (!lg.raf) lg.raf = requestAnimationFrame(logoLoop); };
+  window.addEventListener('pointermove', (e) => {
+    if (reduceMotion || e.pointerType !== 'mouse') return;
+    const r = logo.getBoundingClientRect();
+    const near = 28;
+    const inReach = e.clientX > r.left - near && e.clientX < r.right + near && e.clientY > r.top - near && e.clientY < r.bottom + near;
+    if (!inReach) { if (lg.active || lg.ts) { lg.active = false; lg.ts = 0; kickLogo(); } return; }
+    const m = logoSvg.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    lg.mx = p.x; lg.my = p.y; lg.active = true;
+    lg.tx = p.x; lg.ty = p.y; lg.ts = over ? LOGO_S : 0;
+    kickLogo();
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { lg.active = false; lg.ts = 0; kickLogo(); });
 
   /* ================================================================== */
   /* Boot + resize                                                      */
@@ -1232,30 +1703,33 @@
     lastW = w; lastH = h;
     if (follow.hidden) {
       toggleBtn.style.minWidth = '';
+      relayoutStickers();
       toggleBtn.style.minWidth = toggleBtn.offsetWidth + 'px';
     }
-    measureMetrics();
     layoutHero();
     lineEls.forEach(splitLines);
     layoutFilm();
-    layoutBoard();
-    layoutCubes();
-    fitFooter();
+    layoutNews();
+    layoutPrep();
+    layoutFooter();
+    layoutLogo();
+    relayoutStickers();
     if (!follow.hidden) drawHighlights();
   }
   function boot() {
     layoutAll(true);
     sets[0].el.classList.add('is-in');
     setActive(0);
+    setTab(0);
     scheduleNext();
-    cubesCycle(0, CONFIG.cubesHold);
-    cubesCycle(1, CONFIG.cubesHold + 500);
+    newsCycle(0, CONFIG.cubesHold);
+    newsCycle(1, CONFIG.cubesHold + 500);
     root.classList.add('is-ready');
   }
   window.addEventListener('resize', debounce(() => layoutAll(false), 120));
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(boot);
-    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); cubes.W = 0; layoutAll(true); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lineEls.forEach((it) => { it.w = 0; }); sets.forEach((s) => { s.mode = ''; }); layoutAll(true); });
   } else {
     window.addEventListener('load', boot);
   }

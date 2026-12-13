@@ -11,6 +11,7 @@ with any static server (e.g. VS Code "Live Server").
     (the Vydržte. key-visual logic: the photo fills the shape, text sits in the cut-outs)
   - `regionPath(..., union=true)` → union of rects with the same rounded corners — used for the
     newsletter cube compositions and the blue title highlights on the paper overlay
+- `js/vendor/lenis.min.js` — Lenis smooth scroll (MIT), local copy so it also works offline
 - `js/app.js` — everything interactive (hero morph, sticky-note buttons, film, note wall, CTA, footer, form)
 - `assets/img/` — web-sized renders from `Podklady/VLF_Nove_Vizualizace_2026`
 
@@ -27,6 +28,9 @@ with any static server (e.g. VS Code "Live Server").
 Every button is a flat sticker: `<button class="sticker" data-label="Sledovat|projekt">`.
 The `|` splits the label into the dark part and the coloured part; a label without `|` is one colour.
 
+## Smooth scroll
+Tuned in `js/app.js` (`new Lenis({ lerp: 0.14 })`). Higher lerp = snappier, lower = floatier. Turned off for people with "reduce motion" enabled.
+
 ## Hero compositions
 `HERO` array in `js/app.js`. Each preset = background colour, image, headline lines and sub text.
 Each line is `['text', position]`, where position 0 = left edge, 1 = right edge (anything in between works).
@@ -42,3 +46,17 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
   (should contain the fund's IČO, address and contact for GDPR requests).
 - Connect the real newsletter endpoint and set up double opt-in in the mailing tool
   (the success message already tells people to confirm via e-mail).
+
+## Update — Figma "Vydržte MCP" (Nov 2026)
+- Hero rebuilt from the 5 Figma layouts (`HERO` in `js/app.js`: desktop lines use the exact Figma
+  positions at 1920×1080 and scale with the screen; `m` = phone/tablet-portrait layout).
+  The Jazz/Tanec/… switches are part of the photo shape — the active one is a tab of it.
+  No zoom on the photo. Headline text sits *under* the photo, so it only shows inside its cut-out.
+- Scroll icon: desktop with a mouse only (hidden on tablet/phone).
+- Video: Figma frame + rotated pink sticker with a play icon; no hover zoom.
+- Newsletter banner: the 3 Figma compositions + 2 mirrored ones (`NEWS` in `js/app.js`).
+- Sticker board (`STEPS` in `js/app.js`): drag the top sticker from the stack onto the board,
+  click a placed sticker for more info. Desktop with a mouse only; elsewhere it's a simple grid.
+  The magazine link is `CONFIG.magazineUrl`.
+- Buttons and the footer wordmark are metaballs: a small rounded square follows the cursor and melts
+  into them (SVG "goo" filter). When a button peels off it keeps that shape.

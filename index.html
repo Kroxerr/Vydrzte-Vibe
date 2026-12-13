@@ -5,30 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Vydržte. — Vltavská filharmonie 2033</title>
   <meta name="description" content="Vltavská filharmonie otevře v roce 2033. Kampaň Vydržte. Sledujte projekt a dostávejte novinky.">
-  <meta name="theme-color" content="#A4D2B3">
+  <meta name="theme-color" content="#F0B429">
 
   <!-- General Sans (Fontshare). Pokud vložíte vlastní soubory do assets/fonts, použijí se přednostně (viz css/style.css). -->
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=swap">
   <link rel="stylesheet" href="css/style.css">
 
-  <link rel="preload" as="image" href="assets/img/hero-jazz.jpg">
+  <link rel="preload" as="image" href="assets/img/hero-voda.jpg">
 </head>
 <body>
   <a class="skip" href="#o-kampani">Přeskočit na obsah</a>
 
-  <!-- ============ TOP BAR: two sticker buttons ============ -->
+  <!-- ============ TOP BAR ============ -->
   <header class="topbar">
-    <button class="sticker sticker--a" type="button" data-action="top" data-label="Vydržte."></button>
-    <button class="sticker sticker--b" type="button" data-action="toggle-follow" data-label="Sledovat|projekt"
+    <a class="logo" href="#top" data-action="top" aria-label="Vydržte.cz">
+      <svg class="logo-svg" viewBox="0 -559 3400 715" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="logoGoo" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="b"/>
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/>
+          </filter>
+        </defs>
+        <g class="logo-goo" filter="url(#logoGoo)">
+          <text class="logo-text" x="0" y="0">Vydržte.cz</text>
+          <rect class="logo-cursor" x="0" y="0" width="0" height="0"/>
+        </g>
+      </svg>
+    </a>
+    <button class="sticker sticker--head" type="button" data-action="toggle-follow" data-label="Sledujte projekt"
             aria-controls="follow" aria-expanded="false"></button>
   </header>
 
   <main>
-    <!-- ============ 1. HERO ============ -->
-    <section class="hero" id="top" data-bg="hero" aria-labelledby="hero-title">
+    <!-- ============ 1. HERO — the photo is one morphing shape, the text sits in its cut-outs ============ -->
+    <section class="hero" id="top" data-color="hero" aria-labelledby="hero-title">
       <h1 id="hero-title" class="sr-only">Vydržte. Vltavská filharmonie v Praze otevře v roce 2033.</h1>
-      <nav class="hero-tabs" aria-label="Kompozice"></nav>
+      <div class="hero-text" aria-hidden="true"></div>
       <svg class="hero-svg" aria-hidden="true" focusable="false">
         <defs>
           <clipPath id="heroClip" clipPathUnits="userSpaceOnUse"><path class="hero-path" d=""/></clipPath>
@@ -38,82 +51,69 @@
           <g class="hero-imgs"></g>
         </g>
       </svg>
-      <div class="hero-text" aria-hidden="true"></div>
+      <nav class="hero-tabs" aria-label="Kompozice"></nav>
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
+        <span class="scroll-arrows"><i></i><i></i><i></i></span>
+      </div>
     </section>
 
     <!-- ============ 2. O KAMPANI ============ -->
-    <section class="about" id="o-kampani" data-bg="#FFDAC1" aria-label="O kampani">
+    <section class="about" id="o-kampani" data-color="#FFA66B" aria-label="O kampani">
+      <!-- Figma "Mise": 2033 on a highlight bar that draws in on enter and keeps growing to the right on scroll -->
+      <div class="mise">
+        <p class="mise-year"><span class="mise-hl" aria-hidden="true"></span><span class="mise-num" data-split>2033</span></p>
+        <p class="mise-side" data-split>Vltavská filharmonie se bude otevírat za 7 let a&nbsp;to si nechcete nechat ujít.</p>
+      </div>
       <div class="wrap">
-        <p class="about-lead" data-lines>
-          Jsou věci, které si rozhodně nechceme nechat ujít.
+        <p class="about-lead" data-split>
+          Jenže abychom se toho
           <span class="pill" style="background-image:url(assets/img/pill-budova.jpg)" aria-hidden="true"></span>
-          Vltavská filharmonie se svou světovou architekturou
+          za sedm let ve zdraví dočkali,
           <span class="pill pill--wide" style="background-image:url(assets/img/pill-sal.jpg)" aria-hidden="true"></span>
-          a úžasnými koncerty bude jednou z nich. Jenže abychom se toho za sedm let ve zdraví dočkali,
-          musíme pro to něco udělat.
+          musíme pro to
           <span class="pill" style="background-image:url(assets/img/pill-terasy.jpg)" aria-hidden="true"></span>
-          A na tom je třeba začít pracovat už dnes.
+          něco udělat.
         </p>
-
-        <div class="about-goal">
-          <p class="goal" data-lines>Aby se Praha na novou filharmonii těšila už teď a&nbsp;v roce 2033 se jí dočkala ve formě.</p>
-          <ul class="facts">
-            <li><strong>2033</strong><span>otevíráme Vltavskou filharmonii</span></li>
-            <li><strong>7 let</strong><span>zbývá vydržet</span></li>
-            <li><strong>1 cíl</strong><span>dočkat se ve zdraví</span></li>
-          </ul>
-        </div>
       </div>
     </section>
 
     <!-- ============ 3. SPOT / VIDEO ============ -->
-    <section class="film" id="spot" data-bg="#E3C986" aria-labelledby="film-title">
-      <div class="wrap">
-        <div class="film-frame" data-state="idle">
-          <svg class="film-svg" aria-hidden="true" focusable="false">
-            <defs>
-              <clipPath id="filmClip" clipPathUnits="userSpaceOnUse"><path class="film-path" d=""/></clipPath>
-            </defs>
-            <g clip-path="url(#filmClip)">
-              <rect class="film-backdrop" x="0" y="0" width="100%" height="100%"/>
-              <image class="film-img" href="assets/img/film-poster.jpg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/>
-            </g>
-          </svg>
+    <section class="film" id="spot" data-color="#F0B429" aria-labelledby="film-title">
+      <div class="film-frame" data-state="idle">
+        <svg class="film-svg" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="filmClip" clipPathUnits="userSpaceOnUse"><path class="film-path" d=""/></clipPath>
+          </defs>
+          <g clip-path="url(#filmClip)">
+            <rect class="film-backdrop" x="0" y="0" width="100%" height="100%"/>
+            <image class="film-img" href="assets/img/film-poster.jpg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+        </svg>
 
-          <div class="film-tab">
-            <h2 id="film-title" class="film-title">Paní Medvecká trénuje na rok 2033.</h2>
-          </div>
-          <p class="film-tag">TV spot, 20&nbsp;vteřin. Hudba: Bedřich Smetana, Vltava</p>
+        <h2 id="film-title" class="film-title">Podívejte jak se připravuje<br>paní Medvecká</h2>
 
-          <button class="sticker sticker--play" type="button" data-action="play" data-label="Přehrát spot" data-icon="play"></button>
+        <div class="film-btn-wrap">
+          <button class="sticker sticker--play" type="button" data-action="play" data-label="Podívejte se na její přípravu" data-icon="play"></button>
+        </div>
 
-          <div class="film-media" hidden></div>
-          <div class="film-soon" hidden>
-            <div class="soon-paper">
-              <p class="soon-big">Spot se právě natáčí. Premiéru pošleme nejdřív těm, kdo projekt sledují.</p>
-              <div class="soon-actions">
-                <button class="sticker sticker--c" type="button" data-action="open-follow" data-label="Sledovat|projekt"></button>
-                <button class="text-btn" type="button" data-action="film-reset">Zpět</button>
-              </div>
+        <button class="sticker sticker--c film-close" type="button" data-action="film-reset" data-label="Zavřít"></button>
+
+        <div class="film-media" hidden></div>
+        <div class="film-soon" hidden>
+          <div class="soon-paper">
+            <p class="soon-big">Spot se právě natáčí. Premiéru pošleme nejdřív těm, kdo projekt sledují.</p>
+            <div class="soon-actions">
+              <button class="sticker sticker--c" type="button" data-action="open-follow" data-label="Sledujte projekt"></button>
+              <button class="text-btn" type="button" data-action="film-reset">Zpět</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 4. NÁPADY — STICKY NOTE WALL ============ -->
-    <section class="wall" id="napady" data-bg="#F3EFEF" aria-labelledby="wall-title">
-      <div class="wrap">
-        <div class="wall-head">
-          <h2 id="wall-title" class="h2">Jak vydržet sedm let?</h2>
-          <p class="wall-hint">Lístečky drží jen trochu. Přetáhněte je jinam (nebo na ně klepněte) a&nbsp;čtěte, co kampaň chystá.</p>
-        </div>
-        <div class="board" role="list" aria-label="Nápady kampaně"></div>
-      </div>
-    </section>
-
-    <!-- ============ 5. NEWSLETTER CTA ============ -->
-    <section class="cta" id="sledovat" data-bg="#F3EFEF" aria-labelledby="cta-title">
+    <!-- ============ 4. NEWSLETTER BANNER ============ -->
+    <section class="cta" id="sledovat" data-color="#F3EFEF" aria-labelledby="cta-title">
       <div class="cta-box">
         <svg class="cta-svg" aria-hidden="true" focusable="false">
           <defs>
@@ -125,19 +125,43 @@
         </svg>
         <div class="cta-inner">
           <h2 id="cta-title" class="cta-title">Dostaňte novinky<br>jako první</h2>
-          <button class="sticker sticker--cta" type="button" data-action="open-follow" data-label="Sledovat|projekt"></button>
+          <button class="sticker sticker--cta" type="button" data-action="open-follow" data-label="Sledujte projekt"></button>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. JAK SE PŘIPRAVIT — sticker board ============ -->
+    <section class="prep" id="priprava" data-color="#F3EFEF" aria-label="Jak se připravit jako paní Medvecká">
+      <div class="prep-stage">
+        <div class="prep-board" role="list"></div>
+        <div class="prep-stack"></div>
+      </div>
+      <div class="prep-info" hidden>
+        <div class="prep-info-backdrop" data-action="close-info"></div>
       </div>
     </section>
   </main>
 
   <!-- ============ 6. FOOTER ============ -->
-  <footer class="footer" data-bg="#A4D2B3">
-    <div class="footer-word" aria-label="Vydržte.">Vydržte.</div>
-    <div class="footer-meta">
-      <p>Nadační fond Vltavské filharmonie</p>
-      <p>Vltavská filharmonie Praha otevře v roce 2033.</p>
-      <p><a href="#" data-todo="privacy">Zásady ochrany osobních údajů</a></p>
+  <footer class="footer" data-color="#181A34">
+    <div class="footer-word" aria-label="Vydržte.">
+      <svg class="footer-svg" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="footerGoo" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="b"/>
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/>
+          </filter>
+        </defs>
+        <g class="footer-goo" filter="url(#footerGoo)">
+          <text class="footer-text" x="0" y="0">Vydržte.</text>
+          <rect class="footer-cursor" x="0" y="0" width="0" height="0"/>
+        </g>
+      </svg>
+    </div>
+    <div class="footer-row">
+      <p class="footer-left">Nadační fond Vltavské filharmonie</p>
+      <p class="footer-mid">Vltavská filharmonie<br>Praha otevře v roce 2033.</p>
+      <p class="footer-right"><a href="#" data-todo="privacy">Zásady ochrany osobních údajů</a></p>
     </div>
   </footer>
 
@@ -148,7 +172,7 @@
       <div class="paper-holes" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="paper-stripe" aria-hidden="true"><div class="stripe-rot"><div class="stripe-track"></div></div></div>
 
-      <div class="paper-body">
+      <div class="paper-body" data-lenis-prevent>
         <div class="paper-form">
           <h2 id="follow-title" class="hl-title"><span class="hl-text">Dostaňte novinky o&nbsp;projektu jako první.</span></h2>
 
@@ -168,7 +192,7 @@
 
             <div class="hold-row">
               <p class="hold-hint" aria-hidden="true">Podržte, dokud se nálepka neodlepí</p>
-              <button class="sticker sticker--hold" type="button" data-hold data-label="Držte pro|odběr"
+              <button class="sticker sticker--hold" type="button" data-hold data-label="Držte pro odběr"
                       aria-describedby="hold-desc"></button>
               <span id="hold-desc" class="sr-only">Stiskněte a podržte tlačítko (myší, prstem nebo klávesou mezerník) přibližně dvě sekundy.</span>
             </div>
@@ -188,6 +212,7 @@
     </div>
   </div>
 
+  <script src="js/vendor/lenis.min.js"></script>
   <script src="js/shape.js"></script>
   <script src="js/app.js"></script>
 </body>
