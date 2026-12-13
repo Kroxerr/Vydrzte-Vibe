@@ -1692,8 +1692,22 @@
   const board = $('.prep-board', prep);
   const stackEl = $('.prep-stack', prep);
   const prepInfo = $('.prep-info', prep);
-  const slots = STEPS.map(() => { const d = document.createElement('div'); d.className = 'prep-slot'; board.appendChild(d); return d; });
-  const stackSlot = document.createElement('div'); stackSlot.className = 'prep-slot'; stackEl.appendChild(stackSlot);
+  // spots are outlined with an SVG rect so the outline can draw itself in (trim path)
+  const SLOT_SVG = '<svg aria-hidden="true" focusable="false"><rect pathLength="1"/></svg>';
+  const slots = STEPS.map(() => { const d = document.createElement('div'); d.className = 'prep-slot'; d.innerHTML = SLOT_SVG; board.appendChild(d); return d; });
+  const stackSlot = document.createElement('div'); stackSlot.className = 'prep-slot is-open'; stackSlot.innerHTML = SLOT_SVG; stackEl.appendChild(stackSlot);
+  function sizeSlotRect(el, w, h, r) {
+    const rc = $('rect', el);
+    rc.setAttribute('x', 0.5); rc.setAttribute('y', 0.5);
+    rc.setAttribute('width', Math.max(0, w - 1)); rc.setAttribute('height', Math.max(0, h - 1));
+    rc.setAttribute('rx', r); rc.setAttribute('ry', r);
+  }
+  // only the next spot to fill is drawn, so the order can't get mixed up
+  function openSlots() {
+    const n = cards.filter((c) => c.stuck).length;
+    const on = prep.classList.contains('is-inview');
+    slots.forEach((sl, j) => sl.classList.toggle('is-open', on && j <= n));
+  }
   const cards = STEPS.map((step, i) => {
     const el = document.createElement('div');
     el.className = 'pcard';
@@ -1737,11 +1751,13 @@
     pg.slotPos = slots.map((s, j) => {
       const p = { x: j * (pg.ss + pg.gap), y: 0 };
       Object.assign(s.style, { left: p.x + 'px', top: '0px', width: pg.ss + 'px', height: pg.ss + 'px' });
+      sizeSlotRect(s, pg.ss, pg.ss, 20 * pg.k);
       return p;
     });
     pg.stackPos = { x: 2 * (pg.ss + pg.gap), y: 440 * pg.k };
     cards.forEach((c) => { if (c.stuck && c.slot < 0) c.slot = slots.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (!c.stuck) c.slot = -1; });
     Object.assign(stackSlot.style, { left: pg.stackPos.x + 'px', top: pg.stackPos.y + 'px', width: pg.ss + 'px', height: pg.ss + 'px' });
+    sizeSlotRect(stackSlot, pg.ss, pg.ss, 20 * pg.k);
     placeCards();
   }
   function placeCards() {
@@ -1764,8 +1780,9 @@
   function nearestFreeSlot(c) {
     const cx = c.x + pg.ss / 2, cy = c.y + pg.ss / 2;
     let best = -1, bd = Infinity;
+    const next = cards.filter((o) => o.stuck).length;   // only the open spot takes a sticker
     pg.slotPos.forEach((p, j) => {
-      if (cards.some((o) => o.slot === j)) return;
+      if (j !== next || cards.some((o) => o.slot === j)) return;
       const d = Math.hypot(p.x + pg.ss / 2 - cx, p.y + pg.ss / 2 - cy);
       if (d < bd) { bd = d; best = j; }
     });
@@ -1787,7 +1804,7 @@
   const yearEl = $('.prep-year-n', prep), yearBox = $('.prep-year', prep);
   const lineFill = $('.prep-line i', prep);
   const prepEnd = $('.prep-end', prep);
-  let year = START_YEAR, warnTimer = 0;
+  let year = START_YEAR;
   const rokText = (n) => (n === 1 ? '+1 rok' : n < 5 ? `+${n} roky` : `+${n} let`);
   function setYear(y, animate) {
     const old = year; year = y;
@@ -1800,11 +1817,7 @@
       ? `<span class="yd">${d}</span>`
       : `<span class="yd is-roll" style="--k:${i}"><span aria-hidden="true">${a[i]}</span><span>${d}</span></span>`)).join('');
   }
-  function warn() {
-    prep.classList.add('is-warn');
-    clearTimeout(warnTimer);
-    warnTimer = setTimeout(() => prep.classList.remove('is-warn'), 2600);
-  }
+  function warn() { /* no text: the sticker shaking and peeling back says enough */ }
   function popYears(c) {
     const n = YEARS[c.i % YEARS.length];
     const tag = document.createElement('span');
@@ -1825,7 +1838,7 @@
     popYears(c);
     const y = START_YEAR + cards.filter((o) => o.stuck).reduce((sum, o) => sum + YEARS[o.i % YEARS.length], 0);
     setYear(Math.min(2034, y), true);
-    prep.classList.remove('is-warn');
+    openSlots();
     if (stuckCount() === cards.length) setTimeout(showEnd, reduceMotion ? 0 : 700);
   }
   function showEnd() {
@@ -1843,7 +1856,9 @@
       c.rot = (c.i % 2 ? 1 : -1) * (1 + c.i * 0.7);
     });
     setYear(START_YEAR, false);
+    slots.forEach((sl) => sl.classList.remove('is-open'));
     layoutPrep();
+    setTimeout(openSlots, 300);
   }
 
   // a running hold: progress 0…1 drawn on the card (bar + the peel pressing flat)
@@ -1981,6 +1996,48 @@
       if (c === topCard()) { const j = pg.slotPos.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (j >= 0) { stick(c, j); onStuck(c); } }
     });
   });
+
+  // the year panel and the first spot appear while the game is on screen
+  new IntersectionObserver((es) => {
+    const on = es[0].isIntersecting;
+    prep.classList.toggle('is-inview', on);
+    if (on) openSlots();
+    idleKick();
+  }, { rootMargin: '-35% 0px -35% 0px' }).observe(stage);
+
+  // show, don't tell: after a few idle seconds the next sticker lifts its corner and leans toward its spot
+  let idleT = 0, nudgeRaf = 0;
+  function idleKick() {
+    clearTimeout(idleT);
+    if (reduceMotion || !prep.classList.contains('is-inview') || prep.classList.contains('is-ended')) return;
+    idleT = setTimeout(nudge, 3200);
+  }
+  function nudge() {
+    const c = pg.desktop ? topCard() : cards.find((o) => !o.stuck);
+    if (!c || c.hold || c.el.classList.contains('is-dragging') || !prep.classList.contains('is-inview')) { idleKick(); return; }
+    const x0 = c.x, y0 = c.y, r0 = c.rot;
+    let dx = 0, dy = -14;
+    if (pg.desktop) {
+      const t = pg.slotPos[cards.filter((o) => o.stuck).length];
+      if (t) { const vx = t.x - x0, vy = t.y - y0, d = Math.hypot(vx, vy) || 1; dx = vx / d * 46 * Math.max(pg.k, 0.6); dy = vy / d * 46 * Math.max(pg.k, 0.6); }
+    }
+    c.el.classList.add('is-nudge');
+    c.peel.target = 34; kick(c.peel);
+    const t0 = performance.now(), D = 1300;
+    cancelAnimationFrame(nudgeRaf);
+    const step = (now) => {
+      const t = clamp((now - t0) / D, 0, 1);
+      const k = Math.sin(t * Math.PI) * (t < 0.5 ? 1 : 1 - 0.15 * Math.sin((t - 0.5) * 6 * Math.PI));
+      if (pg.desktop) { c.x = x0 + dx * k; c.y = y0 + dy * k; }
+      c.rot = r0 + 4 * Math.sin(t * 2 * Math.PI) * (1 - t);
+      applyCard(c, { s: 1 + 0.03 * k });
+      if (t > 0.55) { c.peel.target = 0; kick(c.peel); }
+      if (t < 1) nudgeRaf = requestAnimationFrame(step);
+      else { c.x = x0; c.y = y0; c.rot = r0; applyCard(c); c.el.classList.remove('is-nudge'); idleKick(); }
+    };
+    nudgeRaf = requestAnimationFrame(step);
+  }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => prep.addEventListener(ev, idleKick, { passive: true }));
 
   let infoCard = null;
   function openInfo(c) {

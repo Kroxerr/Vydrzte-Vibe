@@ -124,3 +124,10 @@ General Sans loads from Fontshare. To self-host, put `GeneralSans-Regular.woff2`
   The timeline shows 2033 as the trial run and 2034 as the first season. The sticker counter runs 2027 → 2034. The story counts 7 let → 84 měsíců with a small "roughly" note (no day count, the exact date is unknown).
 - Feature notch now sits on the right edge, starting at the middle; each step it moves up by its own height (no corner, so its rounding stays clean).
 - Story section is much longer to scroll (1120svh): the year and counts move slower and hold longer; the Medvecká sentence keeps its earlier pace, comfortable on a touchpad.
+
+## Update 6 — Dec 2026 (sticker game, footer)
+- Sticker game: centred, smaller headline; no instruction or error text. After ~3 s idle the next sticker lifts its
+  corner and leans toward its spot (`nudge`). Only the next spot is outlined; its outline draws in (SVG trim path) after each stick.
+- The year (2027 → 2034) is a small dark panel, sticky to the bottom of the screen but only within the section.
+- Ending: "Jste připraveni na rok 2034. Teď už víte, že to vydržíte. Sedm let uteče jak voda." + "Začít znovu".
+- Footer: links for Zásady ochrany osobních údajů, Nastavení cookies and Kontakt (placeholders, `data-todo`), plus a © line.

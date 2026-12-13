@@ -250,27 +250,23 @@
       <!-- hold a sticker in place until it sticks; every sticker moves the counter closer to 2034 -->
       <div class="prep-head">
         <h2 class="prep-title" data-reveal="chars">Trénujte jako paní&nbsp;Medvecká</h2>
-        <div class="prep-meter">
-          <p class="prep-year" aria-live="polite"><span class="sr-only">Jste v roce </span><span class="prep-year-hl" aria-hidden="true"></span><span class="prep-year-n">2027</span></p>
-          <div class="prep-line" aria-hidden="true"><i></i></div>
-          <p class="prep-hint">
-            <span class="prep-hint-d">Přetáhněte nálepku na tabuli a&nbsp;podržte ji, dokud se nepřilepí. Každá vás posune blíž k&nbsp;roku 2034.</span>
-            <span class="prep-hint-m">Podržte nálepku, dokud se nepřilepí. Každá vás posune blíž k&nbsp;roku 2034.</span>
-            <span class="prep-hint-w">Pustili jste moc brzy. Vydržte, držte ji o&nbsp;chvilku déle.</span>
-          </p>
-        </div>
       </div>
       <div class="prep-stage">
         <div class="prep-board" role="list"></div>
         <div class="prep-stack"></div>
         <div class="prep-end" hidden>
           <p class="prep-end-big">Jste připraveni na rok 2034.</p>
-          <p class="prep-end-text">Vydrželi jste. Pošleme vám další tréninky, ať vám forma vydrží až do otevření.</p>
+          <p class="prep-end-text">Teď už víte, že to vydržíte. Sedm let uteče jak voda.</p>
           <div class="prep-end-actions">
-            <button class="sticker sticker--c" type="button" data-action="open-follow" data-label="Sledujte projekt"></button>
             <button class="text-btn" type="button" data-action="prep-reset">Začít znovu</button>
           </div>
         </div>
+      </div>
+      <!-- the year so far: a small panel at the bottom of the screen, only while this section is on screen -->
+      <div class="prep-meter" aria-live="polite">
+        <p class="prep-year"><span class="sr-only">Jste v roce </span><span class="prep-year-hl" aria-hidden="true"></span><span class="prep-year-n">2027</span></p>
+        <div class="prep-line" aria-hidden="true"><i></i></div>
+        <p class="prep-goal" aria-hidden="true">2034</p>
       </div>
       <div class="prep-info" hidden>
         <div class="prep-info-backdrop" data-action="close-info"></div>
@@ -297,8 +293,15 @@
     <div class="footer-row">
       <p class="footer-left">Nadační fond Vltavské filharmonie</p>
       <p class="footer-mid">Vltavská filharmonie<br>První sezóna v roce 2034.</p>
-      <p class="footer-right"><a href="#" data-todo="privacy">Zásady ochrany osobních údajů</a></p>
+      <nav class="footer-nav" aria-label="Další stránky">
+        <ul>
+          <li><a href="#" data-todo="privacy">Zásady ochrany osobních údajů</a></li>
+          <li><a href="#" data-todo="cookies">Nastavení cookies</a></li>
+          <li><a href="#" data-todo="contact">Kontakt</a></li>
+        </ul>
+      </nav>
     </div>
+    <p class="footer-legal">© 2027 Nadační fond Vltavské filharmonie</p>
   </footer>
 
   <!-- ============ OVERLAY: SLEDOVAT PROJEKT (paper) ============ -->
