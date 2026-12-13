@@ -16,6 +16,8 @@
     unsubscribeEndpoint: '',
     // Odkaz na magazín (poslední nálepka)
     magazineUrl: '#',
+    heroHold: 5200,     // jak dlouho drží jeden pohled v hero (ms)
+    heroMorph: 1500,    // délka proměny v hero (ms)
     showMorph: 1300,    // „Na co se těšit“: délka proměny mezi kompozicemi (ms)
     holdMs: 1800,       // jak dlouho držet „Držte pro odběr“ (ms)
     cubesHold: 2000,    // kostky v newsletteru: pauza (ms)
@@ -24,13 +26,26 @@
     filmGrow: 1150,     // video: proměna tvaru + zvětšení na celou obrazovku (ms)
   };
 
-  /* Hero layouts — taken 1:1 from Figma (page "Vydržte MCP", 1920×1080).
-     lines: [text, left, top, paddingLeft, paddingRight]  (left may be {cx} = centre)
-     m:     phone/tablet-portrait version: [text, position 0 = left … 1 = right]          */
+  /* Hero — one quote, "Sedm let uteče jak voda", over four views of the building.
+     Positions come from the 1920×1080 Figma grid: [text, left, top, paddingLeft, paddingRight]
+     (left may be {cx} = centre; a left past the right edge = flush right).
+     m = phone/tablet-portrait version: [text, position 0 = left … 1 = right]          */
   const HERO = [
-    { tab: '2033', bg: '#F0B429', img: 'assets/img/hero-voda.jpg', imgY: 'bottom', fs: 160,
+    { tab: 'Z mostu', bg: '#F0B429', img: 'assets/img/hero-voda.jpg', imgY: 'bottom', fs: 160,
       lines: [['Sedm', 40, 333, 0, 24], ['let uteče', { cx: 598 }, 493, 24, 24], ['jak voda', 738, 653, 24, 24]],   // raised 100 px so 'jak voda' clears the scroll cue
       m: { top: 0.62, lines: [['Sedm', 0], ['let uteče', 0.5], ['jak voda', 1]] },
+      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+    { tab: 'Z ulice', bg: '#55BFEF', img: 'assets/img/hero-ulice.jpg', imgY: 'mid', fs: 160,
+      lines: [['Sedm', 1900, 473, 24, 0], ['let uteče', 1900, 633, 24, 0], ['jak voda', 1900, 793, 24, 0]],
+      m: { top: 1, lines: [['Sedm', 1], ['let uteče', 1], ['jak voda', 1]] },
+      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+    { tab: 'Z teras', bg: '#FF6E6E', img: 'assets/img/hero-terasy.jpg', imgY: 'mid', fs: 160,
+      lines: [['Sedm', 40, 183, 0, 24], ['let uteče', 40, 343, 0, 24], ['jak voda', 300, 503, 24, 24]],
+      m: { top: 0.42, lines: [['Sedm', 0], ['let uteče', 0], ['jak voda', 0.45]] },
+      sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
+    { tab: 'Z náměstí', bg: '#45CF7E', img: 'assets/img/hero-namesti.jpg', imgY: 'mid', fs: 160,
+      lines: [['Sedm let uteče', 40, 493, 0, 24], ['jak voda', 1900, 653, 24, 0]],
+      m: { top: 0.55, lines: [['Sedm let', 0], ['uteče', 0], ['jak voda', 1]] },
       sub: 'Těšíme se na rok 2033, kdy se otevře nové srdce Prahy.' },
   ];
 
@@ -695,6 +710,7 @@
       case 'film-reset': if (isSticker) peelOff(el); filmReset(); break;
       case 'unsubscribe': unsubscribe(el); break;
       case 'close-info': closeInfo(); break;
+      case 'prep-reset': resetPrep(); break;
       case 'magazine': if (isSticker) peelOff(el); setTimeout(() => { if (CONFIG.magazineUrl && CONFIG.magazineUrl !== '#') window.open(CONFIG.magazineUrl, '_blank', 'noopener'); }, 300); break;
     }
   });
@@ -791,6 +807,7 @@
         `<p class="hero-sub">${p.sub}</p>`;
       s.lines = $$('.hl', s.el);
       s.sub = $('.hero-sub', s.el);
+      if (presets.length > 1 && presets.every((h) => h.sub === p.sub)) s.sub.classList.add('keep');   // same line everywhere → it just stays
       if (wasIn) s.el.classList.add('is-in');
     }
 
@@ -921,7 +938,18 @@
       sets.forEach((s, k) => s.img.classList.toggle('is-active', k === i));
       if (st.onChange) st.onChange(i);
     }
-    st.show = function () { sets[st.cur].el.classList.add('is-in'); setActive(st.cur); };
+    st.show = function () { sets[st.cur].el.classList.add('is-in'); setActive(st.cur); scheduleNext(); };
+    // optional auto-cycle (hero): next view every opts.cycle ms while visible
+    let cycleTimer = 0, visible = true;
+    function scheduleNext() {
+      if (!opts.cycle || reduceMotion || presets.length < 2) return;
+      clearTimeout(cycleTimer);
+      cycleTimer = setTimeout(() => {
+        if (visible && !document.hidden && follow.hidden) st.goTo((st.cur + 1) % presets.length);
+        else scheduleNext();
+      }, opts.cycle + (opts.morph || 1500));
+    }
+    if (opts.cycle) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.15 }).observe(box);
 
     function finishMorph() {
       if (!st.morph) return;
@@ -962,13 +990,15 @@
         else finishMorph();
       };
       st.morph.raf = requestAnimationFrame(step);
+      scheduleNext();
     };
     return st;
   }
 
-  /* ---------------- 1. HERO — one composition (2033) ---------------- */
+  /* ---------------- 1. HERO — one quote over four views of the building, no switches ---------------- */
   const hero = $('.hero');
-  const heroStage = makeStage(hero, HERO, { eager: true });
+  const heroStage = makeStage(hero, HERO, { eager: true, cycle: CONFIG.heroHold, morph: CONFIG.heroMorph });
+  heroStage.onChange = (i) => { if (activeSection === hero) setBg(HERO[i].bg); };
 
   /* ---------------- 1b. NA CO SE TĚŠIT — scroll through what's coming ---------------- */
   const show = $('.show');
@@ -1000,7 +1030,7 @@
       if (!e.isIntersecting) return;
       activeSection = e.target;
       const v = e.target.dataset.color;
-      setBg(v === 'hero' ? HERO[0].bg : v === 'show' ? SHOW[showStage.cur].bg : v);
+      setBg(v === 'hero' ? HERO[heroStage.cur].bg : v === 'show' ? SHOW[showStage.cur].bg : v);
     });
   }, { rootMargin: '-48% 0px -52% 0px' });
   $$('[data-color]').forEach((sec) => bgObserver.observe(sec));
@@ -1399,11 +1429,11 @@
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', `${String(i + 1).padStart(2, '0')} ${step.title}`);
-    el.innerHTML = `<div class="pcard-face"><p class="pcard-num">${String(i + 1).padStart(2, '0')}</p><p class="pcard-title">${step.title}</p></div><span class="st-flap"></span>`;
+    el.innerHTML = `<div class="pcard-face"><p class="pcard-num">${String(i + 1).padStart(2, '0')}</p><p class="pcard-title">${step.title}</p><span class="pcard-hold" aria-hidden="true"><i></i></span></div><span class="st-flap"></span>`;
     stage.appendChild(el);
-    const card = { el, i, step, slot: -1, x: 0, y: 0, rot: (i % 2 ? 1 : -1) * (1 + i * 0.7), peel: makePeel($('.pcard-face', el), $('.st-flap', el), { r: 20, corner: 'br' }) };
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !el.classList.contains('is-dragging')) { card.peel.target = 30; kick(card.peel); } });
-    el.addEventListener('pointerleave', () => { card.peel.target = 0; kick(card.peel); });
+    const card = { el, i, step, slot: -1, stuck: false, hold: null, holdMove: null, x: 0, y: 0, rot: (i % 2 ? 1 : -1) * (1 + i * 0.7), peel: makePeel($('.pcard-face', el), $('.st-flap', el), { r: 20, corner: 'br' }) };
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !el.classList.contains('is-dragging') && !card.hold) { card.peel.target = 30; kick(card.peel); } });
+    el.addEventListener('pointerleave', () => { if (!card.hold) { card.peel.target = 0; kick(card.peel); } });
     return card;
   });
   const pg = { desktop: true, ss: 307, gap: 76, k: 1, slotPos: [], stackPos: { x: 0, y: 0 }, z: 10 };
@@ -1415,14 +1445,14 @@
     st.setProperty('--rot', c.rot.toFixed(2) + 'deg');
     st.setProperty('--s', extra && extra.s ? extra.s : 1);
   }
-  function topCard() { return cards.find((c) => c.slot < 0); }
+  function topCard() { return cards.find((c) => c.slot < 0 && !c.stuck); }
   function layoutPrep() {
     pg.desktop = window.innerWidth >= 1024 && finePointer.matches;
     prep.classList.toggle('is-static', !pg.desktop);
     cards.forEach((c) => { c.peel.r = 20 * (pg.desktop ? pg.k : 1); });
     if (!pg.desktop) {
       stage.style.height = '';
-      cards.forEach((c) => { c.el.classList.remove('is-top'); c.el.classList.add('is-placed'); c.el.style.zIndex = ''; c.el.style.setProperty('--rot', c.rot * 0.5 + 'deg'); });
+      cards.forEach((c) => { c.el.classList.remove('is-top'); c.el.classList.toggle('is-placed', c.stuck); c.el.style.zIndex = ''; c.el.style.setProperty('--x', '0px'); c.el.style.setProperty('--y', '0px'); c.el.style.setProperty('--rot', c.rot * 0.5 + 'deg'); });
       return;
     }
     const sw = stage.clientWidth;
@@ -1438,6 +1468,7 @@
       return p;
     });
     pg.stackPos = { x: 2 * (pg.ss + pg.gap), y: 440 * pg.k };
+    cards.forEach((c) => { if (c.stuck && c.slot < 0) c.slot = slots.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (!c.stuck) c.slot = -1; });
     Object.assign(stackSlot.style, { left: pg.stackPos.x + 'px', top: pg.stackPos.y + 'px', width: pg.ss + 'px', height: pg.ss + 'px' });
     placeCards();
   }
@@ -1477,16 +1508,127 @@
     setTimeout(() => applyCard(c), 160);
     placeCards();
   }
+  /* ---------- hold to stick: count to 2033 ---------- */
+  const HOLD_STICK = 1200;                       // ms a sticker has to be held in place
+  const YEARS = [1, 2, 1, 2, 1];                 // 2026 → 2033 over the five stickers
+  const START_YEAR = 2026;
+  const yearEl = $('.prep-year-n', prep), yearBox = $('.prep-year', prep);
+  const lineFill = $('.prep-line i', prep);
+  const prepEnd = $('.prep-end', prep);
+  let year = START_YEAR, warnTimer = 0;
+  const rokText = (n) => (n === 1 ? '+1 rok' : n < 5 ? `+${n} roky` : `+${n} let`);
+  function setYear(y, animate) {
+    const old = year; year = y;
+    lineFill.style.transform = `scaleX(${((y - START_YEAR) / 7).toFixed(3)})`;
+    yearBox.classList.toggle('is-done', y >= 2033);
+    if (!animate || reduceMotion || old === y) { yearEl.textContent = y; return; }
+    // the number rolls up, digit by digit, only the digits that change
+    const a = String(old), b = String(y);
+    yearEl.innerHTML = Array.from(b).map((d, i) => (a[i] === d
+      ? `<span class="yd">${d}</span>`
+      : `<span class="yd is-roll" style="--k:${i}"><span aria-hidden="true">${a[i]}</span><span>${d}</span></span>`)).join('');
+  }
+  function warn() {
+    prep.classList.add('is-warn');
+    clearTimeout(warnTimer);
+    warnTimer = setTimeout(() => prep.classList.remove('is-warn'), 2600);
+  }
+  function popYears(c) {
+    const n = YEARS[c.i % YEARS.length];
+    const tag = document.createElement('span');
+    tag.className = 'prep-pop';
+    tag.textContent = rokText(n);
+    const r = c.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    tag.style.left = (r.left - sr.left + r.width / 2) + 'px';
+    tag.style.top = (r.top - sr.top + r.height * 0.2) + 'px';
+    stage.appendChild(tag);
+    setTimeout(() => tag.remove(), 1500);
+  }
+  function stuckCount() { return cards.filter((c) => c.stuck).length; }
+  function onStuck(c) {
+    c.stuck = true;
+    c.justStuck = true; setTimeout(() => { c.justStuck = false; }, 500);   // the click that ends the hold doesn't open the tip
+    c.el.classList.add('is-stuck');
+    c.el.setAttribute('aria-label', `${String(c.i + 1).padStart(2, '0')} ${c.step.title}, přilepeno. Otevřít tip.`);
+    popYears(c);
+    const y = START_YEAR + cards.filter((o) => o.stuck).reduce((sum, o) => sum + YEARS[o.i % YEARS.length], 0);
+    setYear(Math.min(2033, y), true);
+    prep.classList.remove('is-warn');
+    if (stuckCount() === cards.length) setTimeout(showEnd, reduceMotion ? 0 : 700);
+  }
+  function showEnd() {
+    prepEnd.hidden = false;
+    prep.classList.add('is-ended');
+    relayoutStickers();
+    raf2(() => prepEnd.classList.add('is-in'));
+  }
+  function resetPrep() {
+    prepEnd.classList.remove('is-in'); prepEnd.hidden = true; prep.classList.remove('is-ended');
+    cards.forEach((c) => {
+      c.stuck = false; c.slot = -1;
+      c.el.classList.remove('is-stuck');
+      c.el.setAttribute('aria-label', `${String(c.i + 1).padStart(2, '0')} ${c.step.title}`);
+      c.rot = (c.i % 2 ? 1 : -1) * (1 + c.i * 0.7);
+    });
+    setYear(START_YEAR, false);
+    layoutPrep();
+  }
+
+  // a running hold: progress 0…1 drawn on the card (bar + the peel pressing flat)
+  function startHold(c, onDone) {
+    stopHold(c);
+    const h = { t0: performance.now(), raf: 0, p: 0 };
+    c.hold = h;
+    c.el.classList.add('is-holding');
+    const tick = (now) => {
+      h.p = clamp((now - h.t0) / (reduceMotion ? 300 : HOLD_STICK), 0, 1);
+      c.el.style.setProperty('--hp', h.p.toFixed(3));
+      c.peel.target = 34 * (1 - easeSine(h.p)); kick(c.peel);
+      if (c.holdMove) c.holdMove(h.p);
+      if (h.p >= 1) { stopHold(c); onDone(); return; }
+      h.raf = requestAnimationFrame(tick);
+    };
+    h.raf = requestAnimationFrame(tick);
+  }
+  function stopHold(c) {
+    if (!c.hold) return 0;
+    cancelAnimationFrame(c.hold.raf);
+    const p = c.hold.p;
+    c.hold = null;
+    c.el.classList.remove('is-holding');
+    c.el.style.setProperty('--hp', 0);
+    c.peel.target = 0; kick(c.peel);
+    return p;
+  }
+  function shakeCard(c) {
+    c.el.classList.remove('is-shake'); void c.el.offsetWidth; c.el.classList.add('is-shake');
+    setTimeout(() => c.el.classList.remove('is-shake'), 500);
+  }
+
   cards.forEach((c) => {
     const el = c.el;
     let drag = null;
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !pg.desktop) return;
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false, lx: e.clientX, vx: 0 };
+      if (e.button !== 0) return;
+      if (!pg.desktop) {
+        // phone / tablet: press and hold the sticker itself
+        if (c.stuck) return;
+        drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, touchHold: true };
+        try { el.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+        startHold(c, () => { drag = null; onStuck(c); c.rot = (Math.random() - 0.5) * 5; c.el.style.setProperty('--rot', c.rot + 'deg'); });
+        return;
+      }
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false, lx: e.clientX, vx: 0, j: -1 };
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id || c !== topCard()) return;
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.touchHold) {
+        // moving the finger away (scrolling) cancels the hold quietly
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 14) { stopHold(c); drag = null; }
+        return;
+      }
+      if (c !== topCard()) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!drag.moved && Math.hypot(dx, dy) > 6) {
         drag.moved = true;
@@ -1496,34 +1638,75 @@
       }
       if (!drag.moved) return;
       drag.vx = drag.vx * 0.7 + (e.clientX - drag.lx) * 0.3; drag.lx = e.clientX;
-      c.x = drag.ox + dx; c.y = drag.oy + dy;
-      c.rot = clamp(drag.vx * 0.9, -14, 14);
-      applyCard(c, { s: 1.04 });
-      const j = nearestFreeSlot(c);
+      drag.fx = drag.ox + dx; drag.fy = drag.oy + dy;
+      const j = nearestFreeSlot({ x: drag.fx, y: drag.fy });
       slots.forEach((s, q) => s.classList.toggle('is-target', q === j));
+      if (j !== drag.j) {
+        drag.j = j;
+        if (j >= 0) {
+          const dd = drag;
+          // while held over a free spot the sticker is pulled in and pressed flat
+          c.holdMove = (p) => {
+            const k = 0.25 + 0.75 * easeSine(p);
+            c.x = lerp(dd.fx, pg.slotPos[j].x, k); c.y = lerp(dd.fy, pg.slotPos[j].y, k);
+            c.rot = lerp(clamp(dd.vx * 0.9, -14, 14), 0, k);
+            applyCard(c, { s: lerp(1.04, 1, p) });
+            slots[j].style.setProperty('--hp', p.toFixed(3));
+          };
+          startHold(c, () => {
+            c.holdMove = null;
+            slots.forEach((s) => { s.classList.remove('is-target'); s.style.setProperty('--hp', 0); });
+            el.classList.remove('is-dragging');
+            try { el.releasePointerCapture(dd.id); } catch (_) { /* noop */ }
+            drag = null;
+            stick(c, j);
+            onStuck(c);
+          });
+        } else {
+          c.holdMove = null;
+          stopHold(c);
+          slots.forEach((s) => s.style.setProperty('--hp', 0));
+        }
+      }
+      if (j < 0) {
+        c.x = drag.fx; c.y = drag.fy;
+        c.rot = clamp(drag.vx * 0.9, -14, 14);
+        applyCard(c, { s: 1.04 });
+      }
     });
     const end = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const moved = drag.moved;
+      const d = drag;
       drag = null;
+      if (d.touchHold) {
+        if (stopHold(c) > 0.08) { shakeCard(c); warn(); }
+        return;
+      }
+      const moved = d.moved;
       el.classList.remove('is-dragging');
-      slots.forEach((s) => s.classList.remove('is-target'));
+      slots.forEach((s) => { s.classList.remove('is-target'); s.style.setProperty('--hp', 0); });
+      c.holdMove = null;
+      const held = stopHold(c);
       if (moved) {
-        const j = nearestFreeSlot(c);
-        if (j >= 0) stick(c, j);
-        else { c.rot = (Math.random() - 0.5) * 4; placeCards(); }
-      } else if (c.slot >= 0) {
+        // let go too early: the sticker peels off and goes back to the stack
+        c.rot = (Math.random() - 0.5) * 4;
+        placeCards();
+        if (d.j >= 0 || held > 0) { setTimeout(() => shakeCard(c), 380); warn(); }
+      } else if (c.stuck) {
         openInfo(c);
       }
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
-    el.addEventListener('click', () => { if (!pg.desktop) openInfo(c); });
+    el.addEventListener('click', () => { if (!pg.desktop && c.stuck && !c.justStuck) openInfo(c); });
+    el.addEventListener('contextmenu', (e) => { if (!pg.desktop) e.preventDefault(); });
     el.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
-      if (!pg.desktop || c.slot >= 0) { openInfo(c); return; }
-      if (c === topCard()) { const j = pg.slotPos.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (j >= 0) stick(c, j); }
+      if (c.stuck) { openInfo(c); return; }
+      // keyboard: no holding needed
+      if (!pg.desktop) { onStuck(c); return; }
+      if (c === topCard()) { const j = pg.slotPos.findIndex((_, q) => !cards.some((o) => o.slot === q)); if (j >= 0) { stick(c, j); onStuck(c); } }
     });
   });
 

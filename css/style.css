@@ -178,7 +178,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   position: absolute; left: 0; top: 0;
   font-size: var(--hs, 160px);
   line-height: 1;
-  letter-spacing: -.02em;
+  letter-spacing: -.055em;          /* tight display tracking */
+  font-kerning: normal; font-feature-settings: "kern" 1;
   white-space: nowrap;
   color: var(--ink);
   /* the text is also clipped to its own cut-out, and sits under the photo */
@@ -692,3 +693,75 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   .plan-here { position: absolute; left: -.2em; bottom: calc(100% + 14px); margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .plan-item { opacity: 1; transform: none; transition: none; } .plan-item.is-now .plan-dot::after { animation: none; } }
+
+/* ==========================================================================
+   5b. STICKER GAME — hold to stick, count to 2033
+   ========================================================================== */
+.prep-head { display: flex; flex-direction: column; gap: 28px; width: min(100%, 1600px, 88vw); margin: 0 auto clamp(56px, 6vw, 110px); }
+.prep.is-static .prep-head { width: auto; }
+.prep-title { font-size: clamp(48px, 6.4vw, 124px); line-height: .92; letter-spacing: -.045em; max-width: 9em; --step: 22ms; }
+.prep-meter { display: flex; flex-direction: column; gap: 14px; }
+.prep-year {
+  position: relative; align-self: flex-start;
+  font-size: clamp(72px, 8.4vw, 168px); line-height: .86; letter-spacing: -.055em;
+  padding: .08em .16em .1em .12em; margin-left: -.12em;
+  font-variant-numeric: tabular-nums;
+  isolation: isolate;
+}
+.prep-year-hl { position: absolute; inset: 0; z-index: -1; background: var(--yellow); transition: background-color .6s var(--ease-io); }
+.prep-year.is-done .prep-year-hl { background: var(--green); }
+.prep-year-n { display: inline-flex; }
+.yd { display: inline-block; }
+.yd.is-roll { position: relative; overflow: hidden; height: 1em; line-height: 1; vertical-align: top; }
+.yd.is-roll > span { display: block; animation: yd-roll .75s cubic-bezier(.65, 0, .2, 1) both; animation-delay: calc(var(--k) * 70ms); }
+@keyframes yd-roll { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+.prep-line { position: relative; width: min(100%, 520px); height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.prep-line i { position: absolute; inset: 0; background: var(--ink); border-radius: inherit; transform: scaleX(0); transform-origin: left center; transition: transform .9s cubic-bezier(.65, 0, .2, 1); }
+.prep-hint { position: relative; max-width: 26em; font-size: clamp(17px, 1.15vw, 22px); line-height: 1.25; letter-spacing: -.01em; min-height: 2.5em; }
+.prep-hint > span { display: block; transition: opacity .3s, transform .4s var(--ease-out); }
+.prep-hint > .prep-hint-m, .prep.is-static .prep-hint > .prep-hint-d { display: none; }
+.prep.is-static .prep-hint > .prep-hint-m { display: block; }
+.prep-hint-w { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(8px); font-weight: 500; color: #C42F2F; }
+.prep.is-warn .prep-hint-d, .prep.is-warn .prep-hint-m { opacity: 0; transform: translateY(-8px); }
+.prep.is-warn .prep-hint-w { opacity: 1; transform: none; }
+@media (min-width: 900px) {
+  .prep-head { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+  .prep-meter { align-items: flex-end; text-align: right; }
+  .prep-year { align-self: flex-end; margin: 0 -.12em 0 0; }
+  .prep-hint-w { left: auto; right: 0; }
+}
+
+/* the hold: a bar fills along the bottom of the sticker, the corner presses flat */
+.pcard-hold { position: absolute; left: calc(var(--ss, 307px) * .104); right: calc(var(--ss, 307px) * .104); bottom: calc(var(--ss, 307px) * .05); height: 6px; border-radius: 99px; background: rgba(0, 0, 0, .14); opacity: 0; transition: opacity .2s; overflow: hidden; }
+.pcard-hold i { position: absolute; inset: 0; background: #000; border-radius: inherit; transform: scaleX(var(--hp, 0)); transform-origin: left center; }
+.pcard.is-holding .pcard-hold { opacity: 1; }
+.pcard.is-stuck .pcard-hold { display: none; }
+.prep-slot.is-target { background: color-mix(in srgb, var(--ink) calc(4% + var(--hp, 0) * 10%), transparent); }
+.pcard.is-shake .pcard-face { animation: shake .42s var(--ease-io); }
+.prep-pop {
+  position: absolute; z-index: 400; translate: -50% 0;
+  padding: .3em .7em .34em; border-radius: 12px;
+  background: var(--yellow); box-shadow: 0 0 0 3px #fff;
+  font-size: clamp(18px, 1.4vw, 26px); font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
+  pointer-events: none;
+  animation: prep-pop 1.4s var(--ease-out) both;
+}
+@keyframes prep-pop { 0% { opacity: 0; transform: translateY(10px) scale(.8) rotate(-6deg); } 18% { opacity: 1; transform: translateY(-12px) scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) rotate(-4deg); } }
+
+/* phones: stickers start loose (faded, corner up) until held */
+.prep.is-static .pcard:not(.is-stuck) .pcard-face { opacity: .55; transition: opacity .3s; }
+.prep.is-static .pcard.is-holding .pcard-face { opacity: calc(.55 + var(--hp, 0) * .45); }
+
+/* the ending, where the stack used to be */
+.prep-end {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center;
+  opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease-out), transform .8s var(--ease-out);
+}
+.prep-end.is-in { opacity: 1; transform: none; }
+.prep-end-big { font-size: clamp(36px, 4vw, 76px); line-height: .95; letter-spacing: -.04em; }
+.prep-end-text { max-width: 24em; font-size: clamp(17px, 1.15vw, 22px); line-height: 1.25; }
+.prep-end-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.prep.is-static .prep-end { position: relative; grid-column: 1 / -1; order: 99; padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { .prep-pop, .yd.is-roll > span { animation: none; } .yd.is-roll > span:first-child { display: none; } }
+.prep.is-ended .prep-stack .prep-slot { opacity: 0; transition: opacity .4s; }
