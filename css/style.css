@@ -56,7 +56,7 @@ body {
   letter-spacing: -.008em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;   /* clip, not hidden: hidden makes body a scroll box when scrolling is paused and the sticky year panel jumps */
 }
 body.is-locked { overflow: hidden; }
 
@@ -485,7 +485,6 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
   .footer-claim, .footer-col--info { grid-column: 1 / -1; padding-top: 0; }
 }
 @media (max-width: 759px) { .footer-word { cursor: auto; } }
-}
 
 /* ==========================================================================
    OVERLAY — binder paper sliding up from the bottom
@@ -816,7 +815,6 @@ html:has(.feat-copy .sl) .feat-copy { visibility: visible; }   /* with GSAP the 
   17%  { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
   23%  { translate: 0 -12px; rotate: 1deg; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
   29%, 100% { translate: 0 0; rotate: 0deg; }
-}
 }
 
 /* phones: stickers start loose (faded, corner up) until held */
