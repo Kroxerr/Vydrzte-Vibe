@@ -215,12 +215,13 @@
         <button class="sticker sticker--c film-close" type="button" data-action="film-reset" data-label="Zavřít"></button>
 
         <div class="film-media" hidden></div>
-        <div class="film-soon" hidden>
+        <!-- the spot doesn't exist yet: say so; a click anywhere goes back -->
+        <div class="film-soon" hidden data-action="film-reset">
           <div class="soon-paper">
-            <p class="soon-big">Spot se právě natáčí. Premiéru pošleme nejdřív těm, kdo projekt sledují.</p>
+            <p class="soon-big">Tohle video zatím neexistuje.</p>
+            <p class="soon-text">Klikněte kamkoli a&nbsp;vrátíte se zpět.</p>
             <div class="soon-actions">
-              <button class="sticker sticker--c" type="button" data-action="open-follow" data-label="Sledujte projekt"></button>
-              <button class="text-btn" type="button" data-action="film-reset">Zpět</button>
+              <button class="sticker sticker--c" type="button" data-action="film-reset" data-label="Zpět"></button>
             </div>
           </div>
         </div>
