@@ -1643,7 +1643,11 @@
     if (horizontal) {
       planTrack.style.cssText = `top:${(first.y - T / 2).toFixed(1)}px;left:${first.x.toFixed(1)}px;width:0px;height:${T}px`;
       // the pinned part is as tall as the sideways distance, so one wheel step moves the strip one step
-      const travel = Math.max(0, planStrip.scrollWidth - window.innerWidth);
+      // …and it runs on until the last stop (2034) sits in the middle of the screen, so its reveal can finish
+      const lastLi = planItems[planItems.length - 1];
+      const lastPad = parseFloat(getComputedStyle(lastLi).paddingRight) || 0;
+      const lastMid = planRail.offsetLeft + lastLi.offsetLeft + (lastLi.offsetWidth - lastPad) / 2;
+      const travel = Math.max(0, planStrip.scrollWidth - window.innerWidth, lastMid - window.innerWidth / 2);
       // the headline starts centred on screen, so the strip starts shifted right by this much
       const head = $('.plan-head', plan);
       const startOff = Math.max(0, (window.innerWidth - head.offsetWidth) / 2 - head.offsetLeft);
