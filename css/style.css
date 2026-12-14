@@ -344,6 +344,9 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
 .film-btn-wrap { position: absolute; left: 50%; top: 52%; width: max-content; translate: -50% -50%; rotate: -10.77deg; z-index: 2; }
 .film-frame:not([data-state="idle"]) .film-btn-wrap { opacity: 0; pointer-events: none; transition: opacity .25s .75s; }
+/* after play, the sticker flies off and nothing is left behind (no fresh copy, no fade-out) */
+.film-frame:not([data-state="idle"]) .film-btn-wrap .st-new { visibility: hidden; }
+.film-btn-wrap.is-gone { visibility: hidden; opacity: 0; transition: none; }
 
 /* fullscreen: the frame leaves the flow (a placeholder keeps its place) and grows to the viewport */
 .film-ph { margin: 0 auto; }

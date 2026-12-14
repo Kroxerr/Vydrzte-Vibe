@@ -396,7 +396,7 @@
 
   /** Peel the whole sticker off — it keeps its shape (including the melted square) —
       and a fresh one (optionally with a new label) sticks on in its place. */
-  function peelOff(btn, newLabel) {
+  function peelOff(btn, newLabel, opts = {}) {
     const st = btn._st;
     if (btn._busy) {
       // a peel is already running: remember the label and peel again right after
@@ -421,7 +421,7 @@
         });
       };
       if (reduceMotion) { neu.classList.add('is-on'); finish(); return; }
-      flyOff(sheet, pc, { onLand: () => neu.classList.add('is-on') }).then(() => setTimeout(finish, 60));
+      flyOff(sheet, pc, { onLand: () => neu.classList.add('is-on') }).then(() => { opts.onFlown && opts.onFlown(); setTimeout(finish, 60); });
     });
   }
   $$('.sticker').forEach(enhanceSticker);
@@ -724,7 +724,8 @@
         setTimeout(openFollow, reduceMotion ? 0 : 260);
         break;
       case 'close-follow': closeFollow(); break;
-      case 'play': peelOff(el); filmPlay(); break;
+      // the play sticker flies off and stays gone (no fresh copy underneath) while the film grows
+      case 'play': peelOff(el, null, { onFlown: () => $('.film-btn-wrap', film).classList.add('is-gone') }); filmPlay(); break;
       case 'film-reset': if (isSticker) peelOff(el); filmReset(); break;
       case 'unsubscribe': unsubscribe(el); break;
       case 'close-info': closeInfo(); break;
@@ -1339,6 +1340,7 @@
       unlockScroll('film');
       filmOpen = false;
       film.dataset.state = 'idle';
+      $('.film-btn-wrap', film).classList.remove('is-gone');
       layoutFilm();
       setTimeout(() => $('.sticker--play', film).focus({ preventScroll: true }), 50);
     });
