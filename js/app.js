@@ -833,9 +833,11 @@
 
   // header: logo left, button right, both at the same edge distance as the photo frame
   let EDGE = 16;
+  // 'm' = stacked phone/portrait layout; phones turned sideways get the wide desktop composition
+  const heroMode = (W, H) => (W / H < 1.05 || (W < 900 && W / H < 1.3)) ? 'm' : 'd';
   function layoutHeader() {
     const W = window.innerWidth;
-    const mode = (W < 900 || W / window.innerHeight < 1.05) ? 'm' : 'd';
+    const mode = heroMode(W, window.innerHeight);
     const s = W / 1920;
     const btnTop = mode === 'm' ? 12 : clamp(33 * s, 14, 33);
     EDGE = btnTop;                         // every hero margin = the button's top margin
@@ -889,7 +891,7 @@
     st.layout = function () {
       const W = box.clientWidth, H = box.clientHeight;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      const mode = (W < 900 || W / H < 1.05) ? 'm' : 'd';
+      const mode = heroMode(W, H);
       const s = W / 1920;
       const m = EDGE;
       const headBottom = Math.max($('.logo').offsetTop + $('.logo').offsetHeight, $('.topbar .sticker').offsetTop + $('.topbar .sticker').offsetHeight);
@@ -2375,6 +2377,21 @@
     if (!follow.hidden) drawHighlights();
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
+  // phones: the header slides away while you read down and comes back as soon as you scroll up,
+  // so the logo and button never sit on top of the text
+  const topbar = $('.topbar');
+  const headerPhone = window.matchMedia('(max-width: 899.98px)');
+  let hdrY = window.scrollY, hdrRaf = 0;
+  function headerScroll() {
+    hdrRaf = 0;
+    const y = window.scrollY, dy = y - hdrY;
+    if (!headerPhone.matches || y < 80 || !follow.hidden) topbar.classList.remove('is-away');
+    else if (dy > 6) topbar.classList.add('is-away');
+    else if (dy < -6) topbar.classList.remove('is-away');
+    if (Math.abs(dy) > 6 || y < 80) hdrY = y;
+  }
+  window.addEventListener('scroll', () => { if (!hdrRaf) hdrRaf = requestAnimationFrame(headerScroll); }, { passive: true });
+
   function boot() {
     layoutAll(true);
     heroStage.show();

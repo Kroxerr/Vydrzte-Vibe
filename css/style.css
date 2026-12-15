@@ -38,7 +38,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 /* Lenis smooth scroll */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -157,6 +157,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   z-index: 60;
   height: 0;
   pointer-events: none;
+  overflow-x: clip;   /* the sticker's invisible blob area must not widen the page on phones */
 }
 .logo {
   position: absolute; left: var(--edge, 16px); top: var(--logo-top, 14px);   /* left side, centred on the button (js) */
@@ -434,7 +435,7 @@ body:has(.follow:not([hidden])) .film-frame.is-full { z-index: 45; }   /* newsle
 .pcard-title { font-size: max(20px, calc(var(--ss, 307px) * .104)); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
 .pcard:focus-visible .pcard-face { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.prep.is-static .prep-stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.prep.is-static .prep-stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 16px; }
 .prep.is-static .prep-slot { display: none; }
 .prep.is-static .pcard { position: relative; width: auto; height: auto; aspect-ratio: 1; transform: rotate(var(--rot, 0deg)); cursor: pointer; --ss: 260px; }
 @media (max-width: 640px) { .prep.is-static .prep-stage { grid-template-columns: repeat(2, 1fr); gap: 12px; } .prep.is-static .pcard { --ss: 170px; } }
@@ -833,3 +834,31 @@ html:not(.reveal-ready) [data-reveal] { visibility: hidden; }
 /* no clipped glyphs: line masks (SplitText) get padding on every side in js; headline boxes get room too */
 .sl-mask, [data-reveal] { overflow-wrap: normal; }
 h1, h2, h3, .story-lead, .story-a { text-rendering: geometricPrecision; font-kerning: normal; }
+
+/* ==========================================================================
+   PHONES — responsive fixes
+   ========================================================================== */
+/* the sticker game is for bigger screens: phones (and phones turned sideways) skip it */
+@media (max-width: 759.98px), (pointer: coarse) and (max-height: 520px) {
+  .prep { display: none; }
+}
+@media (max-width: 899.98px) {
+  /* 2034 story: the year sits centred like the beats after it */
+  .story-beat--1 { align-items: center; text-align: center; }
+  .story-a { margin-inline: auto; text-wrap: balance; }
+}
+/* phones: the header slides up out of the way while scrolling down (js: headerScroll) */
+.logo, .topbar .sticker { transition: translate .45s var(--ease-io), color .6s var(--ease-io); }
+.topbar.is-away .logo, .topbar.is-away .sticker { translate: 0 calc(-100% - 40px); }
+/* phones turned sideways: short and wide — photo beside the text, nothing taller than the screen */
+@media (max-width: 899.98px) and (orientation: landscape) and (max-height: 600px) {
+  .hero { min-height: 300px; }
+  .feat-stage { row-gap: 0; padding-top: 56px; }
+  .feat-media { grid-column: 1 / span 4; width: min(100%, calc((100svh - 90px) * .8)); aspect-ratio: 4 / 5; }
+  .feat-copies { grid-column: 5 / span 4; padding-left: 8px; }
+  .feat-h { font-size: clamp(26px, 4vw, 36px); }
+  .feat-text { font-size: 17px; }
+  .story-year { font-size: min(30vw, 42svh); }
+  .story-count { font-size: min(14vw, 30svh); }
+  .story-lead { font-size: min(4.4vw + 12px, 9svh); }
+}
